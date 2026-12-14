@@ -17,6 +17,11 @@ export function Navigation() {
     { label: "봉제 공장", href: "/factory", id: "factory" },
   ]
 
+  // 가입 확인 메일 링크는 홈페이지(/)로 돌아와요 → 봉제공장 페이지로 넘겨서 로그인 처리
+  useEffect(() => {
+    if (/access_token=/.test(window.location.hash)) window.location.replace("/factory" + window.location.hash)
+  }, [])
+
   useEffect(() => {
     const handleScroll = () => {
       const windowHeight = document.documentElement.scrollHeight - window.innerHeight

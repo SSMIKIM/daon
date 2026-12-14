@@ -58,6 +58,19 @@ function saveSession(data: { access_token: string; refresh_token: string; expire
   return s
 }
 
+/** 가입 확인 메일 링크를 누르고 돌아오면 주소 뒤(#access_token=…)에 붙은 로그인 정보를 저장 */
+export function sessionFromUrl(): boolean {
+  if (typeof window === "undefined") return false
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ""))
+  const access_token = h.get("access_token"), refresh_token = h.get("refresh_token")
+  if (!access_token || !refresh_token) return false
+  let email = ""
+  try { email = JSON.parse(atob(access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || "" } catch {}
+  saveSession({ access_token, refresh_token, expires_in: Number(h.get("expires_in")) || 3600 }, email)
+  history.replaceState(null, "", window.location.pathname + window.location.search)
+  return true
+}
+
 export function signOut() {
   try {
     localStorage.removeItem(SESSION_KEY)

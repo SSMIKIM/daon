@@ -12,6 +12,7 @@ import {
   getMyProfile,
   getSession,
   requestTokens,
+  sessionFromUrl,
   signIn,
   signOut,
   signUp,
@@ -45,6 +46,7 @@ export default function FactoryPage() {
   }, [])
 
   useEffect(() => {
+    if (sessionFromUrl()) say("메일 확인이 끝났어요. 토큰 1개를 드렸어요")
     fetchFactories().then(setFactories).catch((e) => say((e as Error).message)).finally(() => setLoading(false))
     loadMe()
   }, [loadMe])
@@ -230,7 +232,8 @@ function AuthModal({ mode, setMode, onDone }: { mode: "login" | "signup"; setMod
     return (
       <Modal title="메일을 확인해 주세요" onClose={() => setMode("login")}>
         <p className="mt-4 text-sm leading-relaxed text-neutral-300">
-          <b>{f.email}</b>로 가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인하면 토큰 1개가 들어 있어요.
+          <b>{f.email}</b>로 가입 확인 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나고 토큰 1개가 들어와요.
+          메일이 안 보이면 스팸함도 확인해 주세요.
         </p>
         <button onClick={() => { setSent(false); setMode("login") }} className="mt-6 w-full rounded-lg bg-[#396fb7] py-2.5 text-sm font-semibold">로그인하러 가기</button>
       </Modal>
