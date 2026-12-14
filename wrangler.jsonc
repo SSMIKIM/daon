@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "daon",
+  "main": ".open-next/worker.js",
+  // Cloudflare가 배포할 때 이 명령으로 Next.js 앱을 Cloudflare용으로 다시 빌드해요
+  "build": { "command": "pnpm exec opennextjs-cloudflare build" },
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "daon" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true }
+}
