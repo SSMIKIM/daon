@@ -14,6 +14,7 @@ export function Navigation() {
     { label: "제품 정보", href: "#products", id: "products" },
     { label: "자동화 시스템", href: "#automation", id: "automation" },
     { label: "회사 안내", href: "#contact", id: "contact" },
+    { label: "봉제 공장", href: "/factory", id: "factory" },
   ]
 
   useEffect(() => {

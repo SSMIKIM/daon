@@ -8,12 +8,15 @@ import {
   deleteProduct,
   fetchProducts,
   getSession,
+  isAdmin,
   signIn,
   signOut,
   updateProduct,
   uploadImage,
   youtubeId,
 } from "@/lib/supabase"
+import { FactoryAdmin, MemberAdmin } from "./factory-admin"
+import { shrink } from "@/lib/image"
 
 /* 홈페이지 제품 정보와 같은 분류 */
 const CATEGORIES = [
@@ -34,33 +37,53 @@ const SUB_CATEGORIES: Record<string, string[]> = {
 
 const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0 }
 
-/* 큰 사진은 올리기 전에 가로 1600px로 줄여서 용량을 아낌 */
-async function shrink(file: File): Promise<File> {
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file
-  const url = URL.createObjectURL(file)
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url })
-    const max = 1600
-    if (img.width <= max && file.size < 1.5e6) return file
-    const k = Math.min(1, max / img.width)
-    const c = document.createElement("canvas")
-    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
-    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height)
-    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, file.type, 0.88))
-    return blob ? new File([blob], file.name, { type: file.type }) : file
-  } catch {
-    return file
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-}
-
 export default function AdminPage() {
   const [ready, setReady] = useState(false)
   const [email, setEmail] = useState<string | null>(null)
   useEffect(() => { setEmail(getSession()?.email ?? null); setReady(true) }, [])
   if (!ready) return <Shell><p className="text-neutral-400 text-sm">불러오는 중…</p></Shell>
-  return email ? <Manager email={email} onLogout={() => { signOut(); setEmail(null) }} /> : <Login onDone={setEmail} />
+  return email ? <AdminHome email={email} onLogout={() => { signOut(); setEmail(null) }} /> : <Login onDone={setEmail} />
+}
+
+/* ───────── 관리자 화면 (탭) ───────── */
+const TABS = ["제품", "봉제 공장", "회원 · 토큰"] as const
+
+function AdminHome({ email, onLogout }: { email: string; onLogout: () => void }) {
+  const [ok, setOk] = useState<boolean | null>(null)
+  const [tab, setTab] = useState<(typeof TABS)[number]>("제품")
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { isAdmin().then(setOk).catch(() => { onLogout() }) }, [])
+  if (ok === null) return <Shell><p className="text-neutral-400 text-sm">권한 확인 중…</p></Shell>
+  if (!ok) return (
+    <Shell>
+      <div className="mx-auto mt-16 max-w-sm rounded-2xl bg-[#1e1e1e] p-7 text-center">
+        <p className="font-semibold">관리자 권한이 없는 계정이에요</p>
+        <p className="mt-2 text-sm text-neutral-400">{email}</p>
+        <button onClick={onLogout} className="mt-6 w-full rounded-lg bg-[#2a2a2a] py-2.5 text-sm hover:bg-[#333]">다른 계정으로 로그인</button>
+      </div>
+    </Shell>
+  )
+  return (
+    <Shell>
+      <header className="flex flex-wrap items-center gap-3">
+        <img src="/logo.png" alt="daOn" className="h-8 object-contain" />
+        <h1 className="text-xl font-bold">관리자</h1>
+        <div className="ml-auto flex items-center gap-2 text-xs text-neutral-400">
+          <span className="hidden sm:inline">{email}</span>
+          <a href={tab === "제품" ? "/#products" : "/factory"} target="_blank" className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">홈페이지 보기</a>
+          <button onClick={onLogout} className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">로그아웃</button>
+        </div>
+      </header>
+      <div className="mt-6 flex gap-1 rounded-xl bg-[#1c1c1c] p-1">
+        {TABS.map((t) => (
+          <button key={t} onClick={() => setTab(t)} className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${t === tab ? "bg-[#396fb7] text-white" : "text-neutral-400 hover:text-white"}`}>{t}</button>
+        ))}
+      </div>
+      {tab === "제품" && <Manager onLogout={onLogout} />}
+      {tab === "봉제 공장" && <FactoryAdmin onLogout={onLogout} />}
+      {tab === "회원 · 토큰" && <MemberAdmin onLogout={onLogout} />}
+    </Shell>
+  )
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -81,7 +104,7 @@ function Login({ onDone }: { onDone: (email: string) => void }) {
     <Shell>
       <form onSubmit={submit} className="mx-auto mt-16 max-w-sm rounded-2xl bg-[#1e1e1e] p-7 shadow-2xl">
         <img src="/logo.png" alt="daOn" className="mx-auto h-10 object-contain" />
-        <h1 className="mt-4 text-center text-xl font-bold">제품 관리자 로그인</h1>
+        <h1 className="mt-4 text-center text-xl font-bold">관리자 로그인</h1>
         <label className="mt-6 block text-xs text-neutral-400">이메일</label>
         <input type="email" required autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} className="mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
         <label className="mt-4 block text-xs text-neutral-400">비밀번호</label>
@@ -94,7 +117,7 @@ function Login({ onDone }: { onDone: (email: string) => void }) {
 }
 
 /* ───────── 제품 관리 ───────── */
-function Manager({ email, onLogout }: { email: string; onLogout: () => void }) {
+function Manager({ onLogout }: { onLogout: () => void }) {
   const [items, setItems] = useState<DbProduct[]>([])
   const [loading, setLoading] = useState(true)
   const [cat, setCat] = useState(CATEGORIES[0])
@@ -149,16 +172,7 @@ function Manager({ email, onLogout }: { email: string; onLogout: () => void }) {
   }
 
   return (
-    <Shell>
-      <header className="flex flex-wrap items-center gap-3">
-        <img src="/logo.png" alt="daOn" className="h-8 object-contain" />
-        <h1 className="text-xl font-bold">제품 관리</h1>
-        <div className="ml-auto flex items-center gap-2 text-xs text-neutral-400">
-          <span className="hidden sm:inline">{email}</span>
-          <a href="/#products" target="_blank" className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">홈페이지 보기</a>
-          <button onClick={onLogout} className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">로그아웃</button>
-        </div>
-      </header>
+    <>
 
       {/* 1차 분류 */}
       <nav className="mt-6 flex gap-2 overflow-x-auto pb-2">
@@ -213,7 +227,7 @@ function Manager({ email, onLogout }: { email: string; onLogout: () => void }) {
 
       {editing && <Editor initial={editing.data} isNew={editing.id === null} onCancel={() => setEditing(null)} onSave={(d) => save(editing.id, d).catch(fail)} />}
       {toast && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black shadow-xl">{toast}</div>}
-    </Shell>
+    </>
   )
 }
 

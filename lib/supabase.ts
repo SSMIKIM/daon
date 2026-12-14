@@ -1,6 +1,7 @@
 // Supabase 연결 (별도 라이브러리 없이 fetch로 사용)
 // 공개 키(publishable key)는 원래 브라우저에 공개되는 값이라 코드에 넣어도 됩니다.
-// 쓰기 권한은 Supabase의 권한 규칙(RLS)으로 로그인한 관리자에게만 열려 있습니다.
+// 쓰기 권한은 Supabase의 권한 규칙(RLS)으로 관리자(admins 표)에게만 열려 있습니다.
+// 회원 토큰은 회원이 직접 바꿀 수 없고, 데이터베이스 함수(unlock_contact 등)로만 바뀝니다.
 
 export const SUPABASE_URL =
   process.env.NEXT_PUBLIC_SUPABASE_URL || "https://dqqubjjpasucjacloftr.supabase.co"
@@ -70,7 +71,27 @@ async function authError(res: Response) {
     msg = j.error_description || j.msg || j.message || msg
   } catch {}
   if (/invalid login credentials/i.test(msg)) msg = "이메일 또는 비밀번호가 맞지 않아요."
+  if (/email not confirmed/i.test(msg)) msg = "메일함에서 가입 확인 메일의 링크를 먼저 눌러 주세요."
+  if (/rate limit/i.test(msg)) msg = "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
   return new Error(msg)
+}
+
+/* 회원가입: 메일 인증을 켜 두면 session 없이 돌아와요 */
+export async function signUp(email: string, password: string, meta: { name: string; company: string; phone: string }) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, data: meta }),
+  })
+  if (!res.ok) {
+    const e = await authError(res)
+    if (/already registered|already exists/i.test(e.message)) e.message = "이미 가입된 이메일이에요."
+    if (/at least|password/i.test(e.message) && /characters/i.test(e.message)) e.message = "비밀번호는 6자 이상이어야 해요."
+    throw e
+  }
+  const j = await res.json()
+  if (j.access_token) return { session: saveSession(j, email), needsConfirm: false }
+  return { session: null, needsConfirm: true }
 }
 
 export async function signIn(email: string, password: string) {
@@ -152,16 +173,169 @@ export async function deleteProduct(id: number) {
   await adminFetch(`/rest/v1/products?id=eq.${id}`, { method: "DELETE" })
 }
 
-export async function uploadImage(file: File) {
+export async function uploadImage(file: File, bucket: string = PRODUCT_BUCKET) {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")
   const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
-  await adminFetch(`/storage/v1/object/${PRODUCT_BUCKET}/${path}`, {
+  await adminFetch(`/storage/v1/object/${bucket}/${path}`, {
     method: "POST",
     headers: { "Content-Type": file.type || "application/octet-stream", "x-upsert": "false" },
     body: file,
   })
-  return `${SUPABASE_URL}/storage/v1/object/public/${PRODUCT_BUCKET}/${path}`
+  return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`
 }
+
+/* ───────── 로그인한 사람 공통 ───────── */
+export async function authGet<T>(path: string): Promise<T> {
+  const res = await adminFetch(path, { cache: "no-store" })
+  return res.json()
+}
+
+export async function rpc<T = unknown>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const res = await adminFetch(`/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  })
+  const text = await res.text()
+  return (text ? JSON.parse(text) : null) as T
+}
+
+/** 로그인한 사람의 회원 id (토큰 속 정보) */
+export function currentUserId(): string {
+  const s = getSession()
+  if (!s) return ""
+  try {
+    const b = s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+    return JSON.parse(decodeURIComponent(escape(atob(b)))).sub || ""
+  } catch {
+    return ""
+  }
+}
+
+export async function isAdmin() {
+  const id = currentUserId()
+  if (!id) return false
+  const rows = await authGet<{ user_id: string }[]>(`/rest/v1/admins?select=user_id&user_id=eq.${id}`)
+  return rows.length > 0
+}
+
+/* ───────── 봉제공장 ───────── */
+export const FACTORY_BUCKET = "factories"
+
+export interface Factory {
+  id: number
+  name: string
+  region: string
+  items: string
+  machines: string
+  capacity: string
+  description: string
+  img: string
+  sort_order: number
+}
+export type FactoryInput = Omit<Factory, "id">
+
+export interface FactoryContact {
+  factory_id: number
+  manager: string
+  phone: string
+  email: string
+  address: string
+}
+
+export interface Profile {
+  id: string
+  email: string
+  name: string
+  company: string
+  phone: string
+  tokens: number
+  created_at: string
+}
+
+export interface TokenRequest {
+  id: number
+  user_id: string
+  amount: number
+  message: string
+  status: "pending" | "approved" | "rejected"
+  granted: number
+  created_at: string
+  decided_at: string | null
+}
+
+export async function fetchFactories(): Promise<Factory[]> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/factories?select=*&order=sort_order.asc,id.asc`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    cache: "no-store",
+  })
+  if (!res.ok) throw new Error(`공장 목록을 불러오지 못했어요 (${res.status})`)
+  return res.json()
+}
+
+export async function getMyProfile(): Promise<Profile | null> {
+  const id = currentUserId()
+  if (!id) return null
+  const rows = await authGet<Profile[]>(`/rest/v1/profiles?select=*&id=eq.${id}`)
+  return rows[0] || null
+}
+
+/** 내가 이미 연 연락처들 (관리자는 전부) */
+export const fetchMyContacts = () => authGet<FactoryContact[]>(`/rest/v1/factory_contacts?select=*`)
+
+/** 토큰 1개로 연락처 열기 (이미 연 공장은 토큰을 안 써요) */
+export const unlockContact = (factoryId: number) => rpc<FactoryContact>("unlock_contact", { p_factory_id: factoryId })
+
+export const fetchMyRequests = () =>
+  authGet<TokenRequest[]>(`/rest/v1/token_requests?select=*&user_id=eq.${currentUserId()}&order=created_at.desc`)
+
+export async function requestTokens(amount: number, message: string) {
+  try {
+    await adminFetch(`/rest/v1/token_requests`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ user_id: currentUserId(), amount, message }),
+    })
+  } catch (e) {
+    if (/row-level security/i.test((e as Error).message)) throw new Error("이미 처리 중인 요청이 있어요. 관리자가 확인할 때까지 기다려 주세요.")
+    throw e
+  }
+}
+
+export const updateMyProfile = (name: string, company: string, phone: string) =>
+  rpc("update_my_profile", { p_name: name, p_company: company, p_phone: phone })
+
+/* 관리자 전용 */
+export async function createFactory(f: FactoryInput) {
+  const res = await adminFetch(`/rest/v1/factories`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+    body: JSON.stringify(f),
+  })
+  return ((await res.json()) as Factory[])[0]
+}
+export async function updateFactory(id: number, f: Partial<FactoryInput>) {
+  await adminFetch(`/rest/v1/factories?id=eq.${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(f),
+  })
+}
+export async function deleteFactory(id: number) {
+  await adminFetch(`/rest/v1/factories?id=eq.${id}`, { method: "DELETE" })
+}
+export async function saveFactoryContact(c: FactoryContact) {
+  await adminFetch(`/rest/v1/factory_contacts?on_conflict=factory_id`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(c),
+  })
+}
+export const fetchAllProfiles = () => authGet<Profile[]>(`/rest/v1/profiles?select=*&order=created_at.desc`)
+export const fetchAllRequests = () => authGet<TokenRequest[]>(`/rest/v1/token_requests?select=*&order=created_at.desc&limit=200`)
+export const decideRequest = (id: number, approve: boolean, amount: number) =>
+  rpc("decide_token_request", { p_id: id, p_approve: approve, p_amount: amount })
+export const setTokens = (userId: string, tokens: number) => rpc("admin_set_tokens", { p_user: userId, p_tokens: tokens })
 
 /* ───────── 유튜브 주소 → 영상 ID ───────── */
 export function youtubeId(v: string) {

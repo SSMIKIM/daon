@@ -12,5 +12,7 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "daon" }
   ],
   "images": { "binding": "IMAGES" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // main 이외 브랜치를 올리면 Cloudflare가 미리보기 주소를 만들어요
+  "previews": {}
 }
