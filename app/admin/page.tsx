@@ -1,0 +1,301 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useState } from "react"
+import {
+  type DbProduct,
+  type ProductInput,
+  createProduct,
+  deleteProduct,
+  fetchProducts,
+  getSession,
+  signIn,
+  signOut,
+  updateProduct,
+  uploadImage,
+  youtubeId,
+} from "@/lib/supabase"
+
+/* 홈페이지 제품 정보와 같은 분류 */
+const CATEGORIES = [
+  "자동화 재봉기",
+  "자동 재단기",
+  "자동 의류 포장기",
+  "컴퓨터 패턴 재봉기",
+  "특수 스티치",
+  "컴퓨터 자수기",
+  "일반 재봉기",
+  "주변 기기",
+]
+const SUB_CATEGORIES: Record<string, string[]> = {
+  "자동 재단기": ["CAD/CAM 재단기", "샘플 재단기", "레이저 재단기", "프레스 재단기", "슬리터"],
+  "자동 의류 포장기": ["일체형", "모듈형"],
+  "컴퓨터 자수기": ["싱글 헤드", "멀티 헤드", "추가장치"],
+}
+
+const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0 }
+
+/* 큰 사진은 올리기 전에 가로 1600px로 줄여서 용량을 아낌 */
+async function shrink(file: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url })
+    const max = 1600
+    if (img.width <= max && file.size < 1.5e6) return file
+    const k = Math.min(1, max / img.width)
+    const c = document.createElement("canvas")
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height)
+    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, file.type, 0.88))
+    return blob ? new File([blob], file.name, { type: file.type }) : file
+  } catch {
+    return file
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+export default function AdminPage() {
+  const [ready, setReady] = useState(false)
+  const [email, setEmail] = useState<string | null>(null)
+  useEffect(() => { setEmail(getSession()?.email ?? null); setReady(true) }, [])
+  if (!ready) return <Shell><p className="text-neutral-400 text-sm">불러오는 중…</p></Shell>
+  return email ? <Manager email={email} onLogout={() => { signOut(); setEmail(null) }} /> : <Login onDone={setEmail} />
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return <main className="min-h-screen bg-[#151515] text-white px-4 py-8 md:py-12"><div className="mx-auto max-w-5xl">{children}</div></main>
+}
+
+/* ───────── 로그인 ───────── */
+function Login({ onDone }: { onDone: (email: string) => void }) {
+  const [id, setId] = useState("")
+  const [pw, setPw] = useState("")
+  const [err, setErr] = useState("")
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr(""); setBusy(true)
+    try { const s = await signIn(id.trim(), pw); onDone(s.email) } catch (x) { setErr((x as Error).message) } finally { setBusy(false) }
+  }
+  return (
+    <Shell>
+      <form onSubmit={submit} className="mx-auto mt-16 max-w-sm rounded-2xl bg-[#1e1e1e] p-7 shadow-2xl">
+        <img src="/logo.png" alt="daOn" className="mx-auto h-10 object-contain" />
+        <h1 className="mt-4 text-center text-xl font-bold">제품 관리자 로그인</h1>
+        <label className="mt-6 block text-xs text-neutral-400">이메일</label>
+        <input type="email" required autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} className="mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
+        <label className="mt-4 block text-xs text-neutral-400">비밀번호</label>
+        <input type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
+        {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
+        <button disabled={busy} className="mt-6 w-full rounded-lg bg-[#396fb7] py-2.5 text-sm font-semibold hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "로그인 중…" : "로그인"}</button>
+      </form>
+    </Shell>
+  )
+}
+
+/* ───────── 제품 관리 ───────── */
+function Manager({ email, onLogout }: { email: string; onLogout: () => void }) {
+  const [items, setItems] = useState<DbProduct[]>([])
+  const [loading, setLoading] = useState(true)
+  const [cat, setCat] = useState(CATEGORIES[0])
+  const [sub, setSub] = useState<string>("")
+  const [editing, setEditing] = useState<{ id: number | null; data: ProductInput } | null>(null)
+  const [toast, setToast] = useState("")
+  const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2500) }
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    try { setItems(await fetchProducts()) } catch (e) { say((e as Error).message) } finally { setLoading(false) }
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  const subs = SUB_CATEGORIES[cat] || []
+  const list = useMemo(() => items.filter((p) => p.cat1 === cat && (!sub || p.cat2 === sub)), [items, cat, sub])
+  const fail = (e: unknown) => {
+    const m = (e as Error).message
+    say(m)
+    if (/로그인/.test(m)) onLogout()
+  }
+
+  const move = async (i: number, d: -1 | 1) => {
+    const a = list[i], b = list[i + d]
+    if (!a || !b) return
+    const sa = a.sort_order, sb = b.sort_order === sa ? sa + d : b.sort_order
+    setItems((xs) => xs.map((x) => (x.id === a.id ? { ...x, sort_order: sb } : x.id === b.id ? { ...x, sort_order: sa } : x)).sort((x, y) => x.sort_order - y.sort_order || x.id - y.id))
+    try { await Promise.all([updateProduct(a.id, { sort_order: sb }), updateProduct(b.id, { sort_order: sa })]) } catch (e) { fail(e); load() }
+  }
+  const remove = async (p: DbProduct) => {
+    if (!confirm(`'${p.name}${p.model ? " " + p.model : ""}' 제품을 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return
+    try { await deleteProduct(p.id); setItems((xs) => xs.filter((x) => x.id !== p.id)); say("삭제했어요") } catch (e) { fail(e) }
+  }
+  const openNew = () => {
+    const last = list[list.length - 1]
+    setEditing({ id: null, data: { ...EMPTY, cat1: cat, cat2: sub || subs[0] || "", sort_order: last ? last.sort_order : Math.max(0, ...items.map((x) => x.sort_order)) } })
+  }
+  const save = async (id: number | null, data: ProductInput) => {
+    const clean = { ...data, cat2: SUB_CATEGORIES[data.cat1] ? data.cat2 : "", name: data.name.trim(), model: data.model.trim(), youtube: data.youtube.trim(), link: data.link.trim() }
+    if (id === null) {
+      // 같은 분류의 마지막 제품 바로 뒤에 넣고, 뒤 순서는 한 칸씩 밀기
+      const after = clean.sort_order
+      const shift = items.filter((x) => x.sort_order > after)
+      await Promise.all(shift.map((x) => updateProduct(x.id, { sort_order: x.sort_order + 1 })))
+      await createProduct({ ...clean, sort_order: after + 1 })
+      say("추가했어요")
+    } else {
+      await updateProduct(id, clean)
+      say("저장했어요")
+    }
+    setEditing(null); setCat(clean.cat1); load()
+  }
+
+  return (
+    <Shell>
+      <header className="flex flex-wrap items-center gap-3">
+        <img src="/logo.png" alt="daOn" className="h-8 object-contain" />
+        <h1 className="text-xl font-bold">제품 관리</h1>
+        <div className="ml-auto flex items-center gap-2 text-xs text-neutral-400">
+          <span className="hidden sm:inline">{email}</span>
+          <a href="/#products" target="_blank" className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">홈페이지 보기</a>
+          <button onClick={onLogout} className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">로그아웃</button>
+        </div>
+      </header>
+
+      {/* 1차 분류 */}
+      <nav className="mt-6 flex gap-2 overflow-x-auto pb-2">
+        {CATEGORIES.map((c) => {
+          const n = items.filter((p) => p.cat1 === c).length
+          return (
+            <button key={c} onClick={() => { setCat(c); setSub("") }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${c === cat ? "bg-white text-[#396fb7]" : "bg-[#2a2a2a] text-neutral-300 hover:bg-[#333]"}`}>
+              {c} <span className="opacity-60">{n}</span>
+            </button>
+          )
+        })}
+      </nav>
+      {/* 2차 분류 */}
+      {subs.length > 0 && (
+        <nav className="mt-2 flex gap-2 overflow-x-auto pb-2">
+          {["", ...subs].map((s) => (
+            <button key={s || "all"} onClick={() => setSub(s)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${s === sub ? "bg-[#396fb7] text-white" : "bg-[#222] text-neutral-400 hover:bg-[#2c2c2c]"}`}>{s || "전체"}</button>
+          ))}
+        </nav>
+      )}
+
+      <div className="mt-4 flex items-center justify-between">
+        <p className="text-sm text-neutral-400">{loading ? "불러오는 중…" : `${list.length}개 · 위아래 화살표로 홈페이지에 보이는 순서를 바꿀 수 있어요`}</p>
+        <button onClick={openNew} className="rounded-lg bg-[#396fb7] px-4 py-2 text-sm font-semibold hover:bg-[#2f5f9f]">+ 제품 추가</button>
+      </div>
+
+      <ul className="mt-3 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
+        {list.map((p, i) => (
+          <li key={p.id} className="flex items-center gap-3 p-3">
+            <div className="flex flex-col">
+              <button aria-label="위로" disabled={i === 0} onClick={() => move(i, -1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▲</button>
+              <button aria-label="아래로" disabled={i === list.length - 1} onClick={() => move(i, 1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▼</button>
+            </div>
+            <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-white">
+              {p.img ? <img src={p.img} alt="" className="h-full w-full object-cover" /> : <img src="/logo.png" alt="" className="mx-auto mt-4 h-6 opacity-40" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{p.name} <span className="font-normal text-neutral-400">{p.model}</span></p>
+              <p className="mt-0.5 flex flex-wrap gap-1 text-[11px] text-neutral-500">
+                {p.cat2 && <span className="rounded bg-[#2a2a2a] px-1.5">{p.cat2}</span>}
+                <span className={p.description ? "text-emerald-400" : ""}>설명{p.description ? "✓" : "–"}</span>
+                <span className={p.link ? "text-emerald-400" : ""}>링크{p.link ? "✓" : "–"}</span>
+                <span className={p.youtube ? "text-emerald-400" : ""}>영상{p.youtube ? "✓" : "–"}</span>
+              </p>
+            </div>
+            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
+            <button onClick={() => remove(p)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
+          </li>
+        ))}
+        {!loading && list.length === 0 && <li className="p-8 text-center text-sm text-neutral-500">이 분류에 제품이 없어요</li>}
+      </ul>
+
+      {editing && <Editor initial={editing.data} isNew={editing.id === null} onCancel={() => setEditing(null)} onSave={(d) => save(editing.id, d).catch(fail)} />}
+      {toast && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black shadow-xl">{toast}</div>}
+    </Shell>
+  )
+}
+
+/* ───────── 추가·수정 창 ───────── */
+function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; isNew: boolean; onCancel: () => void; onSave: (d: ProductInput) => Promise<void> }) {
+  const [d, setD] = useState(initial)
+  const [busy, setBusy] = useState(false)
+  const [upMsg, setUpMsg] = useState("")
+  const set = (k: keyof ProductInput, v: string) => setD((x) => ({ ...x, [k]: v }))
+  const subs = SUB_CATEGORIES[d.cat1] || []
+  const yid = youtubeId(d.youtube)
+
+  const onFile = async (f?: File) => {
+    if (!f) return
+    setUpMsg("사진 올리는 중…")
+    try { set("img", await uploadImage(await shrink(f))); setUpMsg("") } catch (e) { setUpMsg((e as Error).message) }
+  }
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (d.youtube.trim() && !yid) { alert("유튜브 주소를 확인해 주세요."); return }
+    setBusy(true)
+    try { await onSave(d) } finally { setBusy(false) }
+  }
+  const field = "mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]"
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={onCancel}>
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-[#1e1e1e] p-6 sm:rounded-2xl">
+        <h2 className="text-lg font-bold">{isNew ? "제품 추가" : "제품 수정"}</h2>
+
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <label className="text-xs text-neutral-400">1차 분류
+            <select value={d.cat1} onChange={(e) => setD((x) => ({ ...x, cat1: e.target.value, cat2: (SUB_CATEGORIES[e.target.value] || [])[0] || "" }))} className={field}>
+              {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+          <label className="text-xs text-neutral-400">2차 분류
+            <select value={d.cat2} disabled={!subs.length} onChange={(e) => set("cat2", e.target.value)} className={`${field} disabled:opacity-40`}>
+              {subs.length ? subs.map((s) => <option key={s}>{s}</option>) : <option value="">없음</option>}
+            </select>
+          </label>
+          <label className="text-xs text-neutral-400">제품명 *
+            <input required value={d.name} onChange={(e) => set("name", e.target.value)} className={field} />
+          </label>
+          <label className="text-xs text-neutral-400">모델명
+            <input value={d.model} onChange={(e) => set("model", e.target.value)} className={field} />
+          </label>
+        </div>
+
+        <label className="mt-3 block text-xs text-neutral-400">간략한 설명
+          <textarea rows={3} value={d.description} onChange={(e) => set("description", e.target.value)} className={field} />
+        </label>
+
+        <div className="mt-3 text-xs text-neutral-400">사진</div>
+        <div className="mt-1 flex items-center gap-3">
+          <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-white">
+            {d.img ? <img src={d.img} alt="" className="h-full w-full object-contain" /> : <img src="/logo.png" alt="" className="mx-auto mt-6 h-7 opacity-40" />}
+          </div>
+          <div className="flex-1">
+            <label className="inline-block cursor-pointer rounded-lg bg-[#396fb7] px-3 py-2 text-xs font-semibold hover:bg-[#2f5f9f]">
+              사진 올리기
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+            </label>
+            {d.img && <button type="button" onClick={() => set("img", "")} className="ml-2 rounded-lg px-2 py-2 text-xs text-neutral-400 hover:bg-[#2a2a2a]">사진 빼기</button>}
+            {upMsg && <p className="mt-1 text-xs text-amber-300">{upMsg}</p>}
+          </div>
+        </div>
+
+        <label className="mt-3 block text-xs text-neutral-400">자세히 알아보기 링크
+          <input type="url" placeholder="https://" value={d.link} onChange={(e) => set("link", e.target.value)} className={field} />
+        </label>
+        <label className="mt-3 block text-xs text-neutral-400">유튜브 주소
+          <input placeholder="https://youtu.be/…" value={d.youtube} onChange={(e) => set("youtube", e.target.value)} className={field} />
+        </label>
+        {yid && <img src={`https://i.ytimg.com/vi/${yid}/mqdefault.jpg`} alt="영상 미리보기" className="mt-2 w-40 rounded-lg" />}
+        {d.youtube.trim() && !yid && <p className="mt-1 text-xs text-red-400">유튜브 주소 형식이 아니에요</p>}
+
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onCancel} className="rounded-lg bg-[#2a2a2a] px-4 py-2 text-sm hover:bg-[#333]">취소</button>
+          <button disabled={busy || upMsg === "사진 올리는 중…"} className="rounded-lg bg-[#396fb7] px-5 py-2 text-sm font-semibold hover:bg-[#2f5f9f] disabled:opacity-50">{busy ? "저장 중…" : "저장"}</button>
+        </div>
+      </form>
+    </div>
+  )
+}
