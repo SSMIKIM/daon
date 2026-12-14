@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { ChevronLeft, ChevronRight, X, Play, Link2, Check } from "lucide-react"
+import { fetchProducts, youtubeId, type DbProduct } from "@/lib/supabase"
 
 interface ProductDetail {
   name: string
@@ -555,6 +556,16 @@ export function ProductsSection() {
   const [backgroundStyle, setBackgroundStyle] = useState({ left: 0, width: 0 })
   const categoryButtonsRef = useRef<(HTMLButtonElement | null)[]>([])
   const categoryScrollRef = useRef<HTMLDivElement>(null)
+
+  // 관리자 페이지(/admin)에서 등록한 제품 (Supabase). 불러오지 못하면 아래 기존 데이터를 그대로 사용
+  const [dbProducts, setDbProducts] = useState<DbProduct[] | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetchProducts()
+      .then((rows) => { if (alive && rows.length) setDbProducts(rows) })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   // 자동화 재봉기 제품 데이터
   const automationProducts = [
@@ -1203,6 +1214,26 @@ export function ProductsSection() {
 
   const handleProductClick = (productName: string, modelName: string, actualIndex?: number, catIdx?: number) => {
     const cat = catIdx ?? selectedCategory
+    if (dbProducts) {
+      const p = dbProducts.find((x) => x.cat1 === categories[cat] && x.name === productName && (x.model || "") === (modelName || ""))
+      if (p) {
+        if (cat === 6) {
+          // 일반 재봉기는 상세페이지 없이 바로 링크(스마트스토어)로 이동
+          window.open(p.link || "https://smartstore.naver.com/sewingdaon", "_blank", "noopener,noreferrer")
+          return
+        }
+        setSelectedProduct({
+          name: p.name,
+          modelName: p.model,
+          description: p.description,
+          image: p.img,
+          youtubeVideoId: youtubeId(p.youtube),
+          detailLink: p.link,
+        })
+        setIsVideoPlaying(false)
+        return
+      }
+    }
     // 일반 재봉기는 상세페이지 없이 바로 스마트스토어로 이동
     if (cat === 6) {
       window.open("https://smartstore.naver.com/sewingdaon", "_blank", "noopener,noreferrer")
@@ -1567,6 +1598,13 @@ export function ProductsSection() {
 
               // Build product list for this category
               const getProductsForCategory = (catIdx: number, subFilter: number | null) => {
+                // Supabase 제품 사용
+                if (dbProducts) {
+                  const sub = subFilter !== null ? subCategories[catIdx]?.[subFilter] : null
+                  return dbProducts
+                    .filter((p) => p.cat1 === categories[catIdx] && (sub === null || sub === undefined || p.cat2 === sub))
+                    .map((p) => ({ name: p.name, modelName: p.model, image: p.img }))
+                }
                 // With sub-category filter
                 if (subFilter !== null && subCategories[catIdx]) {
                   const subImages = getSubCategoryImages(catIdx)?.[subFilter] || []
