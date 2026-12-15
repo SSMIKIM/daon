@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다온쏘잉시스템</title>
+<meta name="claude:search" content="봉제 자동화 장비 회사 다온쏘잉시스템의 반응형 홈페이지 시안입니다. 상단의 모바일·태블릿·웹 버튼으로 화면 크기를 바꿔 보며, 회사소개와 제품 정보 슬라이드, 자동화 시스템 Q&A, 알약 모양 버튼을 누르면 펼쳐지는 회사 안내를 한 페이지에서 확인합니다. 밝은 회색 바탕에 흰 카드, 로고의 파란색을 포인트로 쓴 애플 제품 페이지 같은 느낌입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simple-icons-font@16.38.1/font/simple-icons.min.css">
+<style>
+:root{color-scheme:light dark;--blue:#396fb7;--blue2:#2d5c9e;--soft:light-dark(#eaf1fb,#16243b);--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--pill:light-dark(#e8e8ed,#2c2c2e);--pill2:light-dark(#dcdce1,#3a3a3c);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);--bezel:#1d1d1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:light-dark(#d9dbe0,#111);color:var(--ink);font:17px/1.6 "Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ───── 미리보기 도구 (실제 배포 시 제거) ───── -->
+<style>
+.pv{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;background:light-dark(#fbfbfd,#1c1c1e);border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative}
+.pv b{position:absolute;left:16px;font-size:14px;font-weight:600;color:var(--mute)}
+.pv-btns{display:flex;gap:4px;background:var(--pill);padding:4px;border-radius:999px}
+.pv-btns button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--mute);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;min-height:40px}
+.pv-btns button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.pv-btns svg{width:17px;height:17px}
+.pv small{position:absolute;right:16px;font-size:13px;color:var(--mute)}
+@media(max-width:560px){.pv b,.pv small{display:none}}
+.stage{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:18px}
+.stage.web{padding:0}
+.device{display:flex;flex-direction:column;width:100%;height:100%;background:var(--bg);overflow-y:auto;overflow-x:hidden;container:site/inline-size;position:relative;scroll-behavior:smooth}
+.stage.mobile .device,.stage.tablet .device{border:10px solid var(--bezel);border-radius:40px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.stage.mobile .device{width:min(390px,100%);height:min(780px,100%)}
+.stage.tablet .device{width:min(820px,100%);height:min(1100px,100%);border-radius:32px}
+</style>
+<div class="pv" role="toolbar" aria-label="화면 크기 미리보기">
+  <b>미리보기</b>
+  <div class="pv-btns">
+    <button data-m="mobile" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>모바일</button>
+    <button data-m="tablet" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="2" width="18" height="20" rx="3"/><path d="M11 18h2"/></svg>태블릿</button>
+    <button data-m="web" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>웹</button>
+  </div>
+  <small id="pvSize">전체 폭</small>
+</div>
+
+<div class="stage web" id="stage">
+<div class="device" id="device">
+
+<!-- ───── 헤더 ───── -->
+<style>
+.hd{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.hd-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 20px;height:60px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.02em;justify-self:start}
+.brand img{width:36px;height:36px;border-radius:8px;background:#fff}
+.nav{display:flex;gap:2px;justify-content:center}
+.nav button,.nav a{border:0;background:none;padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px;text-decoration:none;white-space:nowrap;color:var(--ink);opacity:.85}
+.nav button:hover,.nav a:hover{opacity:1;background:var(--pill)}
+.nav .fac{background:var(--blue);color:#fff;opacity:1;font-weight:600}
+.nav .fac:hover{background:var(--blue2)}
+.menu{display:none;justify-self:end;border:0;background:var(--pill);width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center}
+.menu svg{width:20px;height:20px}
+@container site (max-width:900px){
+  .hd-in{grid-template-columns:1fr auto}
+  .menu{display:flex}
+  .nav{display:none;position:absolute;top:60px;left:0;right:0;flex-direction:column;align-items:center;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px 20px}
+  .nav.open{display:flex}
+  .nav button,.nav a{padding:14px 20px;font-size:17px;width:100%;max-width:360px}
+}
+</style>
+<header class="hd">
+  <div class="hd-in">
+    <a class="brand" href="#top" data-go="home"><img src="logo.png" alt="daOn 로고">다온쏘잉시스템</a>
+    <nav class="nav" id="nav" aria-label="주 메뉴">
+      <button data-sec="about">회사소개</button>
+      <button data-sec="products">제품 정보</button>
+      <button data-sec="auto">자동화 시스템</button>
+      <button data-sec="info">회사 안내</button>
+      <a class="fac" href="#factory">봉제 공장</a>
+    </nav>
+    <button class="menu" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</header>
+
+<main id="home">
+
+<!-- ───── 회사소개 (넷플릭스형 대표 슬라이드) ───── -->
+<style>
+.sec{scroll-margin-top:60px;text-align:center}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.sh{margin:0 auto 32px;max-width:720px}
+.sh h2{font-size:48px;font-weight:700}
+.sh p{margin:10px 0 0;color:var(--mute);font-size:19px}
+.about{padding:0;background:#000;color:#f5f5f7}
+.hero{position:relative;overflow:hidden}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:72px 24px 140px;min-height:640px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slide .tag{font-size:17px;font-weight:600;color:var(--blue)}
+.slide h1,.slide h2{font-size:52px;font-weight:700;max-width:16ch;margin:8px auto 0}
+.slide p{font-size:19px;color:#a1a1a6;max-width:40ch;margin:14px auto 0}
+.mark{display:inline-flex;flex-direction:column;align-items:flex-end;width:min(460px,70%)}
+.mark img{width:100%;height:auto;display:block}
+.mark span{font-family:"Russo One","Pretendard",sans-serif;color:var(--blue);font-size:clamp(15px,2.9cqi,27px);line-height:1;margin-top:6px;letter-spacing:.01em}
+.slide .intro{max-width:66ch;margin-top:clamp(48px,9cqi,110px);font-size:19px;line-height:1.85;color:#d2d2d7}
+.intro em{font-style:normal;color:#5b8fd6}
+.segbox.dk.hk{--sb:#1c1c1e;margin:0}
+.segbox.hk button[aria-current=true]{color:var(--blue);font-weight:700}
+.segbox.dk.hk .seg{padding:2px;gap:0}
+.segbox.dk.hk .seg button{font-size:11.5px;padding:1px 10px;min-height:18px;display:flex;align-items:center}
+.hk .lg{height:8.5px;width:auto;display:block}
+.segbox.dk.hk .sa{width:40px}.segbox.dk.hk .sa svg{width:12px;height:12px}
+.slide .art{margin-top:36px;width:min(560px,92%);aspect-ratio:16/8;display:flex;align-items:center;justify-content:center;color:#5b8fd6}
+.slide .art svg{width:62%;height:auto}
+.hero-nav{position:absolute;left:0;right:0;bottom:32px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:0 16px}
+.segbox{--sb:var(--pill);position:relative;max-width:100%;background:var(--sb);border-radius:999px;overflow:hidden}
+.seg{position:relative;display:flex;gap:0;padding:0;border-radius:999px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
+.seg::-webkit-scrollbar{display:none}
+.sa{position:absolute;top:0;bottom:0;z-index:3;width:64px;border:0;display:flex;align-items:center;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.sa svg{width:16px;height:16px}
+.sa.l{left:0;justify-content:flex-start;padding-left:14px;background:linear-gradient(90deg,var(--sb) 50%,transparent)}
+.sa.r{right:0;justify-content:flex-end;padding-right:14px;background:linear-gradient(270deg,var(--sb) 50%,transparent)}
+.sa.on{opacity:1;pointer-events:auto}
+.seg .ind{position:absolute;left:0;top:4px;height:40px;width:0;border-radius:999px;background:var(--blue);pointer-events:none;box-shadow:0 2px 8px color-mix(in srgb,var(--blue) 35%,transparent)}
+.seg button{flex:none;position:relative;z-index:1;border:0;background:transparent;color:var(--ink);border-radius:999px;font-size:15px;font-weight:400;padding:6px 20px;min-height:36px;white-space:nowrap;transition:color .35s ease}
+.seg button[aria-current=true],.seg button[aria-selected=true]{color:#fff;font-weight:600}
+.ov{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:52px;height:52px;border-radius:50%;border:0;background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease,background .2s;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.ov svg{width:20px;height:20px}
+.ov.l{left:16px}.ov.r{right:16px}
+.ov:focus-visible{opacity:1}
+@media (hover:hover){.hov:hover .ov{opacity:.7}.hov .ov:hover{opacity:1;background:color-mix(in srgb,var(--card) 80%,transparent)}}
+@media (hover:none){.ov{display:none}}
+.arw{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--pill);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.arw:hover{background:var(--pill2)}
+.arw svg{width:18px;height:18px}
+.ph{position:absolute;right:18px;top:16px;font-size:13px;color:#6e6e73}
+@container site (max-width:760px){
+  .slide{padding:64px 18px 120px;min-height:600px}
+  .slide .intro{font-size:16px}
+  .slide h1,.slide h2{font-size:32px}
+  .slide p{font-size:17px}
+  .ov{display:none}
+  .seg button{padding:6px 14px}
+  .sh h2{font-size:34px}.sh p{font-size:17px}
+}
+</style>
+<section class="sec about" id="about" aria-label="회사소개">
+  <div class="wrap">
+    <div class="hero hov">
+      <span class="ph">샘플 이미지·문구</span>
+      <div class="slides" id="heroSlides"></div>
+      <button class="ov l" id="heroPrev" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ov r" id="heroNext" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="hero-nav">
+        <div class="tabs2 seg dk hk" id="heroTabs" role="tablist" aria-label="회사소개 분류"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── 제품 정보 (넷플릭스형 분류별 가로 줄) ───── -->
+<style>
+.prod{background:#141414;color:#f5f5f7;padding:80px 0 64px;--gut:calc((100cqi - min(100cqi,1240px))/2 + 20px);--cw:calc((min(100cqi,1240px) - 40px - 48px)/4)}
+.prod .sh p{color:#a1a1a6}
+.cat{text-align:left;margin-top:40px}
+.cat h3{font-size:24px;font-weight:700;margin:0 0 14px}
+.segbox.dk{--sb:#232323;width:max-content;margin-bottom:14px}
+.segbox.dk .sa{color:#fff}
+.seg.dk .ind{background:#fff;box-shadow:none}
+.seg.dk button{color:#d2d2d7}
+.seg.dk button[aria-selected=true]{color:#1d1d1f}
+.rowbox{position:relative}
+.cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px var(--gut) 14px;scroll-padding-inline:var(--gut)}
+.cards::-webkit-scrollbar{display:none}
+.pc{flex:0 0 var(--cw);scroll-snap-align:start;border-radius:10px;overflow:hidden;background:#fff;transition:transform .3s ease,box-shadow .3s ease;text-align:left}
+.pc:hover{transform:scale(1.03);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.pc .im{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center}
+.pc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .im img.nl{width:46%;height:auto;object-fit:contain}
+.pc .im svg{width:44%;height:auto;color:#b5c3d8}
+.pc .bd{background:#e8e8ed;padding:10px 16px 12px;color:#1d1d1f}
+.pc h4{margin:0;font-size:17px;font-weight:500;line-height:1.35}
+.pc .m{font-size:14px;color:#6e6e73}
+.prod .ov,.about .ov{background:rgba(30,30,30,.55);color:#fff;box-shadow:none}
+@media (hover:hover){.about .hov .ov:hover,.prod .hov .ov:hover{background:rgba(30,30,30,.8)}}
+.prod .ov.l{left:calc(var(--gut) + 10px)}
+.empty{color:#86868b;padding:24px 0;margin:0}
+.note{font-size:13px;color:#86868b;margin-top:28px;text-align:center}
+@container site (max-width:1000px){.prod{--cw:calc((100cqi - 40px - 32px)/3)}}
+@container site (max-width:760px){.prod{padding:52px 0 48px;--cw:72cqi}.cat h3{font-size:20px}.pc h4{font-size:16px}}
+</style>
+<section class="sec prod" id="products" aria-label="제품 정보">
+  <div id="rows"></div>
+  <div class="wrap"><div class="note" id="pNote"></div></div>
+</section>
+
+<!-- ───── 자동화 시스템 ───── -->
+<style>
+.auto{padding:72px 0}
+.slot{border-radius:32px;aspect-ratio:16/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);background:var(--card);margin-bottom:40px;padding:20px;border:2px dashed var(--line)}
+.slot svg{width:48px;height:48px;color:var(--blue)}
+.slot strong{color:var(--ink);font-size:19px}
+.faq{display:flex;flex-direction:column;gap:12px;max-width:860px;margin:0 auto;text-align:start}
+.qa{border-radius:24px;background:var(--card);overflow:hidden}
+.qa>button{width:100%;display:flex;align-items:center;gap:16px;text-align:start;border:0;background:none;padding:22px 24px;font-size:18px;font-weight:600;min-height:68px}
+.qa .tt{flex:1}
+.pl{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;transition:transform .3s ease,background .3s,color .3s}
+.pl svg{width:14px;height:14px}
+.qa.open .pl{transform:rotate(180deg);background:var(--blue);border-color:var(--blue);color:#fff}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{margin:0;padding:0 24px 24px 70px;color:var(--mute);white-space:pre-line}
+@container site (max-width:760px){.auto{padding:48px 0}.slot{aspect-ratio:4/3;border-radius:24px}.qa .ans p{padding-left:24px}.qa>button{font-size:16px;padding:18px 20px}}
+</style>
+<section class="sec auto" id="auto" aria-label="자동화 시스템">
+  <div class="wrap">
+    <h2 class="part">자동화 설계 파트</h2>
+    <div class="v3d" id="v3d">
+      <div class="v3d-load" id="v3dLoad"><span class="spin"></span>3D 모델을 불러오는 중…</div>
+      <div class="v3d-title"><span id="v3dCount">1 / 7</span><strong id="v3dName">밴드 자동 재봉기</strong></div>
+      <button class="v3d-nav l" data-nav="-1" aria-label="이전 장비"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="v3d-nav r" data-nav="1" aria-label="다음 장비"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="v3d-hint" id="v3dHint">드래그해서 돌려 보고, ‹ › 로 다른 장비를 보세요</div>
+      <div class="v3d-ctl" role="toolbar" aria-label="3D 보기 조작">
+        <button data-v="front" aria-label="정면 보기">정면</button>
+        <button data-v="side" aria-label="측면 보기">측면</button>
+        <button data-v="top" aria-label="위에서 보기">위</button>
+        <span class="v3d-sep"></span>
+        <button data-v="in" aria-label="확대"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button data-v="out" aria-label="축소"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button data-v="spin" aria-pressed="true" aria-label="자동 회전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
+        <button data-v="reset" aria-label="처음 시점으로">초기화</button>
+      </div>
+      <div class="v3d-tag">자료 참고 재현 모델</div>
+    </div>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<!-- ───── 회사 안내 (알약 버튼 펼침 + 오른쪽 화면) ───── -->
+<style>
+.info{padding:88px 0 96px;background:var(--card)}
+.panel{padding:24px 0;display:grid;grid-template-columns:48px minmax(0,400px) minmax(0,1fr);gap:28px 32px;align-items:center;text-align:start;min-height:640px}
+.ud{display:flex;flex-direction:column;gap:14px;align-self:center}
+.ud .arw{width:48px;height:48px}
+.ud .arw:disabled{opacity:.35;cursor:default}
+.pills{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.pb{display:inline-flex;align-items:center;gap:14px;border:0;background:var(--pill);border-radius:999px;padding:12px 26px 12px 14px;font-size:19px;font-weight:700;min-height:56px;transition:background .2s}
+.pb:hover{background:var(--pill2)}
+.pb .pl{width:30px;height:30px}
+.pcard{background:var(--pill);border-radius:28px;padding:26px 30px;font-size:17px;line-height:1.7;width:100%;animation:grow .35s ease}
+@keyframes grow{from{opacity:0;transform:scale(.96);transform-origin:left top}to{opacity:1;transform:none}}
+.pcard b{font-weight:700}
+.pcard .v{overflow-wrap:anywhere}
+.pcard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 18px;font-weight:600;font-size:15px;min-height:42px;text-decoration:none;background:var(--blue);color:#fff}
+.btn:hover{background:var(--blue2)}
+.btn.ghost{background:var(--card);color:var(--blue)}
+.btn svg{width:16px;height:16px}
+.show{display:flex;justify-content:center;align-items:center}
+.frame{width:100%;max-width:640px;aspect-ratio:4/3;border:14px solid var(--bezel);border-radius:44px;background:var(--bg);overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.12),inset 0 0 0 1px #000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mapfb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--mute);font-size:15px;background:radial-gradient(circle at 50% 45%,var(--soft),var(--bg) 70%)}
+.mapfb .pin{width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--blue) 18%,transparent)}
+.mapfb .pin svg{width:24px;height:24px}
+.mapfb strong{color:var(--ink);font-size:17px;max-width:30ch}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.scr .big{font-size:36px;font-weight:700;letter-spacing:-.02em;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.scr .lbl{color:var(--mute);font-size:15px}
+.callb{width:72px;height:72px;border-radius:50%;background:#34c759;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.callb svg{width:32px;height:32px}
+.mailb{width:72px;height:72px;border-radius:20px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.mailb svg{width:34px;height:34px}
+.home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px;width:min(380px,90%)}
+.sn{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;font-size:13px;font-weight:500;color:var(--ink)}
+.sn .ai{width:66px;height:66px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform .2s}
+.sn:hover .ai{transform:scale(1.07)}
+.sn .ai svg{width:34px;height:34px}
+@container site (max-width:1000px){
+  .panel{grid-template-columns:minmax(0,1fr);padding:8px 0;min-height:0}
+  .ud{display:none}
+  .show{order:-1}
+  .pills{align-items:center}
+  .pcard{text-align:center}.pcard .acts{justify-content:center}
+}
+@container site (max-width:760px){
+  .info{padding:48px 0 64px}
+  .panel{gap:20px}
+  .frame{border-width:10px;border-radius:32px;aspect-ratio:4/3.6}
+  .pb{font-size:17px;min-height:52px;padding:10px 22px 10px 12px}
+  .pcard{padding:20px 22px;font-size:16px;border-radius:24px}
+  .scr .big{font-size:26px}
+  .home{gap:16px 8px}.sn .ai{width:56px;height:56px;font-size:28px;border-radius:15px}
+}
+</style>
+<style>
+/* 회사 안내: 자동화 설계 파트와 같은 상자 + 아래 항목 막대 */
+.cgrid{display:flex;gap:56px;justify-content:center;flex-wrap:wrap}
+.ci{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#1d1d1f}
+.ci .callb,.ci .mailb{width:64px;height:64px}
+.ci .cl{font-size:13px;color:#6e6e73;margin-top:4px}
+.ci .cv{font-size:24px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.snsbox{margin-top:16px;background:#eef0f3;border-radius:24px;padding:16px 24px 18px;text-align:center;color:#1d1d1f}
+.snsbox h3{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:.01em}
+.snsrow{display:flex;justify-content:center;flex-wrap:wrap;gap:22px}
+.snsrow .sn{display:block;line-height:0}
+.snsrow .sn img{width:48px;height:48px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.1);transition:transform .2s}
+.snsrow .sn:hover img{transform:scale(1.07)}
+.info .part{text-align:left}
+.ibox{cursor:default;touch-action:auto;user-select:text;margin-bottom:0;color:#1d1d1f}
+.iscreen{position:absolute;inset:0;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.iscreen .mapfb{background:radial-gradient(circle at 50% 45%,#e3ecf8,#eef0f3 65%);color:#6e6e73}
+.iscreen .mapfb strong,.iscreen .scr .big,.iscreen .sn{color:#1d1d1f}
+.iscreen .scr .lbl{color:#6e6e73}
+.iscreen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ibox .v3d-title,.ibox .v3d-tag{z-index:3}
+.iacts{position:absolute;left:16px;top:48px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.iacts:empty{display:none}
+.iacts .btn{font-size:12px;font-weight:600;min-height:32px;padding:6px 14px 6px 12px;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.iacts .btn svg{width:14px;height:14px}
+.iacts .btn.ghost{background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--blue)}
+.ictl{max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;z-index:2}
+.ictl::-webkit-scrollbar{display:none}
+.ictl button{flex:none;white-space:nowrap}
+@container site (max-width:760px){
+  .ibox{aspect-ratio:4/5.6!important}
+  .iacts{left:12px;top:42px;gap:6px}
+  .iscreen .scr,.iscreen .mapfb{padding-top:110px}
+  .iacts .btn{font-size:11px;min-height:28px;padding:4px 11px 4px 9px}
+  .iscreen .home{gap:14px 6px}.iscreen .sn .ai{width:46px;height:46px;font-size:23px;border-radius:12px}.iscreen .sn{font-size:11px}
+  .iscreen .scr .big{font-size:22px}
+  .scr.ct{justify-content:flex-end;padding:0 16px 74px!important}.scr.ct .lbl{display:none}
+  .cgrid{flex-direction:column;gap:10px;align-items:stretch;width:100%}.ci{flex-direction:row!important;background:rgba(255,255,255,.75);border-radius:14px;padding:8px 12px;gap:10px!important}.ci .cl{display:none}.ci .cv{font-size:15px!important;text-align:left}.ci .callb,.ci .mailb{width:48px;height:48px}.ci .callb,.ci .mailb{width:36px!important;height:36px!important;flex:none;border-radius:50%}.ci .mailb{border-radius:10px}.ci .callb svg,.ci .mailb svg{width:18px;height:18px}.ci .cv{font-size:17px}.ci{gap:4px}
+  .snsbox{border-radius:18px;padding:14px 12px 16px}.snsrow{gap:10px;flex-wrap:nowrap}.snsrow .sn img{width:40px;height:40px;border-radius:10px}
+  .iscreen .mapfb{font-size:12px;padding:24px 56px}.iscreen .mapfb strong{font-size:14px}
+}
+</style>
+<section class="sec info" id="info" aria-label="회사 안내">
+  <div class="wrap">
+    <h2 class="part">회사 안내</h2>
+    <div class="v3d ibox" id="ibox" tabindex="0" aria-roledescription="회사 안내 보기">
+      <div class="v3d-title"><span id="iCount">1 / 6</span><strong id="iName">찾아오시는 길</strong></div>
+      <div class="v3d-tag">다온쏘잉시스템</div>
+      <button class="v3d-nav l" data-inav="-1" aria-label="이전 항목"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="v3d-nav r" data-inav="1" aria-label="다음 항목"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="iscreen" id="frame" aria-live="polite"></div>
+      <div class="iacts" id="pcard"></div>
+      <div class="v3d-ctl ictl" id="ictl" role="tablist" aria-label="회사 안내 항목"></div>
+    </div>
+    <div class="snsbox">
+      <h3>Official Channel</h3>
+      <div class="snsrow" id="snsRow"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ───── 봉제 공장 (별도 페이지) ───── -->
+<style>
+#factory{display:none;background:var(--card)}
+.fac-card{padding:120px 24px;text-align:center}
+.fac-card h1{font-size:52px;font-weight:700;margin:10px 0 14px}
+.fac-card p{color:var(--mute);max-width:40ch;margin:0 auto;font-size:19px}
+.crumb{font-size:15px;color:var(--blue);font-weight:600}
+body.fac #home{display:none}body.fac #factory{display:block}
+@container site (max-width:760px){.fac-card h1{font-size:34px}.fac-card{padding:80px 20px}.fac-card p{font-size:17px}}
+</style>
+<main id="factory">
+  <div class="wrap">
+    <section class="fac-card">
+      <div class="crumb">홈 › 봉제 공장</div>
+      <h1>봉제 공장</h1>
+      <p>봉제 공장 페이지는 준비 중입니다. 내용이 정해지면 이 페이지에 채워 넣을게요.</p>
+      <p style="margin-top:28px"><a class="btn" href="#top" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>메인으로 돌아가기</a></p>
+    </section>
+  </div>
+</main>
+
+<style>
+/* 스크롤바: 검은 배경보다 살짝 밝은 홈 + 회색 막대 */
+.device{scrollbar-width:thin;scrollbar-color:#48484a #1c1c1e}
+.device::-webkit-scrollbar{width:12px;height:12px}
+.device::-webkit-scrollbar-track{background:#1c1c1e}
+.device::-webkit-scrollbar-thumb{background:#48484a;border-radius:99px;border:3px solid #1c1c1e}
+.device::-webkit-scrollbar-thumb:hover{background:#636366}
+.device::-webkit-scrollbar-corner{background:#1c1c1e}
+/* 제품 상세 페이지 (#product-번호) */
+.pc[data-pid]{cursor:pointer}
+.pc[data-pid]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#product{display:none;background:#000;color:#f5f5f7;flex:1 0 auto}
+body.prod #home,body.prod #factory{display:none!important}
+body.prod #product{display:block}
+.pd{max-width:760px;margin:0 auto;padding:28px var(--gut,24px) 72px;user-select:text}
+.pd-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.pd-back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:#6f9ee0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:6px 8px 6px 0;text-decoration:none}
+.pd-back svg{width:18px;height:18px}
+.pd-cp{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#1c1c1e;color:#f5f5f7;font:inherit;font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer;transition:background .2s}
+.pd-cp:hover{background:#2c2c2e}
+.pd-cp svg{width:15px;height:15px}
+.pd h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.pd-model{margin-top:6px;font-size:17px;font-weight:600;color:#6f9ee0}
+.pd-desc{margin:14px 0 0;font-size:16px;line-height:1.65;color:#a1a1a6}
+.pd-desc.none{opacity:.7}
+.pd-img{margin-top:26px;background:#fff;border-radius:20px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.pd-img img{width:100%;height:100%;object-fit:contain}
+.pd-img img.nl{width:40%;height:auto}
+.pd .pd-more{margin-top:16px;display:flex;width:100%;justify-content:center;align-items:center;gap:6px;min-height:54px;border-radius:14px;font-size:17px}
+.pd-more:hover{background:var(--blue2)}
+.pd-more svg{width:16px;height:16px}
+.pd-yt{margin-top:16px;position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0a0a0a;border:1px solid #2c2c2e}
+.pd-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pd-ytfb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#a1a1a6;font-size:13px}
+.pd-ytfb a{color:#fff;font-weight:600}
+.pd-play{width:58px;height:40px;border-radius:12px;background:#ff0000;color:#fff;display:flex;align-items:center;justify-content:center}
+.pd-play svg{width:22px;height:22px}
+@container site (max-width:760px){
+  .pd{padding:18px 18px 56px}
+  .pd-bar{margin-bottom:20px}
+  .pd h1{font-size:25px}
+  .pd-model{font-size:14px}
+  .pd-desc{font-size:15px}
+  .pd-img,.pd-yt{border-radius:14px}
+  .pd .pd-more{min-height:48px;font-size:16px;border-radius:12px}
+}
+</style>
+<main id="product" aria-live="polite">
+  <div class="pd">
+    <div class="pd-bar">
+      <a class="pd-back" href="#products" id="pdBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>제품 정보</a>
+      <button class="pd-cp" id="pdCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>링크 복사</button>
+    </div>
+    <article id="pdBody"></article>
+  </div>
+</main>
+
+<!-- ───── 푸터 ───── -->
+<style>
+.ft{border-top:1px solid var(--line);padding:40px 0 48px;font-size:13px;color:var(--mute);text-align:center}
+.ft b{color:var(--ink);font-size:15px;display:inline-flex;align-items:center;gap:8px;margin-bottom:10px}
+.ft img{width:30px;height:30px;border-radius:7px;background:#fff}
+.ft p{margin:2px 0}
+.toast{position:sticky;bottom:24px;margin:-48px auto 0;width:max-content;max-width:90%;background:color-mix(in srgb,var(--ink) 88%,transparent);color:var(--bg);backdrop-filter:blur(10px);padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:none}
+</style>
+<footer class="ft">
+  <div class="wrap">
+    <b><img src="logo.png" alt="">다온쏘잉시스템</b>
+    <p>서울특별시 광진구 천호대로 137길 9, 1층</p>
+    <p>Tel 010-3544-8703 · daOnsewing@gmail.com</p>
+    <p style="margin-top:12px">© 다온쏘잉시스템. All rights reserved.</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<nav class="tb" id="tabbar" aria-label="하단 메뉴"><div class="tb-in">
+  <button data-sec="about" aria-current="true"><svg viewBox="0 0 24 24"><path class="f" d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>회사소개</button>
+  <button data-sec="products"><svg viewBox="0 0 24 24"><rect class="f" x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect class="f" x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect class="f" x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect class="f" x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>제품 정보</button>
+  <button data-sec="auto"><svg viewBox="0 0 24 24"><path class="f" d="M12 3.5l1.6 2.2 2.7-.6.6 2.7 2.4 1.3-1 2.5 1 2.5-2.4 1.3-.6 2.7-2.7-.6L12 20.5l-1.6-2.2-2.7.6-.6-2.7-2.4-1.3 1-2.5-1-2.5 2.4-1.3.6-2.7 2.7.6z"/><circle class="h" cx="12" cy="12" r="3"/></svg>자동화</button>
+  <button data-sec="info"><svg viewBox="0 0 24 24"><path class="f" d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle class="h" cx="12" cy="9.5" r="2.5"/></svg>회사 안내</button>
+  <a href="#factory" data-fac="1"><svg viewBox="0 0 24 24"><path class="f" d="M3 20V10.5l5 3v-3l5 3v-3l5 3V4h3v16z"/></svg>봉제 공장</a>
+</div></nav>
+
+</div><!-- /device -->
+</div><!-- /stage -->
+
+<!-- ───── 글씨 크기 (daonsewing.com 기준) ───── -->
+<style>
+.hd-in{height:68px}
+.brand{font-size:16px}.brand img{width:40px;height:40px}
+.nav button,.nav a{font-size:16px;font-weight:500}
+.sh h2{font-size:36px}.sh p{font-size:16px}
+.slide .tag{font-size:14px}
+.slide h1,.slide h2{font-size:36px}
+.slide p{font-size:16px}
+.slide .intro{font-size:16px;line-height:1.625}
+.intro em{font-weight:500}
+.seg button{font-size:12px;font-weight:500}
+.seg button[aria-current=true],.seg button[aria-selected=true]{font-weight:500}
+.segbox.dk.hk .seg{padding:0;gap:0}
+.segbox.dk.hk .seg button{font-size:11px;font-weight:500;padding:5px 0;width:50px;justify-content:center;min-height:28.4px;line-height:1.45}
+.segbox.dk.hk .seg button[aria-current=true]{font-weight:500}
+.hk .lg{height:9.9px}
+.about .ov{display:none!important}
+.segbox.dk.hk .sa{width:48px}
+.seg.dk{padding:0;gap:0}
+.seg.dk button{padding:7px 16px;min-height:32px;line-height:1.5}
+.cat h3{font-size:16px;font-weight:700}
+.pc .bd{padding:8px 10px}
+.pc h4{font-size:12px;font-weight:500;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .m{font-size:10px;line-height:1;margin-top:3px}
+.note{font-size:12px}
+.slot strong{font-size:16px}.slot span{font-size:14px}
+.qa>button{font-size:14px;font-weight:700;padding:16px 20px;min-height:52px;gap:12px}
+.qa .pl{width:22px;height:22px}.qa .pl svg{width:11px;height:11px}
+.qa .ans p{font-size:14px;line-height:1.625;padding:0 20px 18px 54px}
+.pb{font-size:16px;min-height:48px;padding:8px 22px 8px 10px;gap:10px}
+.pb .pl{width:24px;height:24px}.pb .pl svg{width:12px;height:12px}
+.pcard{font-size:14px;line-height:1.625}
+.btn{font-size:12px;font-weight:500;min-height:34px;padding:7px 14px}
+.btn svg{width:14px;height:14px}
+.mapfb{font-size:12px}.mapfb strong{font-size:14px}
+.scr .big{font-size:24px}.scr .lbl{font-size:12px}
+.sn{font-size:12px}
+.fac-card h1{font-size:36px}.fac-card p{font-size:16px}.crumb{font-size:12px}
+.ft{font-size:12px}.ft b{font-size:14px}
+.ph{font-size:12px}
+.toast{font-size:14px;order:98;flex:none}
+.prod{padding-top:24px}
+.prod .cat:first-child{margin-top:24px}
+.part{text-align:left;font-size:22px;font-weight:700;margin:0 0 16px}
+.v3d{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;margin-bottom:40px;background:#eef0f3;touch-action:none;cursor:grab;user-select:none}
+.v3d:active{cursor:grabbing}
+.v3d canvas{display:block;width:100%!important;height:100%!important}
+.v3d-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;color:#6e6e73}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid #c7cbd3;border-top-color:var(--blue);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.v3d-hint{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);font-size:12px;color:#1d1d1f;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px;white-space:nowrap;transition:opacity .5s;pointer-events:none}
+.v3d-hint.off{opacity:0}
+.v3d-doors{position:absolute;right:12px;top:42px;z-index:4;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:14px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.08);width:150px;color:#1d1d1f}
+.v3d-doors[hidden]{display:none}
+.v3d-doors .dl{font-size:11px;font-weight:600;color:#6e6e73;margin:0 0 6px 2px}
+.v3d-doors .dg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.v3d-doors button{border:0;border-radius:8px;background:rgba(0,0,0,.05);color:#1d1d1f;font:inherit;font-size:11px;font-weight:600;height:28px;padding:0;cursor:pointer;transition:background .2s,color .2s}
+.v3d-doors button[aria-pressed=true]{background:var(--blue);color:#fff}
+.v3d-doors .da{width:100%;margin-top:6px;background:#1d1d1f;color:#fff}
+@container site (max-width:760px){.v3d-doors{top:auto;bottom:62px;right:8px;width:132px;padding:6px}.v3d-doors button{height:24px;font-size:10px}}
+.v3d-ctl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:4px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.v3d-ctl button{border:0;background:none;color:#1d1d1f;font-size:12px;font-weight:500;height:30px;min-width:30px;padding:0 10px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.v3d-ctl button:hover{background:rgba(0,0,0,.06)}
+.v3d-ctl button svg{width:15px;height:15px}
+.v3d-ctl button[aria-pressed=true]{background:var(--blue);color:#fff}
+.v3d-sep{width:1px;height:16px;background:rgba(0,0,0,.12);margin:0 4px}
+.v3d-tag{position:absolute;right:14px;top:14px;font-size:11px;color:#86868b}
+.v3d-title{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.v3d-title span{font-size:11px;font-weight:600;color:#fff;background:var(--blue);padding:2px 8px;border-radius:999px}
+.v3d-title strong{font-size:14px;font-weight:700;color:#1d1d1f}
+.v3d-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#1d1d1f;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:background .2s,transform .2s;z-index:2}
+.v3d-nav:hover{background:rgba(255,255,255,.95)}
+.v3d-nav:active{transform:translateY(-50%) scale(.94)}
+.v3d-nav svg{width:18px;height:18px}
+.v3d-nav.l{left:12px}.v3d-nav.r{right:12px}
+@container site (max-width:760px){.v3d{aspect-ratio:4/4.2;border-radius:18px}.v3d-ctl button{padding:0 8px}.v3d-tag{display:none}.v3d-nav{width:38px;height:38px}.v3d-nav.l{left:8px}.v3d-nav.r{right:8px}.v3d-title strong{font-size:13px}.v3d-hint{bottom:56px;white-space:normal;text-align:center;width:80%}}
+.auto{padding-top:56px}
+.info{padding-top:72px}
+@container site (max-width:760px){.part{font-size:18px}.auto{padding-top:40px}.info{padding-top:48px}}
+/* 헤더: 웹은 로고·회사명 없이 메뉴만 위에, 모바일·태블릿은 화면 아래 고정 */
+.hd{order:-1;flex:none}
+.brand{display:none}
+.hd-in>.nav{grid-column:2}
+#home,#factory,.ft{flex:none}
+body.fac #factory{flex:1 0 auto}
+@container site (max-width:900px){
+  .hd{display:none}
+  .sec{scroll-margin-top:0}
+  .toast{bottom:92px}
+}
+.tb{display:none;order:99;flex:none;position:sticky;bottom:0;z-index:40;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+.tb-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
+.tb a,.tb button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;min-height:48px;color:var(--ink);text-decoration:none;font-size:10px;font-weight:500;line-height:1.2}
+.tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:transform .2s}
+.tb [aria-current=true]{color:var(--blue)}
+.tb [aria-current=true] .f{fill:currentColor}
+.tb [aria-current=true] .h{fill:var(--card);stroke:var(--card)}
+.tb a:active svg,.tb button:active svg{transform:scale(.9)}
+@container site (max-width:900px){.tb{display:block}}
+}
+@container site (max-width:760px){
+  .sh h2{font-size:24px}.sh p{font-size:14px}
+  .slide h1,.slide h2{font-size:24px}
+  .slide p,.slide .intro{font-size:14px}
+  .qa>button{font-size:12px;padding:14px 16px;min-height:48px}
+  .qa .ans p{font-size:12px;padding:0 16px 16px}
+  .cat h3{font-size:16px}.pc h4{font-size:12px}
+  .fac-card h1{font-size:24px}.fac-card p{font-size:14px}
+  .pb{font-size:14px;min-height:44px}
+  .scr .big{font-size:20px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sew" viewBox="0 0 120 80"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 66h92"/><path d="M22 66V28a10 10 0 0 1 10-10h58a10 10 0 0 1 10 10v12H52v26"/><path d="M90 40v14"/><path d="M86 54h8"/><circle cx="76" cy="29" r="4"/><path d="M90 58v6" opacity=".45"/></g></symbol>
+  <symbol id="i-cut" viewBox="0 0 120 80"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="12" y="44" width="96" height="22" rx="3"/><path d="M20 44V18h80v26"/><path d="M58 18v14"/><path d="M52 32h12l-6 10z"/><path d="M24 58h72" opacity=".45" stroke-dasharray="6 5"/></g></symbol>
+  <symbol id="i-box" viewBox="0 0 120 80"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 66h100"/><path d="M28 66V36l32-14 32 14v30"/><path d="M28 36l32 14 32-14M60 50v16"/><path d="M14 58h10M96 58h10" opacity=".45"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 120 80"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="48" cy="40" r="14"/><circle cx="48" cy="40" r="5"/><path d="M48 18v8M48 54v8M26 40h8M62 40h8M33 25l5 5M58 50l5 5M33 55l5-5M58 30l5-5"/><circle cx="86" cy="50" r="9" opacity=".45"/><path d="M86 36v5M86 59v5M72 50h5M95 50h5" opacity=".45"/></g></symbol>
+  <symbol id="i-stitch" viewBox="0 0 120 80"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 30c16-14 32 14 48 0s32 14 48 0"/><path d="M12 52h96" opacity=".45" stroke-dasharray="8 6"/><path d="M60 12v18"/></g></symbol>
+</svg>
+
+<script>
+{
+/* ================= 기본 데이터 (DB가 비었을 때 보여 줄 샘플) ================= */
+const CATS=[
+  {n:'자동화 재봉기',s:[],i:'sew'},
+  {n:'자동 재단기',s:['CAD/CAM 재단기','샘플 재단기','레이저 재단기','프레스 재단기','슬리터'],i:'cut'},
+  {n:'자동 의류 포장기',s:['일체형','모듈형'],i:'box'},
+  {n:'컴퓨터 패턴 재봉기',s:[],i:'sew'},
+  {n:'특수 스티치',s:[],i:'stitch'},
+  {n:'컴퓨터 자수기',s:['싱글 헤드','멀티 헤드','추가장치'],i:'stitch'},
+  {n:'일반 재봉기',s:[],i:'sew'},
+  {n:'주변 기기',s:[],i:'gear'}
+];
+/* 제품 목록 (daonsewing.com 과 동일) */
+let PRODUCTS=[{"cat1": "자동화 재봉기", "cat2": "", "name": "자동 웨빙 재봉기", "model": "DA-3020SCFS", "img": "img/prod/automation-machine-1.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 헤밍 벨트식 재봉기", "model": "DA-4000VAHS", "img": "img/prod/automation-machine-2.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 헤밍 재봉기", "model": "DA-2700-CA", "img": "img/prod/automation-machine-3.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 양면 오버록 재봉기", "model": "DA-5812", "img": "img/prod/automation-machine-4.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 상하 오버록 재봉기", "model": "DA-5813", "img": "img/prod/automation-machine-5.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 밴드 이음기", "model": "DA-1900ABS", "img": "img/prod/automation-machine-6.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 주머니 달이기", "model": "DA-4100-311", "img": "img/prod/automation-machine-7.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 공급 재봉기", "model": "DA-3020AFS", "img": "img/prod/automation-machine-8.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 공급 열선 재봉기", "model": "DA-6040AFHS", "img": "img/prod/automation-machine-9.jpg"}, {"cat1": "자동 재단기", "cat2": "CAD/CAM 재단기", "name": "CAD/CAM 재단기", "model": "KAWAKAMI GP Series", "img": "img/prod/cutting-machine-1.jpg"}, {"cat1": "자동 재단기", "cat2": "샘플 재단기", "name": "샘플 재단기", "model": "LEC Series", "img": "img/prod/cutting-machine-2.jpg"}, {"cat1": "자동 재단기", "cat2": "레이저 재단기", "name": "레이저 재단기", "model": "DRC Series", "img": "img/prod/cutting-machine-3.jpg"}, {"cat1": "자동 재단기", "cat2": "프레스 재단기", "name": "프레스 재단기", "model": "DPC Series", "img": "img/prod/cutting-machine-4.jpg"}, {"cat1": "자동 재단기", "cat2": "슬리터", "name": "슬리터", "model": "DSL Series", "img": "img/prod/cutting-machine-5.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "일체형", "name": "소형", "model": "RMTD-2301", "img": "img/prod/packaging-1.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "일체형", "name": "박물용 일체형", "model": "RMTD-4602S", "img": "img/prod/packaging-2.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "일체형", "name": "후물용 일체형", "model": "RMTD-5602S", "img": "img/prod/packaging-3.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴딩 부분", "model": "PMTD-5201JYDJ", "img": "img/prod/packaging-4.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 부분", "model": "RMTD-RDX01", "img": "img/prod/packaging-5.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 테이프 봉합", "model": "RMTD-SF01", "img": "img/prod/packaging-6.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 스티커 봉합", "model": "RMTD-TJ01", "img": "img/prod/packaging-7.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 열 봉합", "model": "RMTD-RF01", "img": "img/prod/packaging-8.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "종이 포장 장치", "model": "RMTD-HBZ03", "img": "img/prod/packaging-9.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "다층 적재 장치", "model": "RMTD-DZ", "img": "img/prod/packaging-10.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "사이즈 라벨 부착기", "model": "RMTD-TB01", "img": "img/prod/packaging-11.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "바코드 스티커 부착기", "model": "RMTD-TB03", "img": "img/prod/packaging-12.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 바코드 스티커 부착기", "model": "RMTD-TB04", "img": "img/prod/packaging-13.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 회전 장치", "model": "RMTD-FZ01", "img": "img/prod/packaging-14.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 플립 장치", "model": "RMTD-LX02", "img": "img/prod/packaging-15.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 개폐 장치", "model": "RMTD-LX01", "img": "img/prod/packaging-16.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "컴퓨터 패턴 재봉기", "model": "DO-3020", "img": "img/prod/pattern-machine-1.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "헤드상승 패턴 재봉기", "model": "DO-3020-SHU", "img": "img/prod/pattern-machine-2.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "극 후물용 패턴 재봉기", "model": "DO-2010-TNU", "img": "img/prod/pattern-machine-3.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "소통 패턴 재봉기", "model": "DO-2616-SCB", "img": "img/prod/pattern-machine-4.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "칼 재단 + 패턴 재봉기", "model": "DO-3020-KCU", "img": "img/prod/pattern-machine-5.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "펀칭 + 패턴 재봉기", "model": "DO-3020-PU", "img": "img/prod/pattern-machine-6.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "레이저 + 패턴 재봉기", "model": "DO-3520-LCU", "img": "img/prod/pattern-machine-7.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "커튼 전용 패턴 재봉기", "model": "DO-3020G-CL", "img": "img/prod/pattern-machine-8.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "01", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "02", "img": "img/prod/stitch-2.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "03", "img": "img/prod/stitch-3.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "04", "img": "img/prod/stitch-14.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "05", "img": "img/prod/stitch-22.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "06", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "07", "img": "img/prod/stitch-7.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "08", "img": "img/prod/stitch-8.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "09", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "10", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "11", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "12", "img": "img/prod/stitch-12.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "13", "img": "img/prod/stitch-13.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "14", "img": "img/prod/stitch-4.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "15", "img": "img/prod/stitch-15.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "16", "img": "img/prod/stitch-16.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "17", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "18", "img": "img/prod/stitch-18.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "19", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "20", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "21", "img": "img/prod/stitch-21.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "22", "img": "img/prod/stitch-5.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "싱글 헤드", "name": "싱글 헤드", "model": "LE-1201", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "멀티 헤드", "name": "멀티 헤드", "model": "LE-1204", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "멀티 헤드", "name": "멀티 헤드", "model": "LE-1208", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "비드 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "스팽글 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "easy 니들/셔닐 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "레이저 커팅 장치", "model": "", "img": "img/prod/embroidery-acc-laser.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "easy 코딩 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "보링 나이프/펀칭 칼", "model": "", "img": "img/prod/embroidery-acc-boring.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "비전 시스템", "model": "", "img": "img/prod/embroidery-acc-vision.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "빔 프로젝트 시스템", "model": "", "img": "img/prod/embroidery-acc-beam.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "듀코프 아들러", "model": "", "img": "img/prod/sewing-brand-1.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "파프", "model": "", "img": "img/prod/sewing-brand-2.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "페가수스", "model": "", "img": "img/prod/sewing-brand-3.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "주키", "model": "", "img": "img/prod/sewing-brand-4.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "썬스타", "model": "", "img": "img/prod/sewing-brand-5.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "간사이 스페셜", "model": "", "img": "img/prod/sewing-brand-6.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "브라더", "model": "", "img": "img/prod/sewing-brand-7.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "잭", "model": "", "img": "img/prod/sewing-brand-8.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "세이코", "model": "", "img": "img/prod/sewing-brand-9.jpg"}, {"cat1": "주변 기기", "cat2": "", "name": "전자 스냅기", "model": "SB-511", "img": "img/prod/peripheral-1.jpg"}, {"cat1": "주변 기기", "cat2": "", "name": "소형 재단기", "model": "DO-611", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "폴리백 포장기", "model": "LO-2000/PT", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "제사처리기", "model": "LO-TRM2", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "전자 커팅기", "model": "LO-988CU", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "전사 프레스", "model": "LE-HPM1-2", "img": "img/prod/peripheral-6.jpg"}, {"cat1": "주변 기기", "cat2": "", "name": "원단 롤링 랙", "model": "LO-538", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "자동 보빈 와인더", "model": "LEBW-528", "img": ""}];
+let QNA=[
+  {q:'어떤 제품이 자동화가 가능한가요? (적용사례)',a:'답변 내용이 들어갈 자리입니다.\n적용 사례와 함께 작성해 주세요.'},
+  {q:'어떻게 진행이 되나요?',a:'답변 내용이 들어갈 자리입니다.'},
+  {q:'설치와 교육은 어떻게 되나요?',a:'답변 내용이 들어갈 자리입니다.'},
+  {q:'After-Sales Service의 기간과 방식을 알고 싶어요.',a:'답변 내용이 들어갈 자리입니다.'}
+];
+const HERO=[
+  {t:'daOn',h:'봉제 현장의 내일을 만드는 다온쏘잉시스템',p:'재봉·재단·포장까지, 봉제 공정에 맞는 장비와 자동화를 함께 고민합니다.',i:'sew'},
+  {t:'소개',h:'장비 공급부터 자동화 구성까지',p:'자동화 재봉기, 자동 재단기, 의류 포장기 등 다양한 봉제 장비를 소개합니다.',i:'cut'},
+  {t:'교육',h:'설치 후 바로 쓰도록, 운용 교육',p:'장비 설치와 함께 현장 작업자 눈높이에 맞춘 운용 교육을 진행합니다.',i:'stitch'},
+  {t:'A/S',h:'멈추지 않는 현장을 위한 A/S',p:'장비 점검과 수리, 부품 문의까지 빠르게 대응합니다.',i:'gear'}
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $=id=>document.getElementById(id);
+const dev=$('device');
+const CHEV='<span class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span>';
+const PLUS='<span class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>';
+
+/* ================= 움직이는 선택 표시 (세그먼트) ================= */
+function seg(el){
+  const ind=document.createElement('span');ind.className='ind';el.prepend(ind);
+  /* 박스 + 좌우 화살표: 그 방향에 더 볼 항목이 있을 때만 보임 */
+  const box=document.createElement('div');box.className='segbox'+(el.classList.contains('dk')?' dk':'')+(el.classList.contains('hk')?' hk':'');
+  el.before(box);box.append(el);
+  const mk=(d,lbl,path)=>{const b=document.createElement('button');b.className='sa '+d;b.type='button';b.setAttribute('aria-label',lbl);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;box.append(b);return b};
+  const L=mk('l','왼쪽 항목 더 보기','M15 5l-7 7 7 7'),Rt=mk('r','오른쪽 항목 더 보기','M9 5l7 7-7 7');
+  const upd=()=>{const max=el.scrollWidth-el.clientWidth;L.classList.toggle('on',el.scrollLeft>2);Rt.classList.toggle('on',el.scrollLeft<max-2)};
+  el.addEventListener('scroll',upd,{passive:true});
+  L.addEventListener('click',()=>el.scrollBy({left:-el.clientWidth*.6}));
+  Rt.addEventListener('click',()=>el.scrollBy({left:el.clientWidth*.6}));
+  let last=null,lastBtn=null;
+  const place=(b,anim)=>{
+    if(!b)return;lastBtn=b;
+    const x=b.offsetLeft,w=b.offsetWidth,h=b.offsetHeight,y=b.offsetTop;
+    const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(anim&&last&&!still&&ind.animate&&(last.x!==x||last.w!==w)){
+      const mw=(last.w+w)/2+Math.abs(x-last.x)*.35,mc=((last.x+last.w/2)+(x+w/2))/2;
+      ind.animate([{transform:`translateX(${last.x}px)`,width:last.w+'px'},{transform:`translateX(${mc-mw/2}px)`,width:mw+'px',offset:.45},{transform:`translateX(${x}px)`,width:w+'px'}],{duration:480,easing:'cubic-bezier(.3,.7,.2,1)'});
+    }
+    ind.style.transform=`translateX(${x}px)`;ind.style.width=w+'px';ind.style.height=h+'px';ind.style.top=y+'px';
+    last={x,w};
+    if(el.scrollWidth>el.clientWidth){const t=x-(el.clientWidth-w)/2;el.scrollTo({left:t,behavior:anim?'smooth':'auto'})}
+    upd();
+  };
+  const ro=new ResizeObserver(()=>{if(lastBtn)place(lastBtn,false);upd()});ro.observe(el);
+  return place;
+}
+
+/* ================= 미리보기 버튼 ================= */
+const stage=$('stage'),labels={mobile:'390px',tablet:'820px',web:'전체 폭'};
+document.querySelectorAll('.pv-btns button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.pv-btns button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  stage.className='stage '+b.dataset.m;$('pvSize').textContent=labels[b.dataset.m];
+}));
+
+/* ================= 토스트 & 복사 ================= */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);toast('복사되었습니다')}
+  catch(e){const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'복사되었습니다':'복사가 막혀 있어요. 직접 선택해 복사해 주세요')}
+}
+
+/* ================= 메뉴 / 페이지 이동 ================= */
+const nav=$('nav'),menuBtn=$('menuBtn');
+menuBtn.addEventListener('click',()=>{const o=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)});
+nav.querySelectorAll('button[data-sec]').forEach(b=>b.addEventListener('click',()=>{
+  nav.classList.remove('open');menuBtn.setAttribute('aria-expanded',false);
+  if(document.body.classList.contains('fac')||document.body.classList.contains('prod')){history.replaceState(null,'',location.pathname);route()}
+  setTimeout(()=>$(b.dataset.sec).scrollIntoView({behavior:'smooth',block:'start'}),30);
+}));
+nav.querySelector('.fac').addEventListener('click',()=>nav.classList.remove('open'));
+document.querySelectorAll('[data-go=home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(location.hash)history.replaceState(null,'',location.pathname);route()}));
+function route(back){const m=location.hash.match(/^#product-(\d+)$/),was=document.body.classList.contains('prod');
+  document.body.classList.toggle('prod',!!m);document.body.classList.toggle('fac',location.hash==='#factory');
+  if(m){renderProduct(+m[1]-1);dev.scrollTo({top:0,behavior:'instant'});try{setTab('products')}catch(_){}return}
+  document.title='다온쏘잉시스템';
+  if((was||back)&&!location.hash){requestAnimationFrame(()=>dev.scrollTo({top:homeScroll||$('products').offsetTop,behavior:'instant'}));return}
+  dev.scrollTo({top:0})}
+addEventListener('hashchange',()=>route());queueMicrotask(()=>route());
+
+/* ================= 하단 탭바 (모바일·태블릿) ================= */
+const tb=$('tabbar'),SECS=['about','products','auto','info'];
+function setTab(id){tb.querySelectorAll('[data-sec],[data-fac]').forEach(b=>b.setAttribute('aria-current',(b.dataset.sec||'factory')===id))}
+tb.addEventListener('click',e=>{const b=e.target.closest('button[data-sec]');if(!b)return;
+  if(document.body.classList.contains('fac')||document.body.classList.contains('prod')){history.replaceState(null,'',location.pathname);route()}
+  setTab(b.dataset.sec);setTimeout(()=>$(b.dataset.sec).scrollIntoView({behavior:'smooth',block:'start'}),30)});
+let tbT;dev.addEventListener('scroll',()=>{clearTimeout(tbT);tbT=setTimeout(()=>{
+  if(document.body.classList.contains('fac'))return setTab('factory');
+  if(document.body.classList.contains('prod'))return setTab('products');
+  const top=dev.getBoundingClientRect().top+dev.clientHeight*.35;let cur='about';
+  for(const id of SECS){if($(id).getBoundingClientRect().top<=top)cur=id}
+  if(dev.scrollTop+dev.clientHeight>=dev.scrollHeight-4)cur='info';
+  setTab(cur)},60)},{passive:true});
+addEventListener('hashchange',()=>{setTab(location.hash.startsWith('#product-')?'products':location.hash==='#factory'?'factory':'about')});
+if(location.hash==='#factory')setTab('factory');
+
+/* ================= 회사소개 슬라이드 ================= */
+const hs=$('heroSlides'),htabs=$('heroTabs');
+hs.innerHTML=HERO.map((s,i)=>i===0?`<article class="slide" aria-label="daOn"><h1 class="mark"><img src="logo-t.png" alt="daOn"><span>sewing system</span></h1><p class="intro"><em>로고 "d" 상단에 위치한 바늘귀</em>는 아무리 좋은 실과 천이 있어도 바늘귀를 통과하지 못하면 <em>한 땀의 바느질도 시작될 수 없습니다</em>. 다온쏘잉 시스템은 고객분들의 <em>시작을 도와주는 역할로 최선</em>을 다하겠습니다.</p></article>`:`<article class="slide" aria-label="${esc(s.t)}"><span class="tag">${esc(s.t)}</span>${i?'<h2>':'<h1>'}${esc(s.h)}${i?'</h2>':'</h1>'}<p>${esc(s.p)}</p><div class="art" style="background:radial-gradient(ellipse at 50% 60%,rgba(57,111,183,.22),transparent 70%)"><svg viewBox="0 0 120 80"><use href="#i-${s.i}"/></svg></div></article>`).join('');
+htabs.innerHTML=HERO.map((s,i)=>`<button role="tab" data-i="${i}">${i===0?'<img class="lg" src="logo-t.png" alt="daOn">':esc(s.t)}</button>`).join('');
+const heroInd=seg(htabs);
+let cur=0,timer,start;const DUR=6000;
+function goHero(i){cur=(i+HERO.length)%HERO.length;hs.scrollTo({left:hs.clientWidth*cur,behavior:'smooth'});mark();if(!paused)restart()}
+let first=true;
+function mark(){const bs=[...htabs.querySelectorAll('button')];bs.forEach((b,i)=>b.setAttribute('aria-current',i===cur));heroInd(bs[cur],!first);first=false}
+function restart(){clearTimeout(timer);timer=setTimeout(()=>goHero(cur+1),DUR)}
+const paused=false;
+htabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)goHero(+b.dataset.i)});
+$('heroPrev').addEventListener('click',()=>goHero(cur-1));$('heroNext').addEventListener('click',()=>goHero(cur+1));
+let st;hs.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(hs.scrollLeft/hs.clientWidth);if(i!==cur){cur=i;mark();if(!paused)restart()}},120)});
+const hro=new ResizeObserver(()=>hs.scrollTo({left:hs.clientWidth*cur}));hro.observe(hs);
+$('about').addEventListener('keydown',e=>{if(e.key==='ArrowRight')goHero(cur+1);if(e.key==='ArrowLeft')goHero(cur-1)});
+mark();restart();
+
+/* ================= 제품 정보 ================= */
+const rows=$('rows'),sub={},segs={};
+const AR={l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>',r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>'};
+rows.innerHTML=CATS.map((c,i)=>`<div class="cat"><div class="wrap"><h3>${esc(c.n)}</h3>${c.s.length?`<div class="seg dk" role="tablist" aria-label="${esc(c.n)} 분류" data-r="${i}">${['전체',...c.s].map(x=>`<button role="tab" data-s="${esc(x==='전체'?'':x)}">${esc(x)}</button>`).join('')}</div>`:''}</div><div class="rowbox hov"><button class="ov l" data-r="${i}" data-d="-1" aria-label="${esc(c.n)} 이전">${AR.l}</button><div class="cards" id="row${i}" tabindex="0" aria-label="${esc(c.n)} 제품"></div><button class="ov r" data-r="${i}" data-d="1" aria-label="${esc(c.n)} 다음">${AR.r}</button></div></div>`).join('');
+function markSub(i,anim){const el=rows.querySelector(`.seg[data-r="${i}"]`);const bs=[...el.querySelectorAll('button')];bs.forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sub[i]));segs[i](bs.find(b=>b.dataset.s===sub[i]),anim)}
+CATS.forEach((c,i)=>{if(c.s.length){segs[i]=seg(rows.querySelector(`.seg[data-r="${i}"]`));sub[i]='';markSub(i,false)}});
+const safeImg=u=>typeof u==='string'&&/^[\w\-./]+\.(jpe?g|png|webp)$/i.test(u)&&!u.includes('..')?u:'';
+function card(p,c){const im=safeImg(p.img),k=PRODUCTS.indexOf(p);return `<article class="pc" role="button" tabindex="0" data-pid="${k}" aria-label="${esc(p.name)} ${esc(p.model||'')} 자세히 보기"><div class="im">${im?`<img src="${im}" alt="${esc(p.name)}" loading="lazy">`:`<img class="nl" src="logo-t.png" alt="">`}</div><div class="bd"><h4>${esc(p.name)}</h4><div class="m">${esc(p.model)||'&nbsp;'}</div></div></article>`}
+function renderRow(i){const c=CATS[i],list=PRODUCTS.filter(p=>p.cat1===c.n&&(!sub[i]||p.cat2===sub[i])),el=$('row'+i);el.innerHTML=list.length?list.map(p=>card(p,c)).join(''):'<p class="empty">등록된 제품이 없습니다.</p>';el.scrollTo({left:0})}
+function renderCards(){CATS.forEach((c,i)=>renderRow(i))}
+rows.addEventListener('click',e=>{
+  const sb=e.target.closest('.seg button');
+  if(sb){const i=+sb.parentElement.dataset.r;sub[i]=sb.dataset.s;markSub(i,true);renderRow(i);return}
+  const pc=e.target.closest('.pc[data-pid]');
+  if(pc){openProduct(+pc.dataset.pid);return}
+  const ov=e.target.closest('.ov');
+  if(ov){const el=$('row'+ov.dataset.r);el.scrollBy({left:el.clientWidth*.8*ov.dataset.d,behavior:'smooth'})}
+});
+rows.addEventListener('keydown',e=>{const pc=e.target.closest('.pc[data-pid]');if(pc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openProduct(+pc.dataset.pid);return}const el=e.target.closest('.cards');if(!el)return;if(e.key==='ArrowRight')el.scrollBy({left:300,behavior:'smooth'});if(e.key==='ArrowLeft')el.scrollBy({left:-300,behavior:'smooth'})});
+renderCards();
+
+
+/* ================= 제품 상세 페이지 =================
+   주소: #product-번호 (제품 순서). 제품마다 desc(간단 설명), link(자세히 알아보기 주소), youtube(유튜브 주소)를 넣으면 바로 보입니다. */
+const ytId=u=>{if(typeof u!=='string')return'';const m=u.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:'')};
+const safeUrl=u=>typeof u==='string'&&/^https?:\/\//i.test(u)?u:'';
+let homeScroll=0;
+function openProduct(k){homeScroll=document.body.classList.contains('prod')||document.body.classList.contains('fac')?homeScroll:dev.scrollTop;location.hash='#product-'+(k+1)}
+function renderProduct(k){
+  const p=PRODUCTS[k];
+  if(!p){$('pdBody').innerHTML='<h1>제품을 찾을 수 없어요</h1><p class="pd-desc">주소가 바뀌었거나 삭제된 제품이에요.</p>';return}
+  const im=safeImg(p.img),link=safeUrl(p.link),yid=ytId(p.youtube);
+  document.title=`${p.name}${p.model?' '+p.model:''} | 다온쏘잉시스템`;
+  $('pdBody').innerHTML=`
+    <h1>${esc(p.name)}</h1>
+    ${p.model?`<div class="pd-model">${esc(p.model)}</div>`:''}
+    <p class="pd-desc${p.desc?'':' none'}">${p.desc?esc(p.desc):'제품 설명이 곧 등록됩니다.'}</p>
+    <div class="pd-img">${im?`<img src="${im}" alt="${esc(p.name)}">`:`<img class="nl" src="logo-t.png" alt="">`}</div>
+    <a class="btn pd-more" ${link?`href="${esc(link)}" target="_blank" rel="noopener"`:'href="#" data-nolink="1"'}>자세히 알아보기${I.ext}</a>
+    <div class="pd-yt">${yid&&EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+      :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>${yid?`<span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a>`:'<span>영상이 곧 등록됩니다.</span>'}</div>`}</div>`;
+}
+$('product').addEventListener('click',e=>{
+  if(e.target.closest('#pdCopy')){copy(location.href);return}
+  if(e.target.closest('#pdBack')){e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}route(true);return}
+  const n=e.target.closest('[data-nolink]');if(n){e.preventDefault();toast('링크가 아직 연결되지 않았어요')}
+});
+
+/* ================= Q&A 아코디언 ================= */
+function renderFaq(){
+  $('faq').innerHTML=QNA.map((x,i)=>`<div class="qa"><button aria-expanded="false" aria-controls="a${i}">${CHEV}<span class="tt">${esc(x.q)}</span></button><div class="ans" id="a${i}" role="region"><div><p>${esc(x.a)}</p></div></div></div>`).join('');
+}
+$('faq').addEventListener('click',e=>{const b=e.target.closest('.qa>button');if(!b)return;const q=b.parentElement,o=q.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+renderFaq();
+
+/* ================= 회사 안내 ================= */
+const I={
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
+};
+/* 소셜 링크: url 칸에 주소를 넣으면 바로 연결됩니다 */
+const SNS=[
+  {n:'유튜브',k:'youtube',url:''},
+  {n:'네이버 블로그',k:'blog',url:''},
+  {n:'스마트스토어',k:'store',url:''},
+  {n:'인스타그램',k:'instagram',url:''},
+  {n:'카카오 채널',k:'kakao',url:''},
+  {n:'왓츠앱',k:'whatsapp',url:''}
+];
+const TEL='010-3544-8703',TELN='01035448703',MAIL='daOnsewing@gmail.com';
+const INFO=[
+  {id:'way',n:'찾아오시는 길',addr:'서울특별시 광진구 천호대로 137길 9, 1층',d:'다온쏘잉시스템 본사입니다.'},
+  {id:'tel',n:'연락처',d:'누르면 바로 전화가 연결됩니다.'},
+  {id:'yp',n:'양평 창고',addr:'경기도 양평군 서종면 수입리 610-47',d:'장비 보관 창고입니다.'},
+  {id:'cn',n:'중국 사무실',addr:'山东省 青岛市 即墨区 通济街道 天山一路767号 卓通科技产业园 4号楼 601',d:'중국 칭다오 사무실입니다.'},
+];
+/* 구글 지도 임베드: 실제 도메인에서는 표시, Claude 미리보기에서는 막혀 있어 안내 화면으로 대체 */
+const EMBED=!/claude|anthropic/i.test(location.hostname)&&location.protocol.startsWith('http');
+const gmap=a=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a);
+let sel=0;
+const frame=$('frame');
+function cardBody(x){
+  if(x.addr)return `<button class="btn" data-copy="${esc(x.addr)}">${I.copy}주소 복사</button><a class="btn ghost" href="${gmap(x.addr)}" target="_blank" rel="noopener">${I.ext}구글 지도</a>`;
+  if(x.id==='tel')return `<a class="btn" href="tel:${TELN}">${I.phone}전화 걸기</a><a class="btn ghost" href="sms:${TELN}">${I.mail}문자 보내기</a><button class="btn ghost" data-copy="${TEL}">${I.copy}번호 복사</button><a class="btn" href="mailto:${MAIL}">${I.mail}메일 쓰기</a><button class="btn ghost" data-copy="${MAIL}">${I.copy}이메일 복사</button>`;
+  return '';
+}
+function snsHtml(){return SNS.map(s=>`<a class="sn" href="${s.url||'#'}" aria-label="${esc(s.n)}" title="${esc(s.n)}" ${s.url?'target="_blank" rel="noopener"':'data-nolink="1"'}><img src="img/sns/${s.k}.png" alt="${esc(s.n)}"></a>`).join('')}
+function screen(x){
+  if(x.addr)return `<div class="mapfb"><span class="pin">${I.pin}</span><strong>${esc(x.addr)}</strong><span>${EMBED?'지도를 불러오는 중이에요.':'미리보기에서는 외부 지도를 띄울 수 없어요.<br>실제 홈페이지에서는 이 화면에 구글 지도가 표시됩니다.'}</span></div>${EMBED?`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${esc(x.n)} 지도" src="https://maps.google.com/maps?q=${encodeURIComponent(x.addr)}&z=16&output=embed"></iframe>`:''}`;
+  if(x.id==='tel')return `<div class="scr ct"><span class="lbl">다온쏘잉시스템</span><div class="cgrid"><a class="ci" href="tel:${TELN}"><span class="callb">${I.phone}</span><span class="cl">전화</span><span class="cv">${TEL}</span></a><a class="ci" href="mailto:${MAIL}"><span class="mailb">${I.mail}</span><span class="cl">이메일</span><span class="cv">${MAIL}</span></a></div></div>`;
+  return `<div class="scr"><div class="home">${SNS.map(s=>`<a class="sn" href="${s.url||'#'}" ${s.url?'target="_blank" rel="noopener"':'data-nolink="1"'}><span class="ai" style="background:${s.bg};color:${s.fg||'#fff'}">${s.k==='bag'?I.bag:`<i class="si si-${s.k}"></i>`}</span>${esc(s.n)}</a>`).join('')}</div></div>`;
+}
+const ictl=$('ictl'),pcard=$('pcard');
+ictl.innerHTML=INFO.map((x,i)=>`<button role="tab" data-i="${i}" aria-pressed="false" aria-selected="false">${esc(x.n)}</button>`).join('');
+function renderInfo(anim){
+  const x=INFO[sel];
+  [...ictl.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===sel);b.setAttribute('aria-selected',i===sel)});
+  const cb=ictl.children[sel];if(ictl.scrollWidth>ictl.clientWidth)ictl.scrollTo({left:cb.offsetLeft-(ictl.clientWidth-cb.offsetWidth)/2,behavior:anim?'smooth':'auto'});
+  $('iCount').textContent=`${sel+1} / ${INFO.length}`;$('iName').textContent=x.n;
+  pcard.innerHTML=cardBody(x);
+  frame.innerHTML=screen(x);
+  if(anim){frame.style.animation='none';void frame.offsetWidth;frame.style.animation=''}
+}
+const pickInfo=i=>{i=(i+INFO.length)%INFO.length;if(i===sel)return;sel=i;renderInfo(true)};
+ictl.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pickInfo(+b.dataset.i)});
+$('ibox').addEventListener('click',e=>{const n=e.target.closest('[data-inav]');if(n)pickInfo(sel+ +n.dataset.inav)});
+$('ibox').addEventListener('keydown',e=>{if(e.target.closest('a,button:not([data-i])'))return;if(e.key==='ArrowRight'){e.preventDefault();pickInfo(sel+1)}if(e.key==='ArrowLeft'){e.preventDefault();pickInfo(sel-1)}});
+$('info').addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]');if(c)copy(c.dataset.copy);
+  const n=e.target.closest('[data-nolink]');if(n){e.preventDefault();toast('링크가 아직 연결되지 않았어요')}
+});
+renderInfo();
+$('snsRow').innerHTML=snsHtml();
+
+/* ================= 데이터베이스 연결 ================= */
+(async()=>{
+  try{
+    if(!window.claude?.use)return;
+    const db=await claude.use('db');if(!db)return;
+    const [ps,qs]=await Promise.all([db.collection('products').orderBy('order').get(),db.collection('qna').orderBy('order').get()]);
+    if(ps.docs.length){PRODUCTS=ps.docs.map(d=>d.data());renderCards();$('pNote').textContent=''}
+    if(qs.docs.length){QNA=qs.docs.map(d=>d.data());renderFaq()}
+  }catch(e){console.warn('DB 불러오기 실패, 샘플 데이터 사용',e)}
+})();
+}
+</script>
+<script src="viewer3d.js" defer></script>
+</body>
+</html>
