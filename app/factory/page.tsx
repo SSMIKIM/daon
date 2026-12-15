@@ -247,7 +247,7 @@ function FactoryCard({ f, c, me, onOpen }: { f: Factory; c?: FactoryContact; me:
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-base font-bold leading-snug">{f.name}</h3>
-          {(f.sido || f.region) && <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">{f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span>}
+          {(f.sido || f.region) && <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">{f.sido === OVERSEAS.name ? `🌏 ${f.sigungu || "해외"}` : f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span>}
         </div>
         {f.categories?.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1">
