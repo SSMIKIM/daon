@@ -23,7 +23,7 @@ rep('</style>\n</head>', '.pv{display:none!important}\n</style>\n<meta name="des
 # 3) 파일 경로를 /home/ 아래로
 s = s.replace('src="logo.png"', 'src="/home/logo.png"').replace('src="logo-t.png"', 'src="/home/logo-t.png"')
 s = s.replace('src="viewer3d.js"', 'src="/home/viewer3d.js"')
-s = s.replace('src="img/', 'src="/home/img/').replace('"img/prod/', '"/home/img/prod/').replace('`img/', '`/home/img/')
+s = s.replace('src="img/', 'src="/home/img/').replace('"img/prod/', '"/home/img/prod/').replace('`img/', '`/home/img/').replace("'img/", "'/home/img/")
 # 사진 주소: 실제 사이트에서는 Supabase·홈페이지의 https 주소도 허용
 OLD_SAFE = r"""const safeImg=u=>typeof u==='string'&&/^[\w\-./]+\.(jpe?g|png|webp)$/i.test(u)&&!u.includes('..')?u:'';"""
 NEW_SAFE = r"""const safeImg=u=>typeof u==='string'&&(/^https:\/\/[\w.-]+\/[^\s"'<>]+$/i.test(u)||/^[\w\-./]+\.(jpe?g|png|webp)$/i.test(u))&&!u.includes('..')?u:'';"""

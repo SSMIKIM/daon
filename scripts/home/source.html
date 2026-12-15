@@ -332,6 +332,25 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .ibox .v3d-title,.ibox .v3d-tag{z-index:3}
 .iacts{position:absolute;right:16px;top:16px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:8px;animation:fadeIn .35s ease}
 .iscreen.track{animation:none;overflow:hidden}
+/* 찾아오시는 길: 위 지도 + 아래 다른 곳 주소 */
+.islide.is-way{display:flex;flex-direction:column}
+.waymap{position:relative;flex:1;min-height:0}
+.wayx{flex:none;background:#fff;border-top:1px solid #e3e5ea;padding:12px 22px 66px;display:grid;gap:8px;font-size:14px;color:#1d1d1f;text-align:left}
+.wayx .wr{display:flex;align-items:center;gap:12px}
+.wayx b{flex:none;width:84px;font-weight:700}
+.wayx span{flex:1;min-width:0;color:#55555a;overflow-wrap:anywhere}
+.wayx .wcp{flex:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;font-weight:600;color:var(--blue);background:#eef3fb;border:0;border-radius:999px;padding:5px 10px;cursor:pointer}
+.wayx .wcp svg{width:12px;height:12px}
+/* 공식 채널: 썸네일 카드 6개 */
+.chs{position:absolute;inset:0;overflow-y:auto;padding:22px 22px 70px;display:flex;align-items:center;background:#f5f6f8}
+.chgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;max-width:820px;margin:auto}
+.chc{display:block;padding:0;border:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;transition:transform .2s,box-shadow .2s;line-height:0}
+.chc img{width:100%;height:auto;display:block}
+.chc:hover{transform:translateY(-2px);box-shadow:5px 7px 14px -6px rgba(0,0,0,.25)}
+.qrpop{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease}
+.qrbox{background:#fff;color:#1d1d1f;border-radius:20px;padding:24px;text-align:center;max-width:320px;width:100%}
+.qrbox h3{margin:0 0 14px;font-size:17px}.qrbox img{width:220px;max-width:100%;height:auto}
+.qrbox p{margin:12px 0 16px;font-size:13px;color:#6e6e73}
 .itrack{position:absolute;inset:0;display:flex;transition:transform .65s cubic-bezier(.25,.8,.25,1);will-change:transform}
 .islide{position:relative;flex:0 0 100%;height:100%;overflow:hidden}
 .iacts:empty{display:none}
@@ -345,6 +364,8 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
   .ibox{aspect-ratio:4/5.6!important}
   .iacts{right:12px;top:12px;gap:6px}
   .iscreen .scr,.iscreen .mapfb{padding-top:96px}
+  .wayx{font-size:12px;padding:10px 14px 58px;gap:6px}.wayx b{width:64px}
+  .chs{padding:12px 12px 60px;align-items:flex-start}.chgrid{grid-template-columns:1fr;gap:8px}
   .iacts .btn{font-size:11px;min-height:28px;padding:4px 11px 4px 9px}
   .iscreen .home{gap:14px 6px}.iscreen .sn .ai{width:46px;height:46px;font-size:23px;border-radius:12px}.iscreen .sn{font-size:11px}
   .iscreen .scr .big{font-size:22px}
@@ -361,10 +382,6 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
       <div class="iscreen" id="frame" aria-live="polite"></div>
       <div class="iacts" id="pcard"></div>
       <div class="v3d-ctl ictl" id="ictl" role="tablist" aria-label="회사 안내 항목"></div>
-    </div>
-    <div class="snsbox">
-      <h3>Official Channel</h3>
-      <div class="snsrow" id="snsRow"></div>
     </div>
   </div>
 </section>
@@ -786,6 +803,7 @@ $('product').addEventListener('click',e=>{
   if(e.target.closest('#pdCopy')){copy(location.href);return}
   if(e.target.closest('#pdBack')){e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}route(true);return}
   const n=e.target.closest('[data-nolink]');if(n){e.preventDefault();toast('링크가 아직 연결되지 않았어요')}
+  const q=e.target.closest('[data-qr]');if(q)openQr(q.dataset.qr);
 });
 
 /* ================= Q&A 아코디언 ================= */
@@ -809,19 +827,20 @@ const I={
 };
 /* 소셜 링크: url 칸에 주소를 넣으면 바로 연결됩니다 */
 const SNS=[
-  {n:'유튜브',k:'youtube',url:''},
-  {n:'네이버 블로그',k:'blog',url:''},
-  {n:'스마트스토어',k:'store',url:''},
-  {n:'인스타그램',k:'instagram',url:''},
-  {n:'카카오 채널',k:'kakao',url:''},
-  {n:'왓츠앱',k:'whatsapp',url:''}
+  {n:'유튜브',k:'youtube',card:'youtube',url:'https://www.youtube.com/@sewing_daOn'},
+  {n:'네이버 블로그',k:'blog',card:'blog',url:'https://blog.naver.com/daonsewing'},
+  {n:'스마트스토어',k:'store',card:'smartstore',url:'https://smartstore.naver.com/sewingdaon'},
+  {n:'인스타그램',k:'instagram',card:'instagram',url:'https://www.instagram.com/daon__sewing'},
+  {n:'카카오톡 채널',k:'kakao',card:'kakao',url:'http://pf.kakao.com/_GxmUxkn/chat'},
+  {n:'WhatsApp',k:'whatsapp',card:'whatsapp',qr:'img/sns-card/whatsapp-qr.png'}
 ];
 const TEL='010-3544-8703',TELN='01035448703',MAIL='daOnsewing@gmail.com';
 const INFO=[
-  {id:'way',n:'찾아오시는 길',addr:'서울특별시 광진구 천호대로 137길 9, 1층',d:'다온쏘잉시스템 본사입니다.'},
-  {id:'tel',n:'연락처',d:'누르면 바로 전화가 연결됩니다.'},
-  {id:'yp',n:'양평 창고',addr:'경기도 양평군 서종면 수입리 610-47',d:'장비 보관 창고입니다.'},
-  {id:'cn',n:'중국 사무실',addr:'山东省 青岛市 即墨区 通济街道 天山一路767号 卓通科技产业园 4号楼 601',d:'중국 칭다오 사무실입니다.'},
+  {id:'way',n:'찾아오시는 길',addr:'서울특별시 광진구 천호대로 137길 9, 1층',d:'다온쏘잉시스템 본사입니다.',
+    /* 지도 없이 주소 글자만 보여주는 곳 */
+    more:[{n:'양평 창고',addr:'경기도 양평군 서종면 수입리 610-47'},{n:'중국 사무실',addr:'山东省 青岛市 即墨区 通济街道 天山一路767号 卓通科技产业园 4号楼 601'}]},
+  {id:'tel',n:'문의하기',d:'누르면 바로 전화가 연결됩니다.'},
+  {id:'sns',n:'공식 채널'},
 ];
 /* 구글 지도 임베드: 실제 도메인에서는 표시, Claude 미리보기에서는 막혀 있어 안내 화면으로 대체 */
 const EMBED=!/claude|anthropic/i.test(location.hostname)&&location.protocol.startsWith('http');
@@ -835,9 +854,17 @@ function cardBody(x){
 }
 function snsHtml(){return SNS.map(s=>`<a class="sn" href="${s.url||'#'}" aria-label="${esc(s.n)}" title="${esc(s.n)}" ${s.url?'target="_blank" rel="noopener"':'data-nolink="1"'}><img src="img/sns/${s.k}.png" alt="${esc(s.n)}"></a>`).join('')}
 function screen(x){
+  if(x.id==='sns')return `<div class="chs"><div class="chgrid">${SNS.map(s=>s.qr?`<button type="button" class="chc" data-qr="${esc(s.qr)}" aria-label="${esc(s.n)} QR 코드 보기"><img src="img/sns-card/${s.card}.png" alt="${esc(s.n)}" loading="lazy"></button>`:`<a class="chc" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.n)} 바로가기"><img src="img/sns-card/${s.card}.png" alt="${esc(s.n)}" loading="lazy"></a>`).join('')}</div></div>`;
+  if(x.more)return `<div class="waymap">${mapHtml(x)}</div><div class="wayx">${x.more.map(m=>`<div class="wr"><b>${esc(m.n)}</b><span>${esc(m.addr)}</span><button type="button" class="wcp" data-copy="${esc(m.addr)}" aria-label="${esc(m.n)} 주소 복사">${I.copy}복사</button></div>`).join('')}</div>`;
+  if(x.addr||x.id==='tel')return mapHtml(x);
+  return '';
+}
+function mapHtml(x){
   if(x.addr)return `<div class="mapfb"><span class="pin">${I.pin}</span><strong>${esc(x.addr)}</strong><span>${EMBED?'지도를 불러오는 중이에요.':'미리보기에서는 외부 지도를 띄울 수 없어요.<br>실제 홈페이지에서는 이 화면에 구글 지도가 표시됩니다.'}</span></div>${EMBED?`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${esc(x.n)} 지도" src="https://maps.google.com/maps?q=${encodeURIComponent(x.addr)}&z=16&output=embed"></iframe>`:''}`;
   if(x.id==='tel')return `<div class="scr ct"><span class="lbl">다온쏘잉시스템</span><div class="cgrid"><a class="ci" href="tel:${TELN}"><span class="callb">${I.phone}</span><span class="cl">전화</span><span class="cv">${TEL}</span></a><a class="ci" href="mailto:${MAIL}"><span class="mailb">${I.mail}</span><span class="cl">이메일</span><span class="cv">${MAIL}</span></a></div></div>`;
-  return `<div class="scr"><div class="home">${SNS.map(s=>`<a class="sn" href="${s.url||'#'}" ${s.url?'target="_blank" rel="noopener"':'data-nolink="1"'}><span class="ai" style="background:${s.bg};color:${s.fg||'#fff'}">${s.k==='bag'?I.bag:`<i class="si si-${s.k}"></i>`}</span>${esc(s.n)}</a>`).join('')}</div></div>`;
+  return '';
+}
+function _unusedHome(){return `<div class="scr"><div class="home">${SNS.map(s=>`<a class="sn" href="${s.url||'#'}" ${s.url?'target="_blank" rel="noopener"':'data-nolink="1"'}><span class="ai" style="background:${s.bg};color:${s.fg||'#fff'}">${s.k==='bag'?I.bag:`<i class="si si-${s.k}"></i>`}</span>${esc(s.n)}</a>`).join('')}</div></div>`;
 }
 const ictl=$('ictl'),pcard=$('pcard');
 ictl.innerHTML=INFO.map((x,i)=>`<button role="tab" data-i="${i}" aria-pressed="false" aria-selected="false">${esc(x.n)}</button>`).join('');
@@ -848,7 +875,7 @@ function renderInfo(anim){
   pcard.innerHTML=cardBody(x);
   if(anim){pcard.style.animation='none';void pcard.offsetWidth;pcard.style.animation=''}
   /* 모든 화면을 옆으로 이어 붙이고, 고른 화면으로 스르륵 이동 */
-  if(!frame.querySelector('.itrack')){frame.classList.add('track');frame.innerHTML=`<div class="itrack">${INFO.map((y,k)=>`<div class="islide" aria-hidden="${k!==sel}">${screen(y)}</div>`).join('')}</div>`}
+  if(!frame.querySelector('.itrack')){frame.classList.add('track');frame.innerHTML=`<div class="itrack">${INFO.map((y,k)=>`<div class="islide is-${y.id}" aria-hidden="${k!==sel}">${screen(y)}</div>`).join('')}</div>`}
   const tr=frame.querySelector('.itrack');if(!anim)tr.style.transition='none';
   tr.style.transform=`translateX(${-sel*100}%)`;[...tr.children].forEach((c,k)=>c.setAttribute('aria-hidden',k!==sel));
   if(!anim){void tr.offsetWidth;tr.style.transition=''}
@@ -862,9 +889,13 @@ $('ibox').addEventListener('keydown',e=>{if(e.target.closest('a,button:not([data
 $('info').addEventListener('click',e=>{
   const c=e.target.closest('[data-copy]');if(c)copy(c.dataset.copy);
   const n=e.target.closest('[data-nolink]');if(n){e.preventDefault();toast('링크가 아직 연결되지 않았어요')}
+  const q=e.target.closest('[data-qr]');if(q)openQr(q.dataset.qr);
 });
 renderInfo();
-$('snsRow').innerHTML=snsHtml();
+function openQr(src){const d=document.createElement('div');d.className='qrpop';d.setAttribute('role','dialog');d.setAttribute('aria-label','WhatsApp QR 코드');
+  d.innerHTML=`<div class="qrbox"><h3>WhatsApp QR 코드</h3><img src="${src}" alt="WhatsApp QR 코드"><p>핸드폰 카메라로 QR 코드를 인식해 주세요</p><button type="button" class="btn">닫기</button></div>`;
+  const close=()=>{d.remove();document.removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.qrbox .btn'))close()});document.addEventListener('keydown',k);document.body.appendChild(d);d.querySelector('.btn').focus()}
 
 /* ================= 데이터베이스 연결 ================= */
 (async()=>{
