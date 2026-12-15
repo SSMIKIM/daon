@@ -750,6 +750,8 @@ document.querySelectorAll('[data-go=home]').forEach(a=>a.addEventListener('click
 function route(back){const m=location.hash.match(/^#product-(\d+)$/),was=document.body.classList.contains('prod');
   document.body.classList.toggle('prod',!!m);document.body.classList.toggle('fac',location.hash==='#factory');
   if(m){renderProduct(+m[1]-1);dev.scrollTo({top:0,behavior:'instant'});try{setTab('products')}catch(_){}return}
+  const sm=location.hash.match(/^#(about|products|auto|info)$/);
+  if(sm){history.replaceState(null,'',location.pathname);setTimeout(()=>{$(sm[1]).scrollIntoView({block:'start'});try{setTab(sm[1])}catch(_){}},60);return}
   document.title='다온쏘잉시스템';
   if((was||back)&&!location.hash){requestAnimationFrame(()=>dev.scrollTo({top:homeScroll||$('products').offsetTop,behavior:'instant'}));return}
   dev.scrollTo({top:0})}
@@ -978,6 +980,8 @@ function openQr(src){const d=document.createElement('div');d.className='qrpop';d
 .hd .menu:hover{background:#f4f4f5}.hd .menu svg{width:22px;height:22px}.hd .menu .x{display:none}
 .hd .menu[aria-expanded=true] .o{display:none}.hd .menu[aria-expanded=true] .x{display:block}
 .hd-prog{height:4px;background:#e4e4e7}.hd-prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+/* 모바일·태블릿: 위쪽 고정 메뉴 없음 (아래 메뉴바 사용) */
+@container site (max-width:900px){.hd{display:none!important}}
 @container site (max-width:767px){
   .hd .menu{display:flex;align-items:center;justify-content:center}
   .hd .nav{display:none}

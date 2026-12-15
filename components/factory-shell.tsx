@@ -1,21 +1,18 @@
 "use client"
 
 import type React from "react"
+import { SiteTabBar, SiteTopBar } from "@/components/site-nav"
 
 /** 로그인·회원가입 페이지 공통 틀 */
 export function FactoryShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className="min-h-screen bg-[#f5f6f8] text-neutral-900">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-          <a href="/"><img src="/logo.png" alt="daOn sewing system" className="h-9 w-auto" /></a>
-          <a href="/factory" className="text-sm text-neutral-500 hover:text-neutral-900">봉제 공장</a>
-        </div>
-      </header>
+      <SiteTopBar current="factory" />
       <div className="mx-auto max-w-lg px-4 py-10 md:py-14">
         <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
         {children}
       </div>
+      <SiteTabBar current="factory" />
     </main>
   )
 }

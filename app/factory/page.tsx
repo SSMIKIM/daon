@@ -19,6 +19,7 @@ import {
 import { CATEGORIES, OVERSEAS, sidoName } from "@/lib/factory-meta"
 import { FactoryMap } from "@/components/factory-map"
 import { PhotoSlider } from "@/components/photo-slider"
+import { SiteTabBar, SiteTopBar } from "@/components/site-nav"
 
 const field = "mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20"
 
@@ -117,15 +118,10 @@ export default function FactoryPage() {
     }
   }
 
-  return (
-    <main className="min-h-screen bg-[#f5f6f8] text-neutral-900">
-      {/* 상단 */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-          <a href="/" className="shrink-0"><img src="/logo.png" alt="daOn sewing system" className="h-9 w-auto" /></a>
-          <span className="hidden text-sm text-neutral-500 sm:inline">봉제 공장</span>
-          <div className="ml-auto flex items-center gap-2 text-sm">
-            {me ? (
+  // 로그인·회원가입 또는 내 토큰·로그아웃
+  const Account = () => (
+    <>
+      {me ? (
               <>
                 <span className="hidden text-neutral-600 md:inline">{me.name || me.email}</span>
                 <button onClick={() => setReqOpen(true)} className="rounded-full bg-neutral-100 px-3 py-1.5 hover:bg-neutral-200">
@@ -138,10 +134,16 @@ export default function FactoryPage() {
                 <a href="/factory/login" onClick={(e) => { e.preventDefault(); window.location.href = loginHref() }} className="rounded-full px-3 py-1.5 text-neutral-600 hover:bg-neutral-100">로그인</a>
                 <a href="/factory/signup" className="rounded-full bg-[#396fb7] px-4 py-1.5 font-semibold text-white hover:bg-[#2f5f9f]">회원가입</a>
               </>
-            )}
-          </div>
-        </div>
-      </header>
+      )}
+    </>
+  )
+
+  return (
+    <main className="min-h-screen bg-[#f5f6f8] text-neutral-900">
+      {/* 메뉴: 웹은 위쪽 고정바(오른쪽에 로그인·토큰), 모바일·태블릿은 아래 메뉴바 */}
+      <SiteTopBar current="factory" right={<Account />} />
+      {/* 모바일·태블릿: 로그인·토큰은 페이지 맨 위 한 줄로 */}
+      <div className="mx-auto flex max-w-6xl items-center justify-end gap-2 px-4 pt-4 text-sm min-[901px]:hidden"><Account /></div>
 
       {/* 소개 */}
       <section className="mx-auto max-w-6xl px-4 pb-4 pt-10 md:pt-14">
@@ -225,7 +227,8 @@ export default function FactoryPage() {
       )}
 
       {reqOpen && me && <RequestModal tokens={me.tokens} onClose={() => setReqOpen(false)} say={say} />}
-      {toast && <div className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
+      <SiteTabBar current="factory" />
+      {toast && <div className="fixed bottom-24 min-[901px]:bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
     </main>
   )
 }
