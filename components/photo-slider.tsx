@@ -26,15 +26,15 @@ export function PhotoSlider({ images, alt, className = "aspect-[16/10]" }: { ima
   // 사진이 없는 공장은 티셔츠 그림으로
   if (!n) {
     return (
-      <div className={`bg-[#2a2a2a] ${className}`}>
-        <img src="/factory-noimage.svg" alt={`${alt} (사진 없음)`} className="h-full w-full object-cover" />
+      <div className={`relative overflow-hidden bg-neutral-100 ${className}`}>
+        <img src="/factory-noimage.svg" alt={`${alt} (사진 없음)`} className="absolute inset-0 h-full w-full object-cover" />
       </div>
     )
   }
 
   return (
-    <div className={`group relative bg-[#2a2a2a] ${className}`}>
-      <div ref={ref} className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className={`group relative overflow-hidden bg-neutral-100 ${className}`}>
+      <div ref={ref} className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {images.map((src, k) => (
           <img key={src + k} src={src} alt={`${alt} 사진 ${k + 1}`} loading={k ? "lazy" : "eager"} draggable={false}
             className="h-full w-full shrink-0 snap-center object-cover" />

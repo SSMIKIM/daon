@@ -26,17 +26,17 @@ export default function LoginPage() {
   return (
     <FactoryShell title="로그인">
       <form onSubmit={submit} className="mt-8 space-y-4">
-        <label className="block text-sm text-neutral-300">이메일
+        <label className="block text-sm text-neutral-700">이메일
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
         </label>
-        <label className="block text-sm text-neutral-300">비밀번호
+        <label className="block text-sm text-neutral-700">비밀번호
           <input type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls} />
         </label>
-        {err && <p className="text-sm text-red-400">{err}</p>}
-        <button disabled={busy} className="w-full rounded-lg bg-[#396fb7] py-3 font-semibold hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "로그인 중…" : "로그인"}</button>
+        {err && <p className="text-sm text-red-500">{err}</p>}
+        <button disabled={busy} className="w-full rounded-lg bg-[#396fb7] py-3 font-semibold text-white hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "로그인 중…" : "로그인"}</button>
       </form>
-      <p className="mt-6 text-center text-sm text-neutral-400">
-        아직 회원이 아니에요? <a href="/factory/signup" className="font-semibold text-[#6fa0e8]">회원가입</a>
+      <p className="mt-6 text-center text-sm text-neutral-500">
+        아직 회원이 아니에요? <a href="/factory/signup" className="font-semibold text-[#396fb7]">회원가입</a>
       </p>
     </FactoryShell>
   )
