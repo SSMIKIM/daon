@@ -13,13 +13,12 @@ import {
   getSession,
   requestTokens,
   sessionFromUrl,
-  signIn,
   signOut,
-  signUp,
   unlockContact,
 } from "@/lib/supabase"
 import { CATEGORIES, sidoName } from "@/lib/factory-meta"
 import { FactoryMap } from "@/components/factory-map"
+import { PhotoSlider } from "@/components/photo-slider"
 
 const field = "mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2.5 text-sm text-white outline-none focus:ring-2 focus:ring-[#396fb7]"
 
@@ -31,7 +30,6 @@ export default function FactoryPage() {
   // 지금 보고 있는 곳: sido(시도 코드), sgg(시군구 이름), cat(업종) — 주소 ?sido=11&sgg=종로구&cat=직기 와 같이 움직여요
   const [nav, setNav] = useState<{ sido: string; sgg: string; cat: string }>({ sido: "", sgg: "", cat: "" })
   const [q, setQ] = useState("")
-  const [authOpen, setAuthOpen] = useState<null | "login" | "signup">(null)
   const [reqOpen, setReqOpen] = useState(false)
   const [toast, setToast] = useState("")
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3000) }
@@ -72,14 +70,13 @@ export default function FactoryPage() {
     if (next.sgg) u.set("sgg", next.sgg)
     if (next.cat) u.set("cat", next.cat)
     const qs = u.toString()
+    // 화면은 그대로 두고 주소만 바꿈 (지도를 눌러도 위로 올라가지 않게)
     history.pushState(null, "", qs ? `/factory?${qs}` : "/factory")
-    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   const sidoNm = sidoName(nav.sido)
   // 뒤로가기: 시군구 → 시도 지도 → 전국 / 업종 → 첫 화면
   const back = () => (nav.sgg ? go({ sido: nav.sido }) : go({}))
-  const backLabel = nav.sgg ? sidoNm : "전국"
   const showList = !!(nav.sgg || nav.cat)
   // 지도에 표시할 공장 수
   const counts = useMemo(() => {
@@ -102,7 +99,7 @@ export default function FactoryPage() {
   }, [factories, nav, sidoNm, q])
 
   const open = async (f: Factory) => {
-    if (!me) { setAuthOpen("login"); return }
+    if (!me) { window.location.href = loginHref(); return }
     if (contacts[f.id]) return
     if (me.tokens < 1) { say("토큰이 없어요. 토큰을 요청해 주세요."); setReqOpen(true); return }
     if (!confirm(`토큰 1개를 사용해 '${f.name}' 연락처를 볼까요?\n남은 토큰: ${me.tokens}개 → ${me.tokens - 1}개\n한 번 연 연락처는 계속 볼 수 있어요.`)) return
@@ -135,8 +132,8 @@ export default function FactoryPage() {
               </>
             ) : (
               <>
-                <button onClick={() => setAuthOpen("login")} className="rounded-full px-3 py-1.5 text-neutral-300 hover:bg-[#222]">로그인</button>
-                <button onClick={() => setAuthOpen("signup")} className="rounded-full bg-[#396fb7] px-4 py-1.5 font-semibold hover:bg-[#2f5f9f]">회원가입</button>
+                <a href={loginHref()} className="rounded-full px-3 py-1.5 text-neutral-300 hover:bg-[#222]">로그인</a>
+                <a href="/factory/signup" className="rounded-full bg-[#396fb7] px-4 py-1.5 font-semibold hover:bg-[#2f5f9f]">회원가입</a>
               </>
             )}
           </div>
@@ -161,9 +158,8 @@ export default function FactoryPage() {
             <div className="flex items-center gap-3">
               <button onClick={back} className="flex items-center gap-1.5 rounded-full bg-[#1c1c1e] py-2 pl-3 pr-4 text-sm font-semibold text-white hover:bg-[#2a2a2a]">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-                {backLabel}
+                뒤로가기
               </button>
-              <p className="text-lg font-bold">{sidoNm}{nav.sgg && <span className="text-neutral-400"> › </span>}{nav.sgg}</p>
             </div>
           )}
           <div className="mx-auto mt-4 max-w-4xl rounded-2xl bg-[#121214] p-3 md:p-5">
@@ -201,9 +197,8 @@ export default function FactoryPage() {
             <div className="flex items-center gap-3">
               <button onClick={back} className="flex items-center gap-1.5 rounded-full bg-[#1c1c1e] py-2 pl-3 pr-4 text-sm font-semibold text-white hover:bg-[#2a2a2a]">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-                {backLabel}
+                뒤로가기
               </button>
-              <p className="text-lg font-bold">{CATEGORIES.find((c) => c.name === nav.cat)?.emoji} {nav.cat}</p>
             </div>
           )}
           {nav.sgg && <h2 className="text-xl font-bold">{nav.sgg} 봉제 공장</h2>}
@@ -225,9 +220,7 @@ export default function FactoryPage() {
                 const c = contacts[f.id]
                 return (
                   <article key={f.id} className="flex flex-col overflow-hidden rounded-2xl bg-[#1c1c1e]">
-                    <div className="aspect-[16/10] bg-[#2a2a2a]">
-                      {f.img ? <img src={f.img} alt={f.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><img src="/logo.png" alt="" className="h-8 opacity-30" /></div>}
-                    </div>
+                    <PhotoSlider images={f.images?.length ? f.images : f.img ? [f.img] : []} alt={f.name} />
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="text-lg font-bold">{f.name}</h3>
@@ -269,11 +262,16 @@ export default function FactoryPage() {
         </section>
       )}
 
-      {authOpen && <AuthModal mode={authOpen} setMode={setAuthOpen} onDone={(m) => { setAuthOpen(null); loadMe(); say(m) }} />}
       {reqOpen && me && <RequestModal tokens={me.tokens} onClose={() => setReqOpen(false)} say={say} />}
       {toast && <div className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black shadow-xl">{toast}</div>}
     </main>
   )
+}
+
+/** 로그인한 뒤 지금 보던 화면으로 돌아오게 */
+function loginHref() {
+  if (typeof window === "undefined") return "/factory/login"
+  return `/factory/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`
 }
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
@@ -300,87 +298,6 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
         {children}
       </div>
     </div>
-  )
-}
-
-/* ───────── 로그인 / 회원가입 ───────── */
-function AuthModal({ mode, setMode, onDone }: { mode: "login" | "signup"; setMode: (m: "login" | "signup") => void; onDone: (msg: string) => void }) {
-  const [f, setF] = useState({ email: "", pw: "", pw2: "", name: "", company: "", phone: "", agree: false })
-  const [err, setErr] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState(false)
-  const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }))
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setErr("")
-    if (mode === "signup") {
-      if (f.pw.length < 8) return setErr("비밀번호는 8자 이상으로 정해 주세요.")
-      if (f.pw !== f.pw2) return setErr("비밀번호가 서로 달라요.")
-      if (!f.agree) return setErr("개인정보 수집·이용에 동의해 주세요.")
-    }
-    setBusy(true)
-    try {
-      if (mode === "login") {
-        await signIn(f.email.trim(), f.pw)
-        onDone("로그인했어요")
-      } else {
-        const r = await signUp(f.email.trim(), f.pw, { name: f.name.trim(), company: f.company.trim(), phone: f.phone.trim() })
-        if (r.needsConfirm) setSent(true)
-        else onDone("가입을 환영해요! 토큰 1개를 드렸어요")
-      }
-    } catch (x) {
-      setErr((x as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (sent) {
-    return (
-      <Modal title="메일을 확인해 주세요" onClose={() => setMode("login")}>
-        <p className="mt-4 text-sm leading-relaxed text-neutral-300">
-          <b>{f.email}</b>로 가입 확인 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나고 토큰 1개가 들어와요.
-          메일이 안 보이면 스팸함도 확인해 주세요.
-        </p>
-        <button onClick={() => { setSent(false); setMode("login") }} className="mt-6 w-full rounded-lg bg-[#396fb7] py-2.5 text-sm font-semibold">로그인하러 가기</button>
-      </Modal>
-    )
-  }
-
-  return (
-    <Modal title={mode === "login" ? "로그인" : "회원가입"} onClose={() => onDone("")}>
-      <form onSubmit={submit} className="mt-4">
-        {mode === "signup" && (
-          <div className="mb-4 rounded-xl bg-[#396fb7]/15 px-4 py-3 text-sm text-[#9cc0f0]">가입하면 공장 연락처를 볼 수 있는 <b>토큰 1개</b>를 드려요.</div>
-        )}
-        {mode === "signup" && (
-          <div className="grid grid-cols-2 gap-3">
-            <label className="text-xs text-neutral-400">이름 *<input required value={f.name} onChange={(e) => set("name", e.target.value)} className={field} /></label>
-            <label className="text-xs text-neutral-400">회사명<input value={f.company} onChange={(e) => set("company", e.target.value)} className={field} /></label>
-            <label className="col-span-2 text-xs text-neutral-400">연락처 *<input required type="tel" placeholder="010-0000-0000" value={f.phone} onChange={(e) => set("phone", e.target.value)} className={field} /></label>
-          </div>
-        )}
-        <label className="mt-3 block text-xs text-neutral-400">이메일 *<input required type="email" autoComplete="username" value={f.email} onChange={(e) => set("email", e.target.value)} className={field} /></label>
-        <label className="mt-3 block text-xs text-neutral-400">비밀번호 *<input required type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={f.pw} onChange={(e) => set("pw", e.target.value)} className={field} /></label>
-        {mode === "signup" && (
-          <>
-            <label className="mt-3 block text-xs text-neutral-400">비밀번호 확인 *<input required type="password" autoComplete="new-password" value={f.pw2} onChange={(e) => set("pw2", e.target.value)} className={field} /></label>
-            <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-neutral-400">
-              <input type="checkbox" checked={f.agree} onChange={(e) => set("agree", e.target.checked)} className="mt-0.5" />
-              <span>(필수) 개인정보 수집·이용에 동의해요. 수집 항목: 이름, 회사명, 연락처, 이메일 / 목적: 회원 관리, 토큰 지급 안내 / 보관: 회원 탈퇴 시까지</span>
-            </label>
-          </>
-        )}
-        {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
-        <button disabled={busy} className="mt-5 w-full rounded-lg bg-[#396fb7] py-2.5 text-sm font-semibold hover:bg-[#2f5f9f] disabled:opacity-60">
-          {busy ? "잠시만요…" : mode === "login" ? "로그인" : "가입하고 토큰 받기"}
-        </button>
-        <p className="mt-4 text-center text-xs text-neutral-400">
-          {mode === "login" ? <>아직 회원이 아니에요? <button type="button" onClick={() => setMode("signup")} className="text-[#6fa0e8]">회원가입</button></>
-            : <>이미 회원이에요? <button type="button" onClick={() => setMode("login")} className="text-[#6fa0e8]">로그인</button></>}
-        </p>
-      </form>
-    </Modal>
   )
 }
 

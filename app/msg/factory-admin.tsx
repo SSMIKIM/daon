@@ -33,7 +33,7 @@ function useToast() {
 }
 
 /* ═════════ 봉제 공장 관리 ═════════ */
-const EMPTY: FactoryInput = { name: "", sido: "", sigungu: "", categories: [], min_qty: "", career: "", clients: "", region: "", items: "", machines: "", capacity: "", description: "", img: "", sort_order: 0 }
+const EMPTY: FactoryInput = { name: "", sido: "", sigungu: "", categories: [], min_qty: "", career: "", clients: "", images: [], region: "", items: "", machines: "", capacity: "", description: "", img: "", sort_order: 0 }
 const EMPTY_C = { manager: "", phone: "", email: "", address: "" }
 
 export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
@@ -66,7 +66,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
   const save = async (id: number | null, data: FactoryInput, c: typeof EMPTY_C) => {
     // id·created_at 같은 읽기 전용 칸은 빼고 보냄
     const { id: _id, created_at: _c, ...rest } = data as FactoryInput & { id?: number; created_at?: string }
-    const clean = { ...rest, name: data.name.trim(), region: [data.sido, data.sigungu].filter(Boolean).join(" ") }
+    const clean = { ...rest, img: rest.images?.[0] || "", name: data.name.trim(), region: [data.sido, data.sigungu].filter(Boolean).join(" ") }
     let fid = id
     if (id === null) {
       const created = await createFactory({ ...clean, sort_order: Math.max(0, ...items.map((x) => x.sort_order)) + 1 })
@@ -91,7 +91,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
               <button aria-label="위로" disabled={i === 0} onClick={() => move(i, -1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▲</button>
               <button aria-label="아래로" disabled={i === items.length - 1} onClick={() => move(i, 1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▼</button>
             </div>
-            <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]">{f.img && <img src={f.img} alt="" className="h-full w-full object-cover" />}</div>
+            <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]">{(f.images?.[0] || f.img) && <img src={f.images?.[0] || f.img} alt="" className="h-full w-full object-cover" />}{f.images?.length > 1 && <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1 text-[10px]">{f.images.length}</span>}</div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{f.name} <span className="font-normal text-neutral-400">{f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span></p>
               <p className="mt-0.5 truncate text-[11px] text-neutral-500">{f.categories?.join(", ") || "업종 없음"} · 대표 {contacts[f.id]?.manager || "–"} · {contacts[f.id]?.phone || "연락처 없음"}</p>
@@ -109,7 +109,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
 }
 
 function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | null; data: FactoryInput; c: typeof EMPTY_C }; onCancel: () => void; onSave: (d: FactoryInput, c: typeof EMPTY_C) => Promise<void> }) {
-  const [d, setD] = useState(initial.data)
+  const [d, setD] = useState<FactoryInput>({ ...initial.data, images: initial.data.images?.length ? initial.data.images : initial.data.img ? [initial.data.img] : [] })
   const [c, setC] = useState(initial.c)
   const [busy, setBusy] = useState(false)
   const [up, setUp] = useState("")
@@ -123,34 +123,59 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
   }, [d.sido])
   const toggleCat = (n: string) => setD((x) => ({ ...x, categories: x.categories?.includes(n) ? x.categories.filter((c) => c !== n) : [...(x.categories || []), n] }))
   const setc = (k: keyof typeof EMPTY_C, v: string) => setC((x) => ({ ...x, [k]: v }))
-  const onFile = async (f?: File) => {
-    if (!f) return
-    setUp("사진 올리는 중…")
-    try { set("img", await uploadImage(await shrink(f), FACTORY_BUCKET)); setUp("") } catch (e) { setUp((e as Error).message) }
+  // 사진 여러 장 올리기 (한 번에 여러 장 골라도 돼요)
+  const onFiles = async (list?: FileList | null) => {
+    const files = Array.from(list || []).filter((f) => f.type.startsWith("image/"))
+    if (!files.length) return
+    let done = 0
+    setUp(`사진 올리는 중… (0/${files.length})`)
+    try {
+      for (const f of files) {
+        const url = await uploadImage(await shrink(f), FACTORY_BUCKET)
+        setD((x) => ({ ...x, images: [...(x.images || []), url] }))
+        setUp(`사진 올리는 중… (${++done}/${files.length})`)
+      }
+      setUp("")
+    } catch (e) { setUp((e as Error).message) }
   }
+  const moveImg = (k: number, dir: -1 | 1) => setD((x) => {
+    const a = [...x.images]; const j = k + dir
+    if (j < 0 || j >= a.length) return x
+    ;[a[k], a[j]] = [a[j], a[k]]
+    return { ...x, images: a }
+  })
+  const removeImg = (k: number) => setD((x) => ({ ...x, images: x.images.filter((_, i) => i !== k) }))
   const submit = async (e: React.FormEvent) => { e.preventDefault(); setBusy(true); try { await onSave(d, c) } finally { setBusy(false) } }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={onCancel}>
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-[#1e1e1e] p-6 sm:rounded-2xl">
         <h2 className="text-lg font-bold">{initial.id === null ? "공장 추가" : "공장 수정"}</h2>
-        {/* 사진 */}
+        {/* 사진 여러 장 */}
         <div className="mt-4">
-          <Label>사진</Label>
-          <label
+          <Label>사진 <span className="text-neutral-500">(여러 장 · 첫 번째가 대표 사진 · 화살표로 순서 바꾸기)</span></Label>
+          <div
             onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]) }}
-            className="relative mt-1 flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#3a3a3a] bg-[#232325] hover:border-[#396fb7]"
+            onDrop={(e) => { e.preventDefault(); onFiles(e.dataTransfer.files) }}
+            className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-4"
           >
-            {d.img ? <img src={d.img} alt="" className="h-full w-full object-cover" /> : (
-              <span className="text-center text-sm text-neutral-400">📷<br />눌러서 사진 고르기<br /><span className="text-xs text-neutral-500">또는 여기에 끌어다 놓기</span></span>
-            )}
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-          </label>
-          <div className="mt-1 flex items-center gap-2">
-            {d.img && <button type="button" onClick={() => set("img", "")} className="rounded-lg px-2 py-1 text-xs text-neutral-400 hover:bg-[#2a2a2a]">사진 빼기</button>}
-            {up && <p className="text-xs text-amber-300">{up}</p>}
+            {d.images.map((src, k) => (
+              <div key={src + k} className="group relative aspect-square overflow-hidden rounded-lg bg-[#2a2a2a]">
+                <img src={src} alt="" className="h-full w-full object-cover" />
+                {k === 0 && <span className="absolute left-1 top-1 rounded bg-[#396fb7] px-1.5 py-0.5 text-[10px] font-semibold">대표</span>}
+                <button type="button" onClick={() => removeImg(k)} aria-label="사진 빼기" className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs hover:bg-red-600">✕</button>
+                <div className="absolute inset-x-1 bottom-1 flex justify-between">
+                  <button type="button" disabled={k === 0} onClick={() => moveImg(k, -1)} aria-label="앞으로" className="h-6 w-6 rounded-full bg-black/70 text-xs disabled:opacity-0">‹</button>
+                  <button type="button" disabled={k === d.images.length - 1} onClick={() => moveImg(k, 1)} aria-label="뒤로" className="h-6 w-6 rounded-full bg-black/70 text-xs disabled:opacity-0">›</button>
+                </div>
+              </div>
+            ))}
+            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#3a3a3a] bg-[#232325] text-center text-xs text-neutral-400 hover:border-[#396fb7]">
+              <span className="text-2xl">＋</span>사진 추가<span className="mt-0.5 text-[10px] text-neutral-500">여러 장 선택 가능</span>
+              <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = "" }} />
+            </label>
           </div>
+          {up && <p className="mt-1 text-xs text-amber-300">{up}</p>}
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-3">
@@ -199,7 +224,7 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
 
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" onClick={onCancel} className="rounded-lg bg-[#2a2a2a] px-4 py-2 text-sm hover:bg-[#333]">취소</button>
-          <button disabled={busy || up === "사진 올리는 중…"} className="rounded-lg bg-[#396fb7] px-5 py-2 text-sm font-semibold hover:bg-[#2f5f9f] disabled:opacity-50">{busy ? "저장 중…" : "저장"}</button>
+          <button disabled={busy || up.startsWith("사진 올리는 중")} className="rounded-lg bg-[#396fb7] px-5 py-2 text-sm font-semibold hover:bg-[#2f5f9f] disabled:opacity-50">{busy ? "저장 중…" : "저장"}</button>
         </div>
       </form>
     </div>

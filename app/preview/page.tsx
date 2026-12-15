@@ -16,6 +16,7 @@ const DEVICES = [
 const PAGES = [
   { label: "봉제 공장", path: "/factory" },
   { label: "홈", path: "/" },
+  { label: "회원가입", path: "/factory/signup" },
   { label: "관리자", path: "/msg" },
 ]
 

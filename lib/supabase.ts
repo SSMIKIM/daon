@@ -90,11 +90,12 @@ async function authError(res: Response) {
 }
 
 /* 회원가입: 메일 인증을 켜 두면 session 없이 돌아와요 */
-export async function signUp(email: string, password: string, meta: { name: string; company: string; phone: string }) {
+export async function signUp(email: string, password: string, meta: { name: string; company: string; phone: string; marketing: boolean }) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password, data: meta }),
+  // 가입 확인 메일의 링크는 Supabase 설정(Site URL)의 홈페이지 주소로 돌아와요
   })
   if (!res.ok) {
     const e = await authError(res)
@@ -252,6 +253,8 @@ export interface Factory {
   career: string
   /** 주 거래처 */
   clients: string
+  /** 사진 여러 장 (첫 장이 대표 사진) */
+  images: string[]
   items: string
   machines: string
   capacity: string
@@ -277,6 +280,7 @@ export interface Profile {
   company: string
   phone: string
   tokens: number
+  marketing: boolean
   created_at: string
 }
 
