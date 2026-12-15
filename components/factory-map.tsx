@@ -12,10 +12,13 @@ import { type MapData, type MapRegion, loadMap, sidoName } from "@/lib/factory-m
 export function FactoryMap({
   sido,
   counts,
+  selected = "",
   onPick,
 }: {
   sido: string
   counts: Record<string, number>
+  /** 지금 고른 시군구 (진하게 표시) */
+  selected?: string
   onPick: (region: MapRegion) => void
 }) {
   const [map, setMap] = useState<MapData | null>(null)
@@ -36,6 +39,7 @@ export function FactoryMap({
   const fillOf = (r: MapRegion) => {
     const k = keyOf(r)
     if (hover === r.code) return "#396fb7"
+    if (selected && r.name === selected) return "#4f86d4"
     const n = counts[k] || 0
     if (!n) return "#2b2e3a"
     // 공장 수가 많을수록 조금 더 진한 청록
@@ -78,7 +82,7 @@ export function FactoryMap({
           return (
             <g key={`t-${r.code}`} pointerEvents="none">
               <text x={r.cx} y={r.cy} textAnchor="middle" dominantBaseline="middle" fontSize={fontSize} fontWeight={700}
-                fill={hover === r.code ? "#fff" : "#d4d4d8"} stroke="#0b0b0c" strokeWidth={3} paintOrder="stroke">
+                fill={hover === r.code || r.name === selected ? "#fff" : "#d4d4d8"} stroke="#0b0b0c" strokeWidth={3} paintOrder="stroke">
                 {r.name}
               </text>
               {n > 0 && (

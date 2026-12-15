@@ -18,7 +18,7 @@ import {
   signUp,
   unlockContact,
 } from "@/lib/supabase"
-import { CATEGORIES, SIDO, sidoName } from "@/lib/factory-meta"
+import { CATEGORIES, sidoName } from "@/lib/factory-meta"
 import { FactoryMap } from "@/components/factory-map"
 
 const field = "mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2.5 text-sm text-white outline-none focus:ring-2 focus:ring-[#396fb7]"
@@ -77,6 +77,9 @@ export default function FactoryPage() {
   }
 
   const sidoNm = sidoName(nav.sido)
+  // 뒤로가기: 시군구 → 시도 지도 → 전국 / 업종 → 첫 화면
+  const back = () => (nav.sgg ? go({ sido: nav.sido }) : go({}))
+  const backLabel = nav.sgg ? sidoNm : "전국"
   const showList = !!(nav.sgg || nav.cat)
   // 지도에 표시할 공장 수
   const counts = useMemo(() => {
@@ -149,68 +152,61 @@ export default function FactoryPage() {
         </p>
       </section>
 
-      {!showList ? (
-        <>
-          {/* 지도로 찾기 */}
-          <section className="mx-auto max-w-6xl px-4 pb-10">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold">지도로 찾기</h2>
-              <nav className="ml-1 flex items-center gap-1 text-sm text-neutral-400">
-                <button onClick={() => go({})} className={nav.sido ? "hover:text-white" : "font-semibold text-white"}>전국</button>
-                {nav.sido && <><span>›</span><span className="font-semibold text-white">{sidoNm}</span></>}
-              </nav>
-              {nav.sido && <button onClick={() => go({})} className="ml-auto rounded-full bg-[#1c1c1e] px-3 py-1.5 text-xs text-neutral-300 hover:bg-[#2a2a2a]">← 전국 지도</button>}
+      {/* 지도로 찾기 (업종 목록을 볼 때는 숨김) */}
+      {!nav.cat && (
+        <section className="mx-auto max-w-6xl px-4 pb-8">
+          {!nav.sido && <h2 className="text-xl font-bold">지도로 찾기</h2>}
+          {/* 지도 바로 위 왼쪽: 뒤로가기 + 지금 위치 */}
+          {nav.sido && (
+            <div className="flex items-center gap-3">
+              <button onClick={back} className="flex items-center gap-1.5 rounded-full bg-[#1c1c1e] py-2 pl-3 pr-4 text-sm font-semibold text-white hover:bg-[#2a2a2a]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+                {backLabel}
+              </button>
+              <p className="text-lg font-bold">{sidoNm}{nav.sgg && <span className="text-neutral-400"> › </span>}{nav.sgg}</p>
             </div>
-            <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_260px]">
-              <div className="rounded-2xl bg-[#121214] p-3 md:p-5">
-                <FactoryMap
-                  sido={nav.sido}
-                  counts={counts}
-                  onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
-                />
-              </div>
-              {/* 지역 목록 (모바일에서 누르기 쉽게) */}
-              <aside className="rounded-2xl bg-[#121214] p-4">
-                <p className="text-xs font-semibold text-neutral-400">{nav.sido ? `${sidoNm} 시군구` : "시도"}</p>
-                <ul className="mt-2 grid grid-cols-3 gap-1.5 text-sm lg:grid-cols-2">
-                  {nav.sido
-                    ? Object.keys(counts).length === 0
-                      ? <li className="col-span-3 py-2 text-xs text-neutral-500 lg:col-span-2">아직 이 지역에 등록된 공장이 없어요</li>
-                      : Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([name, n]) => (
-                          <li key={name}><button onClick={() => go({ sido: nav.sido, sgg: name })} className="w-full rounded-lg bg-[#1c1c1e] px-2 py-2 text-left hover:bg-[#2a2a2a]">{name} <span className="text-[#9fe3d8]">{n}</span></button></li>
-                        ))
-                    : SIDO.map((s) => (
-                        <li key={s.code}><button onClick={() => go({ sido: s.code })} className="w-full rounded-lg bg-[#1c1c1e] px-2 py-2 text-left hover:bg-[#2a2a2a]">{s.name} {counts[s.name] ? <span className="text-[#9fe3d8]">{counts[s.name]}</span> : null}</button></li>
-                      ))}
-                </ul>
-              </aside>
-            </div>
-          </section>
-
-          {/* 업종으로 찾기 */}
-          <section className="mx-auto max-w-6xl px-4 pb-20">
-            <h2 className="text-xl font-bold">업종으로 찾기</h2>
-            <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-7">
-              {CATEGORIES.map((c) => (
-                <button key={c.name} onClick={() => go({ cat: c.name })}
-                  className="group flex flex-col items-center gap-2 rounded-2xl bg-[#121214] px-2 py-5 transition hover:-translate-y-0.5 hover:bg-[#1c2a40]">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#1f1f22] text-4xl transition group-hover:scale-110 group-hover:bg-[#396fb7]/25">{c.emoji}</span>
-                  <span className="text-sm font-semibold">{c.name}</span>
-                  <span className="text-center text-[11px] leading-tight text-neutral-500">{c.desc}<br /><span className="text-[#9fe3d8]">{catCount(c.name)}곳</span></span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </>
-      ) : (
-        /* 목록 */
-        <section className="mx-auto max-w-6xl px-4 pb-20">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-400">
-            <button onClick={() => go({})} className="hover:text-white">전국</button>
-            {nav.sido && <><span>›</span><button onClick={() => go({ sido: nav.sido })} className="hover:text-white">{sidoNm}</button></>}
-            {nav.sgg && <><span>›</span><span className="font-semibold text-white">{nav.sgg}</span></>}
-            {nav.cat && <><span>›</span><span className="font-semibold text-white">{CATEGORIES.find((c) => c.name === nav.cat)?.emoji} {nav.cat}</span></>}
+          )}
+          <div className="mx-auto mt-4 max-w-4xl rounded-2xl bg-[#121214] p-3 md:p-5">
+            <FactoryMap
+              sido={nav.sido}
+              counts={counts}
+              selected={nav.sgg}
+              onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
+            />
           </div>
+        </section>
+      )}
+
+      {/* 업종으로 찾기 (첫 화면에서만) */}
+      {!nav.sido && !nav.cat && (
+        <section className="mx-auto max-w-6xl px-4 pb-20">
+          <h2 className="text-xl font-bold">업종으로 찾기</h2>
+          <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-7">
+            {CATEGORIES.map((c) => (
+              <button key={c.name} onClick={() => go({ cat: c.name })}
+                className="group flex flex-col items-center gap-2 rounded-2xl bg-[#121214] px-2 py-5 transition hover:-translate-y-0.5 hover:bg-[#1c2a40]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1f1f22] text-3xl transition group-hover:scale-110 group-hover:bg-[#396fb7]/25 md:h-16 md:w-16 md:text-4xl">{c.emoji}</span>
+                <span className="text-sm font-semibold">{c.name}</span>
+                <span className="text-center text-[11px] leading-tight text-neutral-500">{c.desc}<br /><span className="text-[#9fe3d8]">{catCount(c.name)}곳</span></span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 목록 (시군구 또는 업종을 골랐을 때) */}
+      {showList && (
+        <section className="mx-auto max-w-6xl px-4 pb-20">
+          {nav.cat && (
+            <div className="flex items-center gap-3">
+              <button onClick={back} className="flex items-center gap-1.5 rounded-full bg-[#1c1c1e] py-2 pl-3 pr-4 text-sm font-semibold text-white hover:bg-[#2a2a2a]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+                {backLabel}
+              </button>
+              <p className="text-lg font-bold">{CATEGORIES.find((c) => c.name === nav.cat)?.emoji} {nav.cat}</p>
+            </div>
+          )}
+          {nav.sgg && <h2 className="text-xl font-bold">{nav.sgg} 봉제 공장</h2>}
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               <button onClick={() => go({ sido: nav.sido, sgg: nav.sgg })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${!nav.cat ? "bg-[#396fb7] text-white" : "bg-[#1c1c1e] text-neutral-300"}`}>전체 업종</button>
