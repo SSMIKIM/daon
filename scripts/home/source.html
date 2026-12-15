@@ -330,7 +330,10 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .iscreen .scr .lbl{color:#6e6e73}
 .iscreen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ibox .v3d-title,.ibox .v3d-tag{z-index:3}
-.iacts{position:absolute;left:16px;top:48px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.iacts{position:absolute;right:16px;top:16px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:8px;animation:fadeIn .35s ease}
+.iscreen.track{animation:none;overflow:hidden}
+.itrack{position:absolute;inset:0;display:flex;transition:transform .65s cubic-bezier(.25,.8,.25,1);will-change:transform}
+.islide{position:relative;flex:0 0 100%;height:100%;overflow:hidden}
 .iacts:empty{display:none}
 .iacts .btn{font-size:12px;font-weight:600;min-height:32px;padding:6px 14px 6px 12px;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .iacts .btn svg{width:14px;height:14px}
@@ -340,8 +343,8 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .ictl button{flex:none;white-space:nowrap}
 @container site (max-width:760px){
   .ibox{aspect-ratio:4/5.6!important}
-  .iacts{left:12px;top:42px;gap:6px}
-  .iscreen .scr,.iscreen .mapfb{padding-top:110px}
+  .iacts{right:12px;top:12px;gap:6px}
+  .iscreen .scr,.iscreen .mapfb{padding-top:96px}
   .iacts .btn{font-size:11px;min-height:28px;padding:4px 11px 4px 9px}
   .iscreen .home{gap:14px 6px}.iscreen .sn .ai{width:46px;height:46px;font-size:23px;border-radius:12px}.iscreen .sn{font-size:11px}
   .iscreen .scr .big{font-size:22px}
@@ -355,10 +358,6 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
   <div class="wrap">
     <h2 class="part">회사 안내</h2>
     <div class="v3d ibox" id="ibox" tabindex="0" aria-roledescription="회사 안내 보기">
-      <div class="v3d-title"><span id="iCount">1 / 6</span><strong id="iName">찾아오시는 길</strong></div>
-      <div class="v3d-tag">다온쏘잉시스템</div>
-      <button class="v3d-nav l" data-inav="-1" aria-label="이전 항목"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="v3d-nav r" data-inav="1" aria-label="다음 항목"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="iscreen" id="frame" aria-live="polite"></div>
       <div class="iacts" id="pcard"></div>
       <div class="v3d-ctl ictl" id="ictl" role="tablist" aria-label="회사 안내 항목"></div>
@@ -765,7 +764,10 @@ renderCards();
 const ytId=u=>{if(typeof u!=='string')return'';const m=u.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:'')};
 const safeUrl=u=>typeof u==='string'&&/^https?:\/\//i.test(u)?u:'';
 let homeScroll=0;
-function openProduct(k){homeScroll=document.body.classList.contains('prod')||document.body.classList.contains('fac')?homeScroll:dev.scrollTop;location.hash='#product-'+(k+1)}
+/* 일반 재봉기는 지금 홈페이지처럼 상세 화면 없이 바로 스마트스토어(또는 등록된 링크)로 */
+const STORE='https://smartstore.naver.com/sewingdaon';
+function openProduct(k){const p=PRODUCTS[k];if(p&&p.cat1==='일반 재봉기'){window.open(safeUrl(p.link)||STORE,'_blank','noopener');return}
+  homeScroll=document.body.classList.contains('prod')||document.body.classList.contains('fac')?homeScroll:dev.scrollTop;location.hash='#product-'+(k+1)}
 function renderProduct(k){
   const p=PRODUCTS[k];
   if(!p){$('pdBody').innerHTML='<h1>제품을 찾을 수 없어요</h1><p class="pd-desc">주소가 바뀌었거나 삭제된 제품이에요.</p>';return}
@@ -843,14 +845,19 @@ function renderInfo(anim){
   const x=INFO[sel];
   [...ictl.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===sel);b.setAttribute('aria-selected',i===sel)});
   const cb=ictl.children[sel];if(ictl.scrollWidth>ictl.clientWidth)ictl.scrollTo({left:cb.offsetLeft-(ictl.clientWidth-cb.offsetWidth)/2,behavior:anim?'smooth':'auto'});
-  $('iCount').textContent=`${sel+1} / ${INFO.length}`;$('iName').textContent=x.n;
   pcard.innerHTML=cardBody(x);
-  frame.innerHTML=screen(x);
-  if(anim){frame.style.animation='none';void frame.offsetWidth;frame.style.animation=''}
+  if(anim){pcard.style.animation='none';void pcard.offsetWidth;pcard.style.animation=''}
+  /* 모든 화면을 옆으로 이어 붙이고, 고른 화면으로 스르륵 이동 */
+  if(!frame.querySelector('.itrack')){frame.classList.add('track');frame.innerHTML=`<div class="itrack">${INFO.map((y,k)=>`<div class="islide" aria-hidden="${k!==sel}">${screen(y)}</div>`).join('')}</div>`}
+  const tr=frame.querySelector('.itrack');if(!anim)tr.style.transition='none';
+  tr.style.transform=`translateX(${-sel*100}%)`;[...tr.children].forEach((c,k)=>c.setAttribute('aria-hidden',k!==sel));
+  if(!anim){void tr.offsetWidth;tr.style.transition=''}
 }
 const pickInfo=i=>{i=(i+INFO.length)%INFO.length;if(i===sel)return;sel=i;renderInfo(true)};
 ictl.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pickInfo(+b.dataset.i)});
-$('ibox').addEventListener('click',e=>{const n=e.target.closest('[data-inav]');if(n)pickInfo(sel+ +n.dataset.inav)});
+/* 휴대폰: 손가락으로 좌우로 밀어서 넘기기 */
+{let sx=0,sy=0;frame.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ frame.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)pickInfo(sel+(dx<0?1:-1))},{passive:true})}
 $('ibox').addEventListener('keydown',e=>{if(e.target.closest('a,button:not([data-i])'))return;if(e.key==='ArrowRight'){e.preventDefault();pickInfo(sel+1)}if(e.key==='ArrowLeft'){e.preventDefault();pickInfo(sel-1)}});
 $('info').addEventListener('click',e=>{
   const c=e.target.closest('[data-copy]');if(c)copy(c.dataset.copy);
