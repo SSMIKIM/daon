@@ -152,17 +152,18 @@ export default function FactoryPage() {
       {/* 지도로 찾기 (업종 목록을 볼 때는 숨김) */}
       {!nav.cat && (
         <section className="mx-auto max-w-6xl px-4 pb-8">
-          {!nav.sido && <h2 className="text-xl font-bold">지도로 찾기</h2>}
           {/* 지도 바로 위 왼쪽: 뒤로가기 + 지금 위치 */}
+          {/* 같은 높이 줄: 첫 화면은 제목, 들어가면 뒤로가기 버튼 (높이가 같아 화면이 흔들리지 않음) */}
+          {!nav.sido && <div className="flex h-10 items-center"><h2 className="text-xl font-bold">지도로 찾기</h2></div>}
           {nav.sido && (
-            <div className="flex items-center gap-3">
+            <div className="flex h-10 items-center gap-3">
               <button onClick={back} className="flex items-center gap-1.5 rounded-full bg-[#1c1c1e] py-2 pl-3 pr-4 text-sm font-semibold text-white hover:bg-[#2a2a2a]">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
                 뒤로가기
               </button>
             </div>
           )}
-          <div className="mx-auto mt-4 max-w-4xl rounded-2xl bg-[#121214] p-3 md:p-5">
+          <div className="mx-auto mt-4 max-w-3xl rounded-2xl bg-[#121214] p-3 md:p-5">
             <FactoryMap
               sido={nav.sido}
               counts={counts}
@@ -173,8 +174,8 @@ export default function FactoryPage() {
         </section>
       )}
 
-      {/* 업종으로 찾기 (첫 화면에서만) */}
-      {!nav.sido && !nav.cat && (
+      {/* 업종으로 찾기 (업종 목록을 볼 때만 숨김 — 지도를 눌러도 화면 길이가 그대로 유지되게) */}
+      {!nav.cat && !nav.sgg && (
         <section className="mx-auto max-w-6xl px-4 pb-20">
           <h2 className="text-xl font-bold">업종으로 찾기</h2>
           <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-7">

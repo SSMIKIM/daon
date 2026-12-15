@@ -31,7 +31,7 @@ export function FactoryMap({
   }, [sido])
 
   if (err) return <p className="py-20 text-center text-sm text-neutral-500">{err}</p>
-  if (!map) return <div className="aspect-[6/7] w-full animate-pulse rounded-2xl bg-[#1c1c1e] md:aspect-[7/6]" />
+  if (!map) return <div className="aspect-square w-full animate-pulse rounded-2xl bg-[#1c1c1e]" />
 
   // 시도 지도에서는 짧은 시도 이름(서울), 시군구 지도에서는 시군구 이름(종로구)으로 공장 수를 셈
   const keyOf = (r: MapRegion) => r.name
@@ -50,8 +50,9 @@ export function FactoryMap({
   const fontSize = sido ? (map.regions.length > 20 ? 11 : 13) : 13
 
   return (
-    <div className="relative">
-      <svg viewBox={`0 0 ${map.w} ${map.h}`} className="h-auto w-full select-none" role="img" aria-label={sido ? `${sidoName(sido)} 시군구 지도` : "전국 시도 지도"}>
+    <div className="relative aspect-square w-full">
+      {/* 전국·시도 지도 모두 같은 정사각형 칸에 그려서, 눌러도 화면 높이가 바뀌지 않게 */}
+      <svg viewBox={`0 0 ${map.w} ${map.h}`} preserveAspectRatio="xMidYMid meet" className="h-full w-full select-none" role="img" aria-label={sido ? `${sidoName(sido)} 시군구 지도` : "전국 시도 지도"}>
         {map.box && (
           <rect x={map.box.x} y={map.box.y} width={map.box.w} height={map.box.h} rx={10} fill="#18181a" stroke="#333" />
         )}
