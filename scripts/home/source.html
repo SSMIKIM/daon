@@ -76,16 +76,17 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 </style>
 <header class="hd">
   <div class="hd-in">
-    <a class="brand" href="#top" data-go="home"><img src="logo.png" alt="daOn 로고">다온쏘잉시스템</a>
+    <a class="brand" href="#top" data-go="home"><img class="lgo" src="/logo.png" alt="daOn sewing system"></a>
     <nav class="nav" id="nav" aria-label="주 메뉴">
-      <button data-sec="about">회사소개</button>
+      <button data-sec="about">회사 소개</button>
       <button data-sec="products">제품 정보</button>
       <button data-sec="auto">자동화 시스템</button>
       <button data-sec="info">회사 안내</button>
       <a class="fac" href="#factory">봉제 공장</a>
     </nav>
-    <button class="menu" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
+    <button class="menu" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false"><svg class="o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
+  <div class="hd-prog"><i id="hdProg"></i></div>
 </header>
 
 <main id="home">
@@ -332,6 +333,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .ibox .v3d-title,.ibox .v3d-tag{z-index:3}
 .iacts{position:absolute;right:16px;top:16px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:8px;animation:fadeIn .35s ease}
 .iscreen.track{animation:none;overflow:hidden}
+.ibox{aspect-ratio:auto!important;height:clamp(560px,80vh,840px)}
 /* 찾아오시는 길: 위 지도 + 아래 다른 곳 주소 */
 .islide.is-way{display:flex;flex-direction:column;gap:12px;padding:16px 16px 64px;background:#f5f6f8}
 .waymap{position:relative;flex:1;min-height:0;border:1px solid #d5d9e0;border-radius:16px;overflow:hidden;background:#fff}
@@ -377,7 +379,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .ictl::-webkit-scrollbar{display:none}
 .ictl button{flex:none;white-space:nowrap}
 @container site (max-width:760px){
-  .ibox{aspect-ratio:4/5.6!important}
+  .ibox{aspect-ratio:4/7.6!important;height:auto}
   .iacts{right:12px;top:12px;gap:6px}
   .iscreen .scr,.iscreen .mapfb{padding-top:96px}
   .islide.is-way{padding:10px 10px 56px;gap:8px}.wayx{font-size:12px;padding:10px 12px;gap:6px}.wayx b{width:60px}
@@ -485,10 +487,10 @@ body.prod #product{display:block}
 
 <!-- ───── 푸터 ───── -->
 <style>
-.ft{border-top:1px solid var(--line);padding:40px 0 48px;font-size:13px;color:var(--mute);text-align:center}
-.ft b{color:var(--ink);font-size:15px;display:inline-flex;align-items:center;gap:8px;margin-bottom:10px}
-.ft img{width:30px;height:30px;border-radius:7px;background:#fff}
-.ft p{margin:2px 0}
+.ft{border-top:1px solid var(--line);padding:18px 0 22px;font-size:12px;color:var(--mute);text-align:center;line-height:1.5}
+.ft b{color:var(--ink);font-size:13px;display:inline-flex;align-items:center;gap:6px;margin-bottom:4px}
+.ft img{width:20px;height:20px;border-radius:5px;background:#fff}
+.ft p{margin:0}
 .toast{position:sticky;bottom:24px;margin:-48px auto 0;width:max-content;max-width:90%;background:color-mix(in srgb,var(--ink) 88%,transparent);color:var(--bg);backdrop-filter:blur(10px);padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
 .toast.on{opacity:1;transform:none}
 </style>
@@ -497,7 +499,7 @@ body.prod #product{display:block}
     <b><img src="logo.png" alt="">다온쏘잉시스템</b>
     <p>서울특별시 광진구 천호대로 137길 9, 1층</p>
     <p>Tel 010-3544-8703 · daOnsewing@gmail.com</p>
-    <p style="margin-top:12px">© 다온쏘잉시스템. All rights reserved.</p>
+    <p style="margin-top:4px">© 다온쏘잉시스템. All rights reserved.</p>
   </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
@@ -575,7 +577,7 @@ b.addEventListener('click',()=>{const on=!f.classList.contains('open');f.classLi
 .scr .big{font-size:24px}.scr .lbl{font-size:12px}
 .sn{font-size:12px}
 .fac-card h1{font-size:36px}.fac-card p{font-size:16px}.crumb{font-size:12px}
-.ft{font-size:12px}.ft b{font-size:14px}
+.ft{font-size:11.5px}.ft b{font-size:13px}
 .ph{font-size:12px}
 .toast{font-size:14px;order:98;flex:none}
 .prod{padding-top:24px}
@@ -779,13 +781,13 @@ function goHero(i){cur=(i+HERO.length)%HERO.length;hs.scrollTo({left:hs.clientWi
 let first=true;
 function mark(){const bs=[...htabs.querySelectorAll('button')];bs.forEach((b,i)=>b.setAttribute('aria-current',i===cur));heroInd(bs[cur],!first);first=false}
 function restart(){clearTimeout(timer);timer=setTimeout(()=>goHero(cur+1),DUR)}
-const paused=false;
+const paused=true; /* 자동으로 넘어가지 않게 (누르거나 밀어서만 이동) */
 htabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)goHero(+b.dataset.i)});
 $('heroPrev').addEventListener('click',()=>goHero(cur-1));$('heroNext').addEventListener('click',()=>goHero(cur+1));
 let st;hs.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(hs.scrollLeft/hs.clientWidth);if(i!==cur){cur=i;mark();if(!paused)restart()}},120)});
 const hro=new ResizeObserver(()=>hs.scrollTo({left:hs.clientWidth*cur}));hro.observe(hs);
 $('about').addEventListener('keydown',e=>{if(e.key==='ArrowRight')goHero(cur+1);if(e.key==='ArrowLeft')goHero(cur-1)});
-mark();restart();
+mark();
 
 /* ================= 제품 정보 ================= */
 const rows=$('rows'),sub={},segs={};
@@ -901,15 +903,18 @@ function contactHtml(){return `<div class="qc"><div class="qc-in">
   <p class="qc-k">CONTACT US</p><h3>무엇이든 편하게 문의하세요</h3><p class="qc-s">장비 상담부터 A/S 접수까지, 편한 방법으로 연락 주세요.</p>
   <div class="qc-grid">
     <div class="qc-c"><span class="qc-i g">${I.phone}</span><span class="qc-l">전화 상담</span><a class="qc-v" href="tel:${TELN}">${TEL}</a>
-      <div class="qc-a"><a class="qc-b p" href="tel:${TELN}">전화 걸기</a><a class="qc-b" href="sms:${TELN}">문자</a><button type="button" class="qc-b" data-copy="${TEL}">복사</button></div></div>
+      <div class="qc-a"><a class="qc-b p" href="tel:${TELN}">전화 걸기</a><button type="button" class="qc-b" data-copy="${TEL}">복사</button></div></div>
     <div class="qc-c"><span class="qc-i b">${I.mail}</span><span class="qc-l">이메일</span><a class="qc-v sm" href="mailto:${MAIL}">${MAIL}</a>
       <div class="qc-a"><a class="qc-b p" href="mailto:${MAIL}">메일 쓰기</a><button type="button" class="qc-b" data-copy="${MAIL}">복사</button></div></div>
     <div class="qc-c"><span class="qc-i y">${KK}</span><span class="qc-l">카카오톡 채널</span><span class="qc-v sm">채팅 상담</span>
       <div class="qc-a"><a class="qc-b p k" href="${KAKAO}" target="_blank" rel="noopener">채팅 시작하기</a></div></div>
   </div></div></div>`}
 const KK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .7.1 1.1.1 5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg>';
+/* 지금 홈페이지와 같은 구글 지도 (확대·축소 가능). 본사는 업체 이름으로 찾아서 가게 표시가 나오게 */
+const MAPKEY='AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8';
+const mapSrc=x=>`https://www.google.com/maps/embed/v1/place?key=${MAPKEY}&q=${encodeURIComponent(x.id==='way'?'다온 쏘잉 시스템 (daOn Sewing SYSTEM) 서울특별시 광진구 천호대로137길 9':x.addr)}&zoom=16`;
 function mapHtml(x){
-  if(x.addr)return `<div class="mapfb"><span class="pin">${I.pin}</span><strong>${esc(x.addr)}</strong><span>${EMBED?'지도를 불러오는 중이에요.':'미리보기에서는 외부 지도를 띄울 수 없어요.<br>실제 홈페이지에서는 이 화면에 구글 지도가 표시됩니다.'}</span></div>${EMBED?`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${esc(x.n)} 지도" src="https://maps.google.com/maps?q=${encodeURIComponent(x.addr)}&z=16&output=embed"></iframe>`:''}`;
+  if(x.addr)return `<div class="mapfb"><span class="pin">${I.pin}</span><strong>${esc(x.addr)}</strong><span>${EMBED?'지도를 불러오는 중이에요.':'미리보기에서는 외부 지도를 띄울 수 없어요.<br>실제 홈페이지에서는 이 화면에 구글 지도가 표시됩니다.'}</span></div>${EMBED?`<iframe loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="${esc(x.n)} 지도" src="${mapSrc(x)}"></iframe>`:''}`;
   if(x.id==='tel')return `<div class="scr ct"><span class="lbl">다온쏘잉시스템</span><div class="cgrid"><a class="ci" href="tel:${TELN}"><span class="callb">${I.phone}</span><span class="cl">전화</span><span class="cv">${TEL}</span></a><a class="ci" href="mailto:${MAIL}"><span class="mailb">${I.mail}</span><span class="cl">이메일</span><span class="cv">${MAIL}</span></a></div></div>`;
   return '';
 }
@@ -959,5 +964,33 @@ function openQr(src){const d=document.createElement('div');d.className='qrpop';d
 }
 </script>
 <script src="viewer3d.js" defer></script>
+
+<!-- ───── 상단 메뉴: 지금 홈페이지(daonsewing.com)와 같은 모양 ───── -->
+<style>
+.hd{display:block!important;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:0}
+.hd-in{max-width:1400px;height:64px!important;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #e5e7eb;box-sizing:content-box}
+.hd .brand{display:flex!important;align-items:center}
+.hd .brand img.lgo{width:auto;height:40px;border-radius:0;background:none}
+.hd .nav{display:flex;gap:32px;justify-content:flex-end;position:static;flex-direction:row;background:none;border:0;padding:0}
+.hd .nav button,.hd .nav a,.hd .nav .fac{padding:4px 0;width:auto;max-width:none;border-radius:0;background:none!important;font-size:16px;font-weight:500;color:#71717a;opacity:1;transition:color .3s}
+.hd .nav button:hover,.hd .nav a:hover,.hd .nav .fac:hover{color:#18181b}
+.hd .menu{display:none;background:none;width:40px;height:40px;border-radius:8px;color:#18181b}
+.hd .menu:hover{background:#f4f4f5}.hd .menu svg{width:22px;height:22px}.hd .menu .x{display:none}
+.hd .menu[aria-expanded=true] .o{display:none}.hd .menu[aria-expanded=true] .x{display:block}
+.hd-prog{height:4px;background:#e4e4e7}.hd-prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+@container site (max-width:767px){
+  .hd .menu{display:flex;align-items:center;justify-content:center}
+  .hd .nav{display:none}
+  .hd .nav.open{display:block;position:absolute;top:64px;left:0;right:0;background:rgba(255,255,255,.97);border-bottom:1px solid #e5e7eb;padding:12px 16px 16px}
+  .hd .nav.open button,.hd .nav.open a{display:block;width:100%;text-align:left;padding:8px 0;font-size:16px}
+}
+</style>
+<script>
+/* 가입 확인 메일 링크로 돌아오면 봉제공장 페이지에서 로그인 처리 */
+if(/access_token=/.test(location.hash))location.replace('/factory'+location.hash);
+/* 메뉴 아래 스크롤 진행 막대 */
+(()=>{const d=document.getElementById('device'),b=document.getElementById('hdProg');if(!d||!b)return;
+ const f=()=>{const m=d.scrollHeight-d.clientHeight;b.style.width=(m>0?Math.min(100,d.scrollTop/m*100):0)+'%'};d.addEventListener('scroll',f,{passive:true});f()})();
+</script>
 </body>
 </html>

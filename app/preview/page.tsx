@@ -14,16 +14,16 @@ const DEVICES = [
 ] as const
 
 const PAGES = [
-  { label: "봉제 공장", path: "/factory" },
   { label: "홈", path: "/" },
+  { label: "봉제 공장", path: "/factory" },
   { label: "회원가입", path: "/factory/signup" },
   { label: "관리자", path: "/msg" },
 ]
 
 export default function PreviewPage() {
   const [dev, setDev] = useState<(typeof DEVICES)[number]>(DEVICES[0])
-  const [path, setPath] = useState("/factory")
-  const [input, setInput] = useState("/factory")
+  const [path, setPath] = useState("/")
+  const [input, setInput] = useState("/")
   const [land, setLand] = useState(false) // 가로로 돌리기
   const [scale, setScale] = useState(1)
   const boxRef = useRef<HTMLDivElement>(null)
