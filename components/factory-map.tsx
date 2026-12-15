@@ -14,11 +14,14 @@ export function FactoryMap({
   counts,
   selected = "",
   onPick,
+  overseas,
 }: {
   sido: string
   counts: Record<string, number>
   /** 지금 고른 시군구 (진하게 표시) */
   selected?: string
+  /** 전국 지도 오른쪽 아래 '해외' 상자 (공장 수, 눌렀을 때) */
+  overseas?: { count: number; onClick: () => void }
   onPick: (region: MapRegion) => void
 }) {
   const [map, setMap] = useState<MapData | null>(null)
@@ -72,6 +75,10 @@ export function FactoryMap({
             <title>{r.full || r.name}</title>
           </path>
         ))}
+        {/* 동 경계 가는 선 (지도를 더 자세하게) */}
+        {map.lines && <path d={map.lines} fill="none" stroke="#ffffff" strokeWidth={0.7} opacity={0.75} pointerEvents="none" />}
+        {/* 시군구 경계는 굵은 흰 선으로 한 번 더 (동 경계보다 또렷하게) */}
+        {map.lines && map.regions.map((r) => <path key={`o-${r.code}`} d={r.d} fill="none" stroke="#ffffff" strokeWidth={2.4} strokeLinejoin="round" pointerEvents="none" />)}
         {/* 섬 지역 상자는 상자 전체를 눌러도 들어가게 */}
         {map.box &&
           map.regions.filter((r) => r.inset).map((r) => (
@@ -95,10 +102,19 @@ export function FactoryMap({
             </g>
           )
         })}
+        {/* 전국 지도: 오른쪽 아래 '해외' 상자 */}
+        {!sido && overseas && (
+          <g className="cursor-pointer" onClick={overseas.onClick} onMouseEnter={() => setHover("__overseas")} onMouseLeave={() => setHover(null)}>
+            <rect x={map.w - 150} y={map.h - 96} width={136} height={80} rx={12}
+              fill={hover === "__overseas" ? "#396fb7" : overseas.count ? "rgba(47, 143, 131, 0.55)" : "#e4e8ef"} stroke="#d4d4d8" />
+            <text x={map.w - 82} y={map.h - 62} textAnchor="middle" fontSize={17} fontWeight={800} fill={hover === "__overseas" ? "#fff" : "#27272a"} pointerEvents="none">🌏 해외</text>
+            <text x={map.w - 82} y={map.h - 38} textAnchor="middle" fontSize={13} fontWeight={700} fill={hover === "__overseas" ? "#fff" : "#0f5e55"} pointerEvents="none">{overseas.count}곳</text>
+          </g>
+        )}
       </svg>
       {/* 지금 가리키는 지역 */}
       <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-neutral-200 bg-white/90 px-3 py-1.5 text-xs text-neutral-700 shadow-sm backdrop-blur">
-        {hovered ? <>{hovered.full || hovered.name} · 공장 <b className="text-[#2f8f83]">{counts[keyOf(hovered)] || 0}</b>곳</> : sido ? "시군구를 눌러 공장 목록을 보세요" : "지역을 눌러 들어가 보세요"}
+        {hover === "__overseas" ? <>해외 · 공장 <b className="text-[#2f8f83]">{overseas?.count || 0}</b>곳</> : hovered ? <>{hovered.full || hovered.name} · 공장 <b className="text-[#2f8f83]">{counts[keyOf(hovered)] || 0}</b>곳</> : sido ? "시군구를 눌러 공장 목록을 보세요" : "지역을 눌러 들어가 보세요"}
       </div>
     </div>
   )

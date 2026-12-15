@@ -128,7 +128,7 @@ export function AboutSection() {
   }
 
   return (
-    <section id="about" className="py-10 lg:py-20 px-4 pt-20 lg:pt-24 bg-black">
+    <section id="about" className="py-10 lg:py-20 px-4 pt-20 lg:pt-24 bg-white">
       <div className="container mx-auto">
         <div className="flex flex-col items-center">
           <div className="h-[520px] md:h-[580px] lg:h-[640px] flex flex-col items-center justify-center w-full mb-8">
@@ -248,13 +248,13 @@ export function AboutSection() {
 
           <div
             ref={navRef}
-            className="flex max-w-fit mx-auto bg-[#1a1a1a] rounded-full p-1 relative"
+            className="flex max-w-fit mx-auto bg-[#eceef2] rounded-full p-1 relative"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
             <div
-              className="absolute top-1 bottom-1 bg-white rounded-full transition-all duration-300 ease-out"
+              className="absolute top-1 bottom-1 bg-white shadow-sm rounded-full transition-all duration-300 ease-out"
               style={{
                 left: pillStyle.left,
                 width: pillStyle.width,
@@ -269,7 +269,7 @@ export function AboutSection() {
                 className={`
                   relative px-4 py-2.5 rounded-full text-xs font-medium z-10
                   transition-colors duration-300 flex items-center justify-center
-                  ${activeCategory === index ? "text-black" : "text-white/70"}
+                  ${activeCategory === index ? "text-black" : "text-neutral-500"}
                 `}
               >
                 {category.isLogo ? (

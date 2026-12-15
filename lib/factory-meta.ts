@@ -20,8 +20,12 @@ export const SIDO = [
   { code: "50", name: "제주" },
 ] as const
 
-export const sidoName = (code: string) => SIDO.find((s) => s.code === code)?.name || ""
-export const sidoCode = (name: string) => SIDO.find((s) => s.name === name)?.code || ""
+/** 해외 (지도 없이 나라 이름만) */
+export const OVERSEAS = { code: "99", name: "해외" } as const
+export const COUNTRIES = ["일본", "중국", "베트남", "캄보디아", "미얀마", "인도네시아", "방글라데시", "인도", "태국", "필리핀", "미국"]
+
+export const sidoName = (code: string) => (code === OVERSEAS.code ? OVERSEAS.name : SIDO.find((s) => s.code === code)?.name || "")
+export const sidoCode = (name: string) => (name === OVERSEAS.name ? OVERSEAS.code : SIDO.find((s) => s.name === name)?.code || "")
 
 /** 업종 */
 export const CATEGORIES = [
@@ -51,6 +55,8 @@ export interface MapData {
   sido?: string
   name?: string
   full?: string
+  /** 동 경계 가는 선 (시도 지도에만) */
+  lines?: string
 }
 
 const cache: Record<string, Promise<MapData>> = {}

@@ -258,13 +258,13 @@ function MobileCategoryRow({
     <div>
       {/* Title */}
       <div className={hasSubCats ? "mb-1" : "mb-1.5"}>
-        <h3 className="text-white font-bold text-base">{catName}</h3>
+        <h3 className="text-neutral-900 font-bold text-base">{catName}</h3>
       </div>
 
       {/* Sub-category pill nav with embedded arrows */}
       {hasSubCats && (
         <div className="mb-1.5">
-          <div className="bg-[#1a1a1a] rounded-full p-1 relative overflow-hidden w-fit max-w-full">
+          <div className="bg-[#eceef2] rounded-full p-1 relative overflow-hidden w-fit max-w-full">
             {/* Scrollable buttons area - takes full width */}
             <div
               ref={subNavScrollRef}
@@ -277,7 +277,7 @@ function MobileCategoryRow({
                 className="flex w-fit relative"
               >
                 <div
-                  className={`absolute top-0 bottom-0 bg-white rounded-full transition-all duration-300 ease-out ${pillStyle === null ? "opacity-0" : "opacity-100"}`}
+                  className={`absolute top-0 bottom-0 bg-white shadow-sm rounded-full transition-all duration-300 ease-out ${pillStyle === null ? "opacity-0" : "opacity-100"}`}
                   style={{
                     left: pillStyle?.left ?? 0,
                     width: pillStyle?.width ?? 0,
@@ -292,7 +292,7 @@ function MobileCategoryRow({
                   }}
                   onClick={() => handleSubClick(null)}
                   className={`relative px-3 py-1 rounded-full text-xs font-medium z-10 transition-colors duration-300 flex-shrink-0 ${
-                    activeSubFilter === null ? "text-black" : "text-white/70"
+                    activeSubFilter === null ? "text-black" : "text-neutral-500"
                   }`}
                 >
                   전체
@@ -303,7 +303,7 @@ function MobileCategoryRow({
                     ref={(el) => { subBtnRefs.current[idx + 1] = el }}
                     onClick={() => handleSubClick(idx)}
                     className={`relative px-3 py-1 rounded-full text-xs font-medium z-10 transition-colors duration-300 flex-shrink-0 ${
-                      activeSubFilter === idx ? "text-black" : "text-white/70"
+                      activeSubFilter === idx ? "text-black" : "text-neutral-500"
                     }`}
                   >
                     {sub}
@@ -315,23 +315,23 @@ function MobileCategoryRow({
             {/* Left arrow - overlays on top */}
             <button
               onClick={() => scrollSubNav("left")}
-              className={`absolute left-0 top-0 bottom-0 w-8 flex items-center justify-center bg-[#1a1a1a] rounded-l-full z-20 transition-opacity duration-200 ${
+              className={`absolute left-0 top-0 bottom-0 w-8 flex items-center justify-center bg-[#eceef2] rounded-l-full z-20 transition-opacity duration-200 ${
                 canScrollLeft ? "opacity-100" : "opacity-0 pointer-events-none"
               }`}
               aria-label="Scroll left"
             >
-              <ChevronLeft className="w-3.5 h-3.5 text-white/70" />
+              <ChevronLeft className="w-3.5 h-3.5 text-neutral-500" />
             </button>
 
             {/* Right arrow - overlays on top */}
             <button
               onClick={() => scrollSubNav("right")}
-              className={`absolute right-0 top-0 bottom-0 w-8 flex items-center justify-center bg-[#1a1a1a] rounded-r-full z-20 transition-opacity duration-200 ${
+              className={`absolute right-0 top-0 bottom-0 w-8 flex items-center justify-center bg-[#eceef2] rounded-r-full z-20 transition-opacity duration-200 ${
                 canScrollRight ? "opacity-100" : "opacity-0 pointer-events-none"
               }`}
               aria-label="Scroll right"
             >
-              <ChevronRight className="w-3.5 h-3.5 text-white/70" />
+              <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
             </button>
           </div>
         </div>
@@ -343,10 +343,10 @@ function MobileCategoryRow({
         {canScrollRowLeft && (
           <button
             onClick={() => scrollRow("left")}
-            className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-black rounded-full shadow-lg opacity-0 group-hover/row:opacity-100 transition-opacity duration-200 cursor-pointer"
+            className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-white border border-neutral-200 rounded-full shadow-lg opacity-0 group-hover/row:opacity-100 transition-opacity duration-200 cursor-pointer"
             aria-label="Scroll left"
           >
-            <ChevronLeft className="w-5 h-5 text-white" />
+            <ChevronLeft className="w-5 h-5 text-neutral-700" />
           </button>
         )}
 
@@ -391,10 +391,10 @@ function MobileCategoryRow({
         {canScrollRowRight && (
           <button
             onClick={() => scrollRow("right")}
-            className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-black rounded-full shadow-lg opacity-0 group-hover/row:opacity-100 transition-opacity duration-200 cursor-pointer"
+            className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-white border border-neutral-200 rounded-full shadow-lg opacity-0 group-hover/row:opacity-100 transition-opacity duration-200 cursor-pointer"
             aria-label="Scroll right"
           >
-            <ChevronRight className="w-5 h-5 text-white" />
+            <ChevronRight className="w-5 h-5 text-neutral-700" />
           </button>
         )}
       </div>
@@ -474,7 +474,7 @@ function MobilePillNav({
       {showLeftArrow && (
         <button
           onClick={() => scrollBy(-1)}
-          className="absolute left-0 z-20 bg-[#111] border border-white/20 rounded-full p-1.5 text-white shadow-lg hover:bg-[#222] transition-colors"
+          className="absolute left-0 z-20 bg-white border border-neutral-200 rounded-full p-1.5 text-neutral-700 shadow-lg hover:bg-neutral-100 transition-colors"
           aria-label="Scroll left"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -482,12 +482,12 @@ function MobilePillNav({
       )}
       <div
         ref={scrollRef}
-        className="overflow-x-auto scrollbar-hide bg-[#1a1a1a] rounded-full p-1 relative flex"
+        className="overflow-x-auto scrollbar-hide bg-[#eceef2] rounded-full p-1 relative flex"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {/* Sliding white pill indicator */}
         <div
-          className="absolute top-1 bottom-1 bg-white rounded-full transition-all duration-300 ease-out"
+          className="absolute top-1 bottom-1 bg-white shadow-sm rounded-full transition-all duration-300 ease-out"
           style={{ left: pillStyle.left, width: pillStyle.width }}
         />
         {items.map((item, index) => (
@@ -498,13 +498,13 @@ function MobilePillNav({
             className={`
               relative px-4 py-1.5 rounded-full text-xs font-medium z-10 whitespace-nowrap flex-shrink-0
               transition-colors duration-300
-              ${selectedIndex === index ? "text-black" : "text-white/70"}
+              ${selectedIndex === index ? "text-black" : "text-neutral-500"}
             `}
           >
             <span className="flex items-center gap-1">
               {item}
               {hasSubIndicator?.(index) && (
-                <span className={`w-1 h-1 rounded-full ${selectedIndex === index ? "bg-black/40" : "bg-white/50"}`} />
+                <span className={`w-1 h-1 rounded-full ${selectedIndex === index ? "bg-black/40" : "bg-neutral-400"}`} />
               )}
             </span>
           </button>
@@ -513,7 +513,7 @@ function MobilePillNav({
       {showRightArrow && (
         <button
           onClick={() => scrollBy(1)}
-          className="absolute right-0 z-20 bg-[#111] border border-white/20 rounded-full p-1.5 text-white shadow-lg hover:bg-[#222] transition-colors"
+          className="absolute right-0 z-20 bg-white border border-neutral-200 rounded-full p-1.5 text-neutral-700 shadow-lg hover:bg-neutral-100 transition-colors"
           aria-label="Scroll right"
         >
           <ChevronRight className="w-4 h-4" />
@@ -1484,12 +1484,12 @@ export function ProductsSection() {
   }
 
   return (
-    <section id="products" className="py-10 lg:py-20 px-4 bg-[#151515]">
+    <section id="products" className="py-10 lg:py-20 px-4 bg-[#f5f6f8]">
       {/* Product Detail Modal */}
       {selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={closeProductDetail} />
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={closeProductDetail} />
 
           {/* Modal Content */}
           <div className="relative bg-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">

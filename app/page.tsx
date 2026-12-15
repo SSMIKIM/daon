@@ -7,7 +7,7 @@ import { KakaoChatButton } from "@/components/kakao-chat-button"
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-black">
+    <main className="min-h-screen bg-white">
       <Navigation />
       <AboutSection />
       <ProductsSection />

@@ -16,7 +16,7 @@ import {
   signOut,
   unlockContact,
 } from "@/lib/supabase"
-import { CATEGORIES, sidoName } from "@/lib/factory-meta"
+import { CATEGORIES, OVERSEAS, sidoName } from "@/lib/factory-meta"
 import { FactoryMap } from "@/components/factory-map"
 import { PhotoSlider } from "@/components/photo-slider"
 
@@ -88,6 +88,8 @@ export default function FactoryPage() {
     }
     return c
   }, [factories, nav.sido, sidoNm])
+  const overseasCount = useMemo(() => factories.filter((f) => f.sido === OVERSEAS.name).length, [factories])
+  const isOverseas = nav.sido === OVERSEAS.code
   const catCount = (name: string) => factories.filter((f) => f.categories?.includes(name)).length
   const list = useMemo(() => {
     const k = q.trim().toLowerCase()
@@ -160,14 +162,15 @@ export default function FactoryPage() {
               <BackButton onClick={back} />
             </div>
           )}
-          <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
+          {!isOverseas && <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
             <FactoryMap
+              overseas={{ count: overseasCount, onClick: () => go({ sido: OVERSEAS.code }) }}
               sido={nav.sido}
               counts={counts}
               selected={nav.sgg}
               onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
             />
-          </div>
+          </div>}
         </section>
       )}
 
@@ -264,7 +267,7 @@ function FactoryCard({ f, c, me, onOpen }: { f: Factory; c?: FactoryContact; me:
               {c.manager && <Row k="대표자" v={c.manager} />}
               {c.phone && <Row k="연락처" v={<a href={`tel:${c.phone}`} className="font-semibold text-[#396fb7]">{c.phone}</a>} />}
               {c.email && <Row k="이메일" v={<a href={`mailto:${c.email}`} className="break-all text-[#396fb7]">{c.email}</a>} />}
-              {c.address && <Row k="주소" v={`${f.sido} ${f.sigungu} ${c.address}`.trim()} />}
+              {c.address && <Row k="주소" v={(f.sido === OVERSEAS.name ? `${f.sigungu} ${c.address}` : `${f.sido} ${f.sigungu} ${c.address}`).trim()} />}
               {!c.manager && !c.phone && !c.email && !c.address && <p className="text-neutral-500">등록된 연락처가 없어요</p>}
             </dl>
           ) : (

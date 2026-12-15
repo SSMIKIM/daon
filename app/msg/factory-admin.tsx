@@ -21,7 +21,7 @@ import {
   uploadImage,
 } from "@/lib/supabase"
 import { shrink } from "@/lib/image"
-import { CATEGORIES, SIDO, loadMap, sidoCode } from "@/lib/factory-meta"
+import { CATEGORIES, COUNTRIES, OVERSEAS, SIDO, loadMap, sidoCode } from "@/lib/factory-meta"
 
 const field = "mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]"
 
@@ -93,7 +93,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
             </div>
             <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]"><img src={f.images?.[0] || f.img || "/factory-noimage.svg"} alt="" className="h-full w-full object-cover" />{f.images?.length > 1 && <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1 text-[10px]">{f.images.length}</span>}</div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{f.name} <span className="font-normal text-neutral-400">{f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span></p>
+              <p className="truncate text-sm font-semibold">{f.name} <span className="font-normal text-neutral-400">{f.sido === OVERSEAS.name ? `해외 · ${f.sigungu}` : f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span></p>
               <p className="mt-0.5 truncate text-[11px] text-neutral-500">{f.categories?.join(", ") || "업종 없음"} · 대표 {contacts[f.id]?.manager || "–"} · {contacts[f.id]?.phone || "연락처 없음"}</p>
             </div>
             <button onClick={() => setEditing({ id: f.id, data: { ...f }, c: { ...EMPTY_C, ...(contacts[f.id] || {}) } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
@@ -118,7 +118,7 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
   const [sggs, setSggs] = useState<string[]>([])
   useEffect(() => {
     const code = sidoCode(d.sido)
-    if (!code) { setSggs([]); return }
+    if (!code || code === OVERSEAS.code) { setSggs([]); return }
     loadMap(code).then((m) => setSggs(m.regions.map((r) => r.name).sort((a, b) => a.localeCompare(b, "ko")))).catch(() => setSggs([]))
   }, [d.sido])
   const toggleCat = (n: string) => setD((x) => ({ ...x, categories: x.categories?.includes(n) ? x.categories.filter((c) => c !== n) : [...(x.categories || []), n] }))
@@ -196,11 +196,19 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
             <select required aria-label="시도" value={d.sido} onChange={(e) => setD((x) => ({ ...x, sido: e.target.value, sigungu: "" }))} className={field}>
               <option value="">시도 선택</option>
               {SIDO.map((s) => <option key={s.code}>{s.name}</option>)}
+              <option>{OVERSEAS.name}</option>
             </select>
+            {d.sido === OVERSEAS.name ? (
+              <>
+                <input required aria-label="나라" list="countries" placeholder="나라 (예: 일본)" value={d.sigungu} onChange={(e) => set("sigungu", e.target.value)} className={field} />
+                <datalist id="countries">{COUNTRIES.map((c) => <option key={c} value={c} />)}</datalist>
+              </>
+            ) : (
             <select required aria-label="시군구" value={d.sigungu} disabled={!sggs.length} onChange={(e) => set("sigungu", e.target.value)} className={`${field} disabled:opacity-40`}>
               <option value="">{d.sido ? "시군구 선택" : "시도를 먼저 고르세요"}</option>
               {sggs.map((n) => <option key={n}>{n}</option>)}
             </select>
+            )}
             <input aria-label="나머지 주소" placeholder="나머지 주소 (예: 장한로 12, 3층)" value={c.address} onChange={(e) => setc("address", e.target.value)} className={`${field} col-span-2 !mt-0`} />
           </div>
           <p className="mt-1 text-[11px] text-neutral-500">시도·시군구는 누구나 보고, 나머지 주소는 <Lock /> 토큰을 쓴 회원에게만 보여요</p>

@@ -55,7 +55,7 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contact" className="py-10 lg:py-20 px-4 bg-[#151515]">
+    <section id="contact" className="py-10 lg:py-20 px-4 bg-[#f5f6f8]">
       <div className="container mx-auto">
         <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
           {/* Contact Information */}
@@ -215,7 +215,7 @@ export function ContactSection() {
         {/* WhatsApp QR Modal */}
         {showWhatsAppQR && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
             onClick={() => setShowWhatsAppQR(false)}
           >
             <div

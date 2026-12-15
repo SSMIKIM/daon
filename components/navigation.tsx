@@ -36,7 +36,7 @@ export function Navigation() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50">
-      <div className="bg-black/80 backdrop-blur-md border-b border-border">
+      <div className="bg-white/85 backdrop-blur-md border-b border-border">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             <a href="#" className="flex items-center">
@@ -49,7 +49,7 @@ export function Navigation() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="py-1 transition-colors duration-300 text-zinc-400 hover:text-foreground"
+                  className="py-1 transition-colors duration-300 text-zinc-500 hover:text-foreground"
                 >
                   <span className="font-medium">{item.label}</span>
                 </a>
@@ -69,7 +69,7 @@ export function Navigation() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="block py-2 text-zinc-400 hover:text-foreground transition-colors duration-300"
+                  className="block py-2 text-zinc-500 hover:text-foreground transition-colors duration-300"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.label}
@@ -80,7 +80,7 @@ export function Navigation() {
         </div>
       </div>
       {/* Scroll progress bar */}
-      <div className="h-1 w-full bg-zinc-800">
+      <div className="h-1 w-full bg-zinc-200">
         <div
           className="h-full bg-primary transition-all duration-300"
           style={{ width: `${scrollProgress}%` }}

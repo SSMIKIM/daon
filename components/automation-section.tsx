@@ -55,10 +55,10 @@ export function AutomationSection() {
   }
 
   return (
-    <section id="automation" className="py-10 lg:py-20 px-4 bg-black">
+    <section id="automation" className="py-10 lg:py-20 px-4 bg-white">
       <div className="container mx-auto max-w-6xl">
         <div className="mb-8">
-          <h2 className="text-2xl md:text-4xl font-bold mb-2 text-white">자동화 설계</h2>
+          <h2 className="text-2xl md:text-4xl font-bold mb-2 text-neutral-900">자동화 설계</h2>
           <p className="text-muted-foreground">업체 또는 공정에 맞게 재봉기를 설계하여 제작 합니다</p>
         </div>
 
@@ -68,19 +68,19 @@ export function AutomationSection() {
             {/* Left Arrow */}
             <button
               onClick={() => scroll("left")}
-              className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-black rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+              className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-white border border-neutral-200 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
               aria-label="Scroll left"
             >
-              <ChevronLeft className="w-5 h-5 text-white" />
+              <ChevronLeft className="w-5 h-5 text-neutral-700" />
             </button>
 
             {/* Right Arrow */}
             <button
               onClick={() => scroll("right")}
-              className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-black rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+              className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 items-center justify-center bg-white border border-neutral-200 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
               aria-label="Scroll right"
             >
-              <ChevronRight className="w-5 h-5 text-white" />
+              <ChevronRight className="w-5 h-5 text-neutral-700" />
             </button>
 
             {/* Scroll Container */}
