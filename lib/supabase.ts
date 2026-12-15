@@ -246,6 +246,12 @@ export interface Factory {
   categories: string[]
   /** 화면에 보이는 지역 글자 (예: 서울 종로구) */
   region: string
+  /** 최소 수량 */
+  min_qty: string
+  /** 경력 */
+  career: string
+  /** 주 거래처 */
+  clients: string
   items: string
   machines: string
   capacity: string
@@ -257,6 +263,7 @@ export type FactoryInput = Omit<Factory, "id">
 
 export interface FactoryContact {
   factory_id: number
+  /** 대표자 */
   manager: string
   phone: string
   email: string

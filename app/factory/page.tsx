@@ -97,7 +97,7 @@ export default function FactoryPage() {
       (!nav.sido || f.sido === sidoNm) &&
       (!nav.sgg || f.sigungu === nav.sgg) &&
       (!nav.cat || f.categories?.includes(nav.cat)) &&
-      (!k || [f.name, f.items, f.machines, f.description, f.region, f.sigungu, ...(f.categories || [])].join(" ").toLowerCase().includes(k)),
+      (!k || [f.name, f.items, f.clients, f.career, f.description, f.region, f.sigungu, ...(f.categories || [])].join(" ").toLowerCase().includes(k)),
     )
   }, [factories, nav, sidoNm, q])
 
@@ -214,7 +214,7 @@ export default function FactoryPage() {
                 <button key={c.name} onClick={() => go({ sido: nav.sido, sgg: nav.sgg, cat: c.name })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${nav.cat === c.name ? "bg-[#396fb7] text-white" : "bg-[#1c1c1e] text-neutral-300 hover:bg-[#2a2a2a]"}`}>{c.emoji} {c.name}</button>
               ))}
             </div>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="공장명, 품목, 기계로 검색" className="flex-1 rounded-lg bg-[#1c1c1e] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7] sm:max-w-xs sm:ml-auto" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="업체명, 생산품, 거래처로 검색" className="flex-1 rounded-lg bg-[#1c1c1e] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7] sm:max-w-xs sm:ml-auto" />
           </div>
           <p className="mt-4 text-sm text-neutral-400">{loading ? "불러오는 중…" : `${list.length}곳`}</p>
           {!loading && list.length === 0 ? (
@@ -240,17 +240,18 @@ export default function FactoryPage() {
                       )}
                       {f.description && <p className="mt-2 text-sm leading-relaxed text-neutral-400">{f.description}</p>}
                       <dl className="mt-3 space-y-1.5 text-sm">
-                        {f.items && <Row k="주력 품목" v={f.items} />}
-                        {f.machines && <Row k="보유 기계" v={f.machines} />}
-                        {f.capacity && <Row k="생산 규모" v={f.capacity} />}
+                        {f.items && <Row k="주력 생산품" v={f.items} />}
+                        {f.min_qty && <Row k="최소 수량" v={f.min_qty} />}
+                        {f.career && <Row k="경력" v={f.career} />}
+                        {f.clients && <Row k="주 거래처" v={f.clients} />}
                       </dl>
                       <div className="mt-auto pt-4">
                         {c ? (
                           <dl className="space-y-1.5 rounded-xl bg-[#232325] p-3 text-sm">
-                            {c.manager && <Row k="담당자" v={c.manager} />}
-                            {c.phone && <Row k="전화" v={<a href={`tel:${c.phone}`} className="text-[#6fa0e8]">{c.phone}</a>} />}
+                            {c.manager && <Row k="대표자" v={c.manager} />}
+                            {c.phone && <Row k="연락처" v={<a href={`tel:${c.phone}`} className="text-[#6fa0e8]">{c.phone}</a>} />}
                             {c.email && <Row k="이메일" v={<a href={`mailto:${c.email}`} className="text-[#6fa0e8] break-all">{c.email}</a>} />}
-                            {c.address && <Row k="주소" v={c.address} />}
+                            {c.address && <Row k="주소" v={`${f.sido} ${f.sigungu} ${c.address}`.trim()} />}
                             {!c.manager && !c.phone && !c.email && !c.address && <p className="text-neutral-500">등록된 연락처가 없어요</p>}
                           </dl>
                         ) : (
@@ -278,7 +279,7 @@ export default function FactoryPage() {
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <dt className="w-16 shrink-0 text-neutral-500">{k}</dt>
+      <dt className="w-[4.5rem] shrink-0 text-neutral-500">{k}</dt>
       <dd className="min-w-0 text-neutral-200">{v}</dd>
     </div>
   )

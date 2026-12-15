@@ -33,7 +33,7 @@ function useToast() {
 }
 
 /* ═════════ 봉제 공장 관리 ═════════ */
-const EMPTY: FactoryInput = { name: "", sido: "", sigungu: "", categories: [], region: "", items: "", machines: "", capacity: "", description: "", img: "", sort_order: 0 }
+const EMPTY: FactoryInput = { name: "", sido: "", sigungu: "", categories: [], min_qty: "", career: "", clients: "", region: "", items: "", machines: "", capacity: "", description: "", img: "", sort_order: 0 }
 const EMPTY_C = { manager: "", phone: "", email: "", address: "" }
 
 export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
@@ -94,7 +94,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
             <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]">{f.img && <img src={f.img} alt="" className="h-full w-full object-cover" />}</div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{f.name} <span className="font-normal text-neutral-400">{f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span></p>
-              <p className="mt-0.5 truncate text-[11px] text-neutral-500">{f.categories?.join(", ") || "업종 없음"} · {f.items || "주력 품목 없음"} · 연락처 {contacts[f.id]?.phone || contacts[f.id]?.email ? "✓" : "없음"}</p>
+              <p className="mt-0.5 truncate text-[11px] text-neutral-500">{f.categories?.join(", ") || "업종 없음"} · 대표 {contacts[f.id]?.manager || "–"} · {contacts[f.id]?.phone || "연락처 없음"}</p>
             </div>
             <button onClick={() => setEditing({ id: f.id, data: { ...f }, c: { ...EMPTY_C, ...(contacts[f.id] || {}) } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(f)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
@@ -134,50 +134,66 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={onCancel}>
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-[#1e1e1e] p-6 sm:rounded-2xl">
         <h2 className="text-lg font-bold">{initial.id === null ? "공장 추가" : "공장 수정"}</h2>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <label className="text-xs text-neutral-400">공장명 *<input required value={d.name} onChange={(e) => set("name", e.target.value)} className={field} /></label>
-          <label className="text-xs text-neutral-400">시도 *
-            <select required value={d.sido} onChange={(e) => setD((x) => ({ ...x, sido: e.target.value, sigungu: "" }))} className={field}>
-              <option value="">선택</option>
-              {SIDO.map((s) => <option key={s.code}>{s.name}</option>)}
-            </select>
+        {/* 사진 */}
+        <div className="mt-4">
+          <Label>사진</Label>
+          <label
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]) }}
+            className="relative mt-1 flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#3a3a3a] bg-[#232325] hover:border-[#396fb7]"
+          >
+            {d.img ? <img src={d.img} alt="" className="h-full w-full object-cover" /> : (
+              <span className="text-center text-sm text-neutral-400">📷<br />눌러서 사진 고르기<br /><span className="text-xs text-neutral-500">또는 여기에 끌어다 놓기</span></span>
+            )}
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
           </label>
-          <label className="text-xs text-neutral-400">시군구 *
-            <select required value={d.sigungu} disabled={!sggs.length} onChange={(e) => set("sigungu", e.target.value)} className={`${field} disabled:opacity-40`}>
-              <option value="">{d.sido ? "선택" : "시도를 먼저 고르세요"}</option>
-              {sggs.map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </label>
-          <label className="text-xs text-neutral-400">주력 품목<input placeholder="예: 티셔츠, 맨투맨" value={d.items} onChange={(e) => set("items", e.target.value)} className={field} /></label>
-          <label className="text-xs text-neutral-400">생산 규모<input placeholder="예: 월 5,000장" value={d.capacity} onChange={(e) => set("capacity", e.target.value)} className={field} /></label>
-        </div>
-        <div className="mt-3 text-xs text-neutral-400">업종 (여러 개 고를 수 있어요)</div>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {CATEGORIES.map((c) => {
-            const on = d.categories?.includes(c.name)
-            return <button type="button" key={c.name} onClick={() => toggleCat(c.name)} className={`rounded-full px-3 py-1.5 text-xs ${on ? "bg-[#396fb7] text-white" : "bg-[#2a2a2a] text-neutral-300 hover:bg-[#333]"}`}>{c.emoji} {c.name}</button>
-          })}
-        </div>
-        <label className="mt-3 block text-xs text-neutral-400">보유 기계<input placeholder="예: 오버록 4대, 본봉 10대" value={d.machines} onChange={(e) => set("machines", e.target.value)} className={field} /></label>
-        <label className="mt-3 block text-xs text-neutral-400">소개<textarea rows={3} value={d.description} onChange={(e) => set("description", e.target.value)} className={field} /></label>
-
-        <div className="mt-3 text-xs text-neutral-400">사진</div>
-        <div className="mt-1 flex items-center gap-3">
-          <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]">{d.img && <img src={d.img} alt="" className="h-full w-full object-cover" />}</div>
-          <div>
-            <label className="inline-block cursor-pointer rounded-lg bg-[#396fb7] px-3 py-2 text-xs font-semibold hover:bg-[#2f5f9f]">사진 올리기<input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} /></label>
-            {d.img && <button type="button" onClick={() => set("img", "")} className="ml-2 rounded-lg px-2 py-2 text-xs text-neutral-400 hover:bg-[#2a2a2a]">사진 빼기</button>}
-            {up && <p className="mt-1 text-xs text-amber-300">{up}</p>}
+          <div className="mt-1 flex items-center gap-2">
+            {d.img && <button type="button" onClick={() => set("img", "")} className="rounded-lg px-2 py-1 text-xs text-neutral-400 hover:bg-[#2a2a2a]">사진 빼기</button>}
+            {up && <p className="text-xs text-amber-300">{up}</p>}
           </div>
         </div>
 
-        <div className="mt-5 rounded-xl bg-[#262626] p-4">
-          <p className="text-xs font-semibold text-neutral-300">🔒 연락처 <span className="font-normal text-neutral-500">— 토큰을 쓴 회원에게만 보여요</span></p>
-          <div className="mt-2 grid grid-cols-2 gap-3">
-            <label className="text-xs text-neutral-400">담당자<input value={c.manager} onChange={(e) => setc("manager", e.target.value)} className={field} /></label>
-            <label className="text-xs text-neutral-400">전화<input type="tel" value={c.phone} onChange={(e) => setc("phone", e.target.value)} className={field} /></label>
-            <label className="col-span-2 text-xs text-neutral-400">이메일<input type="email" value={c.email} onChange={(e) => setc("email", e.target.value)} className={field} /></label>
-            <label className="col-span-2 text-xs text-neutral-400">주소<input value={c.address} onChange={(e) => setc("address", e.target.value)} className={field} /></label>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <label className="col-span-2 text-xs text-neutral-400">업체명 *<input required value={d.name} onChange={(e) => set("name", e.target.value)} className={field} /></label>
+          <label className="text-xs text-neutral-400">대표자 <Lock /><input value={c.manager} onChange={(e) => setc("manager", e.target.value)} className={field} /></label>
+          <label className="text-xs text-neutral-400">연락처 <Lock /><input type="tel" placeholder="010-0000-0000" value={c.phone} onChange={(e) => setc("phone", e.target.value)} className={field} /></label>
+          <label className="text-xs text-neutral-400">최소 수량<input placeholder="예: 300장" value={d.min_qty} onChange={(e) => set("min_qty", e.target.value)} className={field} /></label>
+          <label className="text-xs text-neutral-400">경력<input placeholder="예: 25년" value={d.career} onChange={(e) => set("career", e.target.value)} className={field} /></label>
+          <label className="col-span-2 text-xs text-neutral-400">주력 생산품<input placeholder="예: 티셔츠, 맨투맨, 후드" value={d.items} onChange={(e) => set("items", e.target.value)} className={field} /></label>
+          <label className="col-span-2 text-xs text-neutral-400">주 거래처<input placeholder="예: 동대문 도매, 온라인 쇼핑몰" value={d.clients} onChange={(e) => set("clients", e.target.value)} className={field} /></label>
+        </div>
+        <label className="mt-3 block text-xs text-neutral-400">소개<textarea rows={4} value={d.description} onChange={(e) => set("description", e.target.value)} className={field} /></label>
+
+        {/* 주소 */}
+        <div className="mt-4">
+          <Label>주소</Label>
+          <div className="mt-1 grid grid-cols-2 gap-3">
+            <select required aria-label="시도" value={d.sido} onChange={(e) => setD((x) => ({ ...x, sido: e.target.value, sigungu: "" }))} className={field}>
+              <option value="">시도 선택</option>
+              {SIDO.map((s) => <option key={s.code}>{s.name}</option>)}
+            </select>
+            <select required aria-label="시군구" value={d.sigungu} disabled={!sggs.length} onChange={(e) => set("sigungu", e.target.value)} className={`${field} disabled:opacity-40`}>
+              <option value="">{d.sido ? "시군구 선택" : "시도를 먼저 고르세요"}</option>
+              {sggs.map((n) => <option key={n}>{n}</option>)}
+            </select>
+            <input aria-label="나머지 주소" placeholder="나머지 주소 (예: 장한로 12, 3층)" value={c.address} onChange={(e) => setc("address", e.target.value)} className={`${field} col-span-2 !mt-0`} />
+          </div>
+          <p className="mt-1 text-[11px] text-neutral-500">시도·시군구는 누구나 보고, 나머지 주소는 <Lock /> 토큰을 쓴 회원에게만 보여요</p>
+        </div>
+
+        {/* 업종 */}
+        <div className="mt-4">
+          <Label>업종 <span className="text-neutral-500">(여러 개 고를 수 있어요)</span></Label>
+          <div className="mt-1 grid grid-cols-4 gap-2 sm:grid-cols-7">
+            {CATEGORIES.map((cat) => {
+              const on = d.categories?.includes(cat.name)
+              return (
+                <button type="button" key={cat.name} onClick={() => toggleCat(cat.name)}
+                  className={`flex flex-col items-center gap-1 rounded-xl py-2.5 text-xs ${on ? "bg-[#396fb7] text-white ring-2 ring-[#6fa0e8]" : "bg-[#2a2a2a] text-neutral-300 hover:bg-[#333]"}`}>
+                  <span className="text-2xl">{cat.emoji}</span>{cat.name}
+                </button>
+              )
+            })}
           </div>
         </div>
 
@@ -188,6 +204,13 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
       </form>
     </div>
   )
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  return <div className="text-xs text-neutral-400">{children}</div>
+}
+function Lock() {
+  return <span title="토큰을 쓴 회원에게만 보여요" className="text-[10px] text-amber-300/80">🔒</span>
 }
 
 /* ═════════ 회원 · 토큰 관리 ═════════ */
