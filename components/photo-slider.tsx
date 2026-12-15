@@ -23,10 +23,11 @@ export function PhotoSlider({ images, alt, className = "aspect-[16/10]" }: { ima
     el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" })
   }
 
+  // 사진이 없는 공장은 티셔츠 그림으로
   if (!n) {
     return (
-      <div className={`flex items-center justify-center bg-[#2a2a2a] ${className}`}>
-        <img src="/logo.png" alt="" className="h-8 opacity-30" />
+      <div className={`bg-[#2a2a2a] ${className}`}>
+        <img src="/factory-noimage.svg" alt={`${alt} (사진 없음)`} className="h-full w-full object-cover" />
       </div>
     )
   }

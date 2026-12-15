@@ -91,7 +91,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
               <button aria-label="위로" disabled={i === 0} onClick={() => move(i, -1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▲</button>
               <button aria-label="아래로" disabled={i === items.length - 1} onClick={() => move(i, 1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▼</button>
             </div>
-            <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]">{(f.images?.[0] || f.img) && <img src={f.images?.[0] || f.img} alt="" className="h-full w-full object-cover" />}{f.images?.length > 1 && <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1 text-[10px]">{f.images.length}</span>}</div>
+            <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]"><img src={f.images?.[0] || f.img || "/factory-noimage.svg"} alt="" className="h-full w-full object-cover" />{f.images?.length > 1 && <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1 text-[10px]">{f.images.length}</span>}</div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{f.name} <span className="font-normal text-neutral-400">{f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span></p>
               <p className="mt-0.5 truncate text-[11px] text-neutral-500">{f.categories?.join(", ") || "업종 없음"} · 대표 {contacts[f.id]?.manager || "–"} · {contacts[f.id]?.phone || "연락처 없음"}</p>
