@@ -21,6 +21,7 @@ import {
   uploadImage,
 } from "@/lib/supabase"
 import { shrink } from "@/lib/image"
+import { CATEGORIES, SIDO, loadMap, sidoCode } from "@/lib/factory-meta"
 
 const field = "mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]"
 
@@ -32,7 +33,7 @@ function useToast() {
 }
 
 /* ═════════ 봉제 공장 관리 ═════════ */
-const EMPTY: FactoryInput = { name: "", region: "", items: "", machines: "", capacity: "", description: "", img: "", sort_order: 0 }
+const EMPTY: FactoryInput = { name: "", sido: "", sigungu: "", categories: [], region: "", items: "", machines: "", capacity: "", description: "", img: "", sort_order: 0 }
 const EMPTY_C = { manager: "", phone: "", email: "", address: "" }
 
 export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
@@ -63,7 +64,9 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
     try { await deleteFactory(f.id); say("삭제했어요"); load() } catch (e) { fail(e) }
   }
   const save = async (id: number | null, data: FactoryInput, c: typeof EMPTY_C) => {
-    const clean = { ...data, name: data.name.trim(), region: data.region.trim() }
+    // id·created_at 같은 읽기 전용 칸은 빼고 보냄
+    const { id: _id, created_at: _c, ...rest } = data as FactoryInput & { id?: number; created_at?: string }
+    const clean = { ...rest, name: data.name.trim(), region: [data.sido, data.sigungu].filter(Boolean).join(" ") }
     let fid = id
     if (id === null) {
       const created = await createFactory({ ...clean, sort_order: Math.max(0, ...items.map((x) => x.sort_order)) + 1 })
@@ -90,8 +93,8 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
             </div>
             <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#2a2a2a]">{f.img && <img src={f.img} alt="" className="h-full w-full object-cover" />}</div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{f.name} <span className="font-normal text-neutral-400">{f.region}</span></p>
-              <p className="mt-0.5 truncate text-[11px] text-neutral-500">{f.items || "주력 품목 없음"} · 연락처 {contacts[f.id]?.phone || contacts[f.id]?.email ? "✓" : "없음"}</p>
+              <p className="truncate text-sm font-semibold">{f.name} <span className="font-normal text-neutral-400">{f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span></p>
+              <p className="mt-0.5 truncate text-[11px] text-neutral-500">{f.categories?.join(", ") || "업종 없음"} · {f.items || "주력 품목 없음"} · 연락처 {contacts[f.id]?.phone || contacts[f.id]?.email ? "✓" : "없음"}</p>
             </div>
             <button onClick={() => setEditing({ id: f.id, data: { ...f }, c: { ...EMPTY_C, ...(contacts[f.id] || {}) } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(f)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
@@ -111,6 +114,14 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
   const [busy, setBusy] = useState(false)
   const [up, setUp] = useState("")
   const set = (k: keyof FactoryInput, v: string) => setD((x) => ({ ...x, [k]: v }))
+  // 시도를 고르면 그 시도의 시군구 목록을 지도 파일에서 가져옴
+  const [sggs, setSggs] = useState<string[]>([])
+  useEffect(() => {
+    const code = sidoCode(d.sido)
+    if (!code) { setSggs([]); return }
+    loadMap(code).then((m) => setSggs(m.regions.map((r) => r.name).sort((a, b) => a.localeCompare(b, "ko")))).catch(() => setSggs([]))
+  }, [d.sido])
+  const toggleCat = (n: string) => setD((x) => ({ ...x, categories: x.categories?.includes(n) ? x.categories.filter((c) => c !== n) : [...(x.categories || []), n] }))
   const setc = (k: keyof typeof EMPTY_C, v: string) => setC((x) => ({ ...x, [k]: v }))
   const onFile = async (f?: File) => {
     if (!f) return
@@ -125,9 +136,27 @@ function FactoryEditor({ initial, onCancel, onSave }: { initial: { id: number | 
         <h2 className="text-lg font-bold">{initial.id === null ? "공장 추가" : "공장 수정"}</h2>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="text-xs text-neutral-400">공장명 *<input required value={d.name} onChange={(e) => set("name", e.target.value)} className={field} /></label>
-          <label className="text-xs text-neutral-400">지역<input placeholder="예: 서울 중랑구" value={d.region} onChange={(e) => set("region", e.target.value)} className={field} /></label>
+          <label className="text-xs text-neutral-400">시도 *
+            <select required value={d.sido} onChange={(e) => setD((x) => ({ ...x, sido: e.target.value, sigungu: "" }))} className={field}>
+              <option value="">선택</option>
+              {SIDO.map((s) => <option key={s.code}>{s.name}</option>)}
+            </select>
+          </label>
+          <label className="text-xs text-neutral-400">시군구 *
+            <select required value={d.sigungu} disabled={!sggs.length} onChange={(e) => set("sigungu", e.target.value)} className={`${field} disabled:opacity-40`}>
+              <option value="">{d.sido ? "선택" : "시도를 먼저 고르세요"}</option>
+              {sggs.map((n) => <option key={n}>{n}</option>)}
+            </select>
+          </label>
           <label className="text-xs text-neutral-400">주력 품목<input placeholder="예: 티셔츠, 맨투맨" value={d.items} onChange={(e) => set("items", e.target.value)} className={field} /></label>
           <label className="text-xs text-neutral-400">생산 규모<input placeholder="예: 월 5,000장" value={d.capacity} onChange={(e) => set("capacity", e.target.value)} className={field} /></label>
+        </div>
+        <div className="mt-3 text-xs text-neutral-400">업종 (여러 개 고를 수 있어요)</div>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {CATEGORIES.map((c) => {
+            const on = d.categories?.includes(c.name)
+            return <button type="button" key={c.name} onClick={() => toggleCat(c.name)} className={`rounded-full px-3 py-1.5 text-xs ${on ? "bg-[#396fb7] text-white" : "bg-[#2a2a2a] text-neutral-300 hover:bg-[#333]"}`}>{c.emoji} {c.name}</button>
+          })}
         </div>
         <label className="mt-3 block text-xs text-neutral-400">보유 기계<input placeholder="예: 오버록 4대, 본봉 10대" value={d.machines} onChange={(e) => set("machines", e.target.value)} className={field} /></label>
         <label className="mt-3 block text-xs text-neutral-400">소개<textarea rows={3} value={d.description} onChange={(e) => set("description", e.target.value)} className={field} /></label>

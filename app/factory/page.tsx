@@ -18,6 +18,8 @@ import {
   signUp,
   unlockContact,
 } from "@/lib/supabase"
+import { CATEGORIES, SIDO, sidoName } from "@/lib/factory-meta"
+import { FactoryMap } from "@/components/factory-map"
 
 const field = "mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2.5 text-sm text-white outline-none focus:ring-2 focus:ring-[#396fb7]"
 
@@ -26,7 +28,8 @@ export default function FactoryPage() {
   const [loading, setLoading] = useState(true)
   const [me, setMe] = useState<Profile | null>(null)
   const [contacts, setContacts] = useState<Record<number, FactoryContact>>({})
-  const [region, setRegion] = useState("")
+  // 지금 보고 있는 곳: sido(시도 코드), sgg(시군구 이름), cat(업종) — 주소 ?sido=11&sgg=종로구&cat=직기 와 같이 움직여요
+  const [nav, setNav] = useState<{ sido: string; sgg: string; cat: string }>({ sido: "", sgg: "", cat: "" })
   const [q, setQ] = useState("")
   const [authOpen, setAuthOpen] = useState<null | "login" | "signup">(null)
   const [reqOpen, setReqOpen] = useState(false)
@@ -51,11 +54,49 @@ export default function FactoryPage() {
     loadMe()
   }, [loadMe])
 
-  const regions = useMemo(() => [...new Set(factories.map((f) => f.region).filter(Boolean))].sort(), [factories])
+  // 주소창 ↔ 화면 상태 맞추기 (링크 공유, 뒤로가기 지원)
+  useEffect(() => {
+    const read = () => {
+      const u = new URLSearchParams(window.location.search)
+      setNav({ sido: u.get("sido") || "", sgg: u.get("sgg") || "", cat: u.get("cat") || "" })
+    }
+    read()
+    window.addEventListener("popstate", read)
+    return () => window.removeEventListener("popstate", read)
+  }, [])
+  const go = (n: { sido?: string; sgg?: string; cat?: string }) => {
+    const next = { sido: n.sido || "", sgg: n.sgg || "", cat: n.cat || "" }
+    setNav(next); setQ("")
+    const u = new URLSearchParams()
+    if (next.sido) u.set("sido", next.sido)
+    if (next.sgg) u.set("sgg", next.sgg)
+    if (next.cat) u.set("cat", next.cat)
+    const qs = u.toString()
+    history.pushState(null, "", qs ? `/factory?${qs}` : "/factory")
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  const sidoNm = sidoName(nav.sido)
+  const showList = !!(nav.sgg || nav.cat)
+  // 지도에 표시할 공장 수
+  const counts = useMemo(() => {
+    const c: Record<string, number> = {}
+    for (const f of factories) {
+      const k = nav.sido ? (f.sido === sidoNm ? f.sigungu : "") : f.sido
+      if (k) c[k] = (c[k] || 0) + 1
+    }
+    return c
+  }, [factories, nav.sido, sidoNm])
+  const catCount = (name: string) => factories.filter((f) => f.categories?.includes(name)).length
   const list = useMemo(() => {
     const k = q.trim().toLowerCase()
-    return factories.filter((f) => (!region || f.region === region) && (!k || [f.name, f.items, f.machines, f.description, f.region].join(" ").toLowerCase().includes(k)))
-  }, [factories, region, q])
+    return factories.filter((f) =>
+      (!nav.sido || f.sido === sidoNm) &&
+      (!nav.sgg || f.sigungu === nav.sgg) &&
+      (!nav.cat || f.categories?.includes(nav.cat)) &&
+      (!k || [f.name, f.items, f.machines, f.description, f.region, f.sigungu, ...(f.categories || [])].join(" ").toLowerCase().includes(k)),
+    )
+  }, [factories, nav, sidoNm, q])
 
   const open = async (f: Factory) => {
     if (!me) { setAuthOpen("login"); return }
@@ -100,67 +141,136 @@ export default function FactoryPage() {
       </header>
 
       {/* 소개 */}
-      <section className="mx-auto max-w-6xl px-4 pb-6 pt-10 md:pt-14">
+      <section className="mx-auto max-w-6xl px-4 pb-4 pt-10 md:pt-14">
         <h1 className="text-3xl font-bold md:text-4xl">봉제 공장 찾기</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400 md:text-base">
-          다온쏘잉시스템이 확인한 봉제 공장 정보를 볼 수 있어요. 공장 연락처는 토큰 1개로 열람할 수 있고,
-          {" "}<b className="text-neutral-200">회원가입하면 토큰 1개</b>를 드려요. 더 필요하면 토큰을 요청해 주세요.
+          다온쏘잉시스템이 확인한 봉제 공장을 지역이나 업종으로 찾아보세요. 공장 연락처는 토큰 1개로 열람할 수 있고,
+          {" "}<b className="text-neutral-200">회원가입하면 토큰 1개</b>를 드려요.
         </p>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <select value={region} onChange={(e) => setRegion(e.target.value)} className="rounded-lg bg-[#1c1c1e] px-3 py-2.5 text-sm outline-none sm:w-44">
-            <option value="">전체 지역</option>
-            {regions.map((r) => <option key={r}>{r}</option>)}
-          </select>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="공장명, 품목, 기계로 검색" className="flex-1 rounded-lg bg-[#1c1c1e] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
-        </div>
       </section>
 
-      {/* 목록 */}
-      <section className="mx-auto max-w-6xl px-4 pb-20">
-        {loading ? <p className="py-16 text-center text-neutral-500">불러오는 중…</p> : list.length === 0 ? (
-          <p className="py-16 text-center text-neutral-500">{factories.length ? "검색 결과가 없어요" : "아직 등록된 공장이 없어요"}</p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((f) => {
-              const c = contacts[f.id]
-              return (
-                <article key={f.id} className="flex flex-col overflow-hidden rounded-2xl bg-[#1c1c1e]">
-                  <div className="aspect-[16/10] bg-[#2a2a2a]">
-                    {f.img ? <img src={f.img} alt={f.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><img src="/logo.png" alt="" className="h-8 opacity-30" /></div>}
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-lg font-bold">{f.name}</h2>
-                      {f.region && <span className="shrink-0 rounded-full bg-[#2a2a2a] px-2.5 py-0.5 text-xs text-neutral-300">{f.region}</span>}
-                    </div>
-                    {f.description && <p className="mt-2 text-sm leading-relaxed text-neutral-400">{f.description}</p>}
-                    <dl className="mt-3 space-y-1.5 text-sm">
-                      {f.items && <Row k="주력 품목" v={f.items} />}
-                      {f.machines && <Row k="보유 기계" v={f.machines} />}
-                      {f.capacity && <Row k="생산 규모" v={f.capacity} />}
-                    </dl>
-                    <div className="mt-auto pt-4">
-                      {c ? (
-                        <dl className="space-y-1.5 rounded-xl bg-[#232325] p-3 text-sm">
-                          {c.manager && <Row k="담당자" v={c.manager} />}
-                          {c.phone && <Row k="전화" v={<a href={`tel:${c.phone}`} className="text-[#6fa0e8]">{c.phone}</a>} />}
-                          {c.email && <Row k="이메일" v={<a href={`mailto:${c.email}`} className="text-[#6fa0e8] break-all">{c.email}</a>} />}
-                          {c.address && <Row k="주소" v={c.address} />}
-                          {!c.manager && !c.phone && !c.email && !c.address && <p className="text-neutral-500">등록된 연락처가 없어요</p>}
-                        </dl>
-                      ) : (
-                        <button onClick={() => open(f)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#396fb7] py-2.5 text-sm font-semibold hover:bg-[#2f5f9f]">
-                          <LockIcon /> {me ? "토큰 1개로 연락처 보기" : "로그인하고 연락처 보기"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
+      {!showList ? (
+        <>
+          {/* 지도로 찾기 */}
+          <section className="mx-auto max-w-6xl px-4 pb-10">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-bold">지도로 찾기</h2>
+              <nav className="ml-1 flex items-center gap-1 text-sm text-neutral-400">
+                <button onClick={() => go({})} className={nav.sido ? "hover:text-white" : "font-semibold text-white"}>전국</button>
+                {nav.sido && <><span>›</span><span className="font-semibold text-white">{sidoNm}</span></>}
+              </nav>
+              {nav.sido && <button onClick={() => go({})} className="ml-auto rounded-full bg-[#1c1c1e] px-3 py-1.5 text-xs text-neutral-300 hover:bg-[#2a2a2a]">← 전국 지도</button>}
+            </div>
+            <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_260px]">
+              <div className="rounded-2xl bg-[#121214] p-3 md:p-5">
+                <FactoryMap
+                  sido={nav.sido}
+                  counts={counts}
+                  onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
+                />
+              </div>
+              {/* 지역 목록 (모바일에서 누르기 쉽게) */}
+              <aside className="rounded-2xl bg-[#121214] p-4">
+                <p className="text-xs font-semibold text-neutral-400">{nav.sido ? `${sidoNm} 시군구` : "시도"}</p>
+                <ul className="mt-2 grid grid-cols-3 gap-1.5 text-sm lg:grid-cols-2">
+                  {nav.sido
+                    ? Object.keys(counts).length === 0
+                      ? <li className="col-span-3 py-2 text-xs text-neutral-500 lg:col-span-2">아직 이 지역에 등록된 공장이 없어요</li>
+                      : Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([name, n]) => (
+                          <li key={name}><button onClick={() => go({ sido: nav.sido, sgg: name })} className="w-full rounded-lg bg-[#1c1c1e] px-2 py-2 text-left hover:bg-[#2a2a2a]">{name} <span className="text-[#9fe3d8]">{n}</span></button></li>
+                        ))
+                    : SIDO.map((s) => (
+                        <li key={s.code}><button onClick={() => go({ sido: s.code })} className="w-full rounded-lg bg-[#1c1c1e] px-2 py-2 text-left hover:bg-[#2a2a2a]">{s.name} {counts[s.name] ? <span className="text-[#9fe3d8]">{counts[s.name]}</span> : null}</button></li>
+                      ))}
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          {/* 업종으로 찾기 */}
+          <section className="mx-auto max-w-6xl px-4 pb-20">
+            <h2 className="text-xl font-bold">업종으로 찾기</h2>
+            <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-7">
+              {CATEGORIES.map((c) => (
+                <button key={c.name} onClick={() => go({ cat: c.name })}
+                  className="group flex flex-col items-center gap-2 rounded-2xl bg-[#121214] px-2 py-5 transition hover:-translate-y-0.5 hover:bg-[#1c2a40]">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#1f1f22] text-4xl transition group-hover:scale-110 group-hover:bg-[#396fb7]/25">{c.emoji}</span>
+                  <span className="text-sm font-semibold">{c.name}</span>
+                  <span className="text-center text-[11px] leading-tight text-neutral-500">{c.desc}<br /><span className="text-[#9fe3d8]">{catCount(c.name)}곳</span></span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : (
+        /* 목록 */
+        <section className="mx-auto max-w-6xl px-4 pb-20">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-400">
+            <button onClick={() => go({})} className="hover:text-white">전국</button>
+            {nav.sido && <><span>›</span><button onClick={() => go({ sido: nav.sido })} className="hover:text-white">{sidoNm}</button></>}
+            {nav.sgg && <><span>›</span><span className="font-semibold text-white">{nav.sgg}</span></>}
+            {nav.cat && <><span>›</span><span className="font-semibold text-white">{CATEGORIES.find((c) => c.name === nav.cat)?.emoji} {nav.cat}</span></>}
           </div>
-        )}
-      </section>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              <button onClick={() => go({ sido: nav.sido, sgg: nav.sgg })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${!nav.cat ? "bg-[#396fb7] text-white" : "bg-[#1c1c1e] text-neutral-300"}`}>전체 업종</button>
+              {CATEGORIES.map((c) => (
+                <button key={c.name} onClick={() => go({ sido: nav.sido, sgg: nav.sgg, cat: c.name })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${nav.cat === c.name ? "bg-[#396fb7] text-white" : "bg-[#1c1c1e] text-neutral-300 hover:bg-[#2a2a2a]"}`}>{c.emoji} {c.name}</button>
+              ))}
+            </div>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="공장명, 품목, 기계로 검색" className="flex-1 rounded-lg bg-[#1c1c1e] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7] sm:max-w-xs sm:ml-auto" />
+          </div>
+          <p className="mt-4 text-sm text-neutral-400">{loading ? "불러오는 중…" : `${list.length}곳`}</p>
+          {!loading && list.length === 0 ? (
+            <p className="py-16 text-center text-neutral-500">조건에 맞는 공장이 없어요</p>
+          ) : (
+            <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((f) => {
+                const c = contacts[f.id]
+                return (
+                  <article key={f.id} className="flex flex-col overflow-hidden rounded-2xl bg-[#1c1c1e]">
+                    <div className="aspect-[16/10] bg-[#2a2a2a]">
+                      {f.img ? <img src={f.img} alt={f.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><img src="/logo.png" alt="" className="h-8 opacity-30" /></div>}
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-lg font-bold">{f.name}</h3>
+                        {(f.sido || f.region) && <span className="shrink-0 rounded-full bg-[#2a2a2a] px-2.5 py-0.5 text-xs text-neutral-300">{f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span>}
+                      </div>
+                      {f.categories?.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {f.categories.map((n) => <span key={n} className="rounded-full bg-[#396fb7]/20 px-2 py-0.5 text-[11px] text-[#9cc0f0]">{CATEGORIES.find((c) => c.name === n)?.emoji} {n}</span>)}
+                        </div>
+                      )}
+                      {f.description && <p className="mt-2 text-sm leading-relaxed text-neutral-400">{f.description}</p>}
+                      <dl className="mt-3 space-y-1.5 text-sm">
+                        {f.items && <Row k="주력 품목" v={f.items} />}
+                        {f.machines && <Row k="보유 기계" v={f.machines} />}
+                        {f.capacity && <Row k="생산 규모" v={f.capacity} />}
+                      </dl>
+                      <div className="mt-auto pt-4">
+                        {c ? (
+                          <dl className="space-y-1.5 rounded-xl bg-[#232325] p-3 text-sm">
+                            {c.manager && <Row k="담당자" v={c.manager} />}
+                            {c.phone && <Row k="전화" v={<a href={`tel:${c.phone}`} className="text-[#6fa0e8]">{c.phone}</a>} />}
+                            {c.email && <Row k="이메일" v={<a href={`mailto:${c.email}`} className="text-[#6fa0e8] break-all">{c.email}</a>} />}
+                            {c.address && <Row k="주소" v={c.address} />}
+                            {!c.manager && !c.phone && !c.email && !c.address && <p className="text-neutral-500">등록된 연락처가 없어요</p>}
+                          </dl>
+                        ) : (
+                          <button onClick={() => open(f)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#396fb7] py-2.5 text-sm font-semibold hover:bg-[#2f5f9f]">
+                            <LockIcon /> {me ? "토큰 1개로 연락처 보기" : "로그인하고 연락처 보기"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {authOpen && <AuthModal mode={authOpen} setMode={setAuthOpen} onDone={(m) => { setAuthOpen(null); loadMe(); say(m) }} />}
       {reqOpen && me && <RequestModal tokens={me.tokens} onClose={() => setReqOpen(false)} say={say} />}

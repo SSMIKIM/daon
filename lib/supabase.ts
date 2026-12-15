@@ -238,6 +238,13 @@ export const FACTORY_BUCKET = "factories"
 export interface Factory {
   id: number
   name: string
+  /** 시도 짧은 이름 (서울, 경기 …) */
+  sido: string
+  /** 시군구 이름 (종로구, 수원시 …) */
+  sigungu: string
+  /** 업종 (다이마루, 직기 …) 여러 개 */
+  categories: string[]
+  /** 화면에 보이는 지역 글자 (예: 서울 종로구) */
   region: string
   items: string
   machines: string

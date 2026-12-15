@@ -1,0 +1,100 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { type MapData, type MapRegion, loadMap, sidoName } from "@/lib/factory-meta"
+
+/**
+ * 지도로 찾기
+ * - sido 가 없으면 전국 시도 지도, 있으면 그 시도의 시군구 지도
+ * - 마우스를 올리면 그 지역만 색이 바뀌고, 누르면 onPick 으로 알려줌
+ * - counts: 지역 이름 → 등록된 공장 수 (공장이 있는 곳은 조금 더 밝게)
+ */
+export function FactoryMap({
+  sido,
+  counts,
+  onPick,
+}: {
+  sido: string
+  counts: Record<string, number>
+  onPick: (region: MapRegion) => void
+}) {
+  const [map, setMap] = useState<MapData | null>(null)
+  const [err, setErr] = useState("")
+  const [hover, setHover] = useState<string | null>(null)
+
+  useEffect(() => {
+    setMap(null); setErr(""); setHover(null)
+    loadMap(sido || "kr").then(setMap).catch((e) => setErr((e as Error).message))
+  }, [sido])
+
+  if (err) return <p className="py-20 text-center text-sm text-neutral-500">{err}</p>
+  if (!map) return <div className="aspect-[6/7] w-full animate-pulse rounded-2xl bg-[#1c1c1e] md:aspect-[7/6]" />
+
+  // 시도 지도에서는 짧은 시도 이름(서울), 시군구 지도에서는 시군구 이름(종로구)으로 공장 수를 셈
+  const keyOf = (r: MapRegion) => r.name
+  const max = Math.max(1, ...Object.values(counts))
+  const fillOf = (r: MapRegion) => {
+    const k = keyOf(r)
+    if (hover === r.code) return "#396fb7"
+    const n = counts[k] || 0
+    if (!n) return "#2b2e3a"
+    // 공장 수가 많을수록 조금 더 진한 청록
+    const t = 0.35 + 0.65 * (n / max)
+    return `rgba(87, 170, 160, ${t.toFixed(2)})`
+  }
+  const hovered = map.regions.find((r) => r.code === hover)
+  const fontSize = sido ? (map.regions.length > 20 ? 11 : 13) : 13
+
+  return (
+    <div className="relative">
+      <svg viewBox={`0 0 ${map.w} ${map.h}`} className="h-auto w-full select-none" role="img" aria-label={sido ? `${sidoName(sido)} 시군구 지도` : "전국 시도 지도"}>
+        {map.box && (
+          <rect x={map.box.x} y={map.box.y} width={map.box.w} height={map.box.h} rx={10} fill="#18181a" stroke="#333" />
+        )}
+        {map.regions.map((r) => (
+          <path
+            key={r.code}
+            d={r.d}
+            fill={fillOf(r)}
+            stroke="#0b0b0c"
+            strokeWidth={sido ? 1 : 1.2}
+            strokeLinejoin="round"
+            className="cursor-pointer transition-[fill] duration-150"
+            onMouseEnter={() => setHover(r.code)}
+            onMouseLeave={() => setHover((h) => (h === r.code ? null : h))}
+            onClick={() => onPick(r)}
+          >
+            <title>{r.full || r.name}</title>
+          </path>
+        ))}
+        {/* 섬 지역 상자는 상자 전체를 눌러도 들어가게 */}
+        {map.box &&
+          map.regions.filter((r) => r.inset).map((r) => (
+            <rect key={`b-${r.code}`} x={map.box!.x} y={map.box!.y} width={map.box!.w} height={map.box!.h} rx={10} fill="transparent" className="cursor-pointer"
+              onMouseEnter={() => setHover(r.code)} onMouseLeave={() => setHover(null)} onClick={() => onPick(r)} />
+          ))}
+        {map.regions.map((r) => {
+          const n = counts[keyOf(r)] || 0
+          return (
+            <g key={`t-${r.code}`} pointerEvents="none">
+              <text x={r.cx} y={r.cy} textAnchor="middle" dominantBaseline="middle" fontSize={fontSize} fontWeight={700}
+                fill={hover === r.code ? "#fff" : "#d4d4d8"} stroke="#0b0b0c" strokeWidth={3} paintOrder="stroke">
+                {r.name}
+              </text>
+              {n > 0 && (
+                <text x={r.cx} y={r.cy + fontSize + 2} textAnchor="middle" dominantBaseline="middle" fontSize={fontSize - 2} fontWeight={700}
+                  fill="#9fe3d8" stroke="#0b0b0c" strokeWidth={3} paintOrder="stroke">
+                  {n}곳
+                </text>
+              )}
+            </g>
+          )
+        })}
+      </svg>
+      {/* 지금 가리키는 지역 */}
+      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1.5 text-xs text-neutral-200 backdrop-blur">
+        {hovered ? <>{hovered.full || hovered.name} · 공장 <b className="text-[#9fe3d8]">{counts[keyOf(hovered)] || 0}</b>곳</> : sido ? "시군구를 눌러 공장 목록을 보세요" : "지역을 눌러 들어가 보세요"}
+      </div>
+    </div>
+  )
+}
