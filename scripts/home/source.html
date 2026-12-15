@@ -116,6 +116,10 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .segbox.dk.hk .seg button{font-size:11.5px;padding:1px 10px;min-height:18px;display:flex;align-items:center}
 .hk .lg{height:8.5px;width:auto;display:block}
 .segbox.dk.hk .sa{width:40px}.segbox.dk.hk .sa svg{width:12px;height:12px}
+.slide .aimg{width:min(576px,90%);aspect-ratio:16/10;border-radius:16px;overflow:hidden;flex:none}
+.slide .aimg img{width:100%;height:100%;display:block}.slide .aimg img.cover{object-fit:cover}.slide .aimg img.contain{object-fit:contain}
+.slide .aimg+.intro{margin-top:clamp(24px,4cqi,40px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .slide .art{margin-top:36px;width:min(560px,92%);aspect-ratio:16/8;display:flex;align-items:center;justify-content:center;color:#5b8fd6}
 .slide .art svg{width:62%;height:auto}
 .hero-nav{position:absolute;left:0;right:0;bottom:32px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:0 16px}
@@ -153,8 +157,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 <section class="sec about" id="about" aria-label="회사소개">
   <div class="wrap">
     <div class="hero hov">
-      <span class="ph">샘플 이미지·문구</span>
-      <div class="slides" id="heroSlides"></div>
+            <div class="slides" id="heroSlides"></div>
       <button class="ov l" id="heroPrev" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="ov r" id="heroNext" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="hero-nav">
@@ -180,6 +183,9 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .cards::-webkit-scrollbar{display:none}
 .pc{flex:0 0 var(--cw);scroll-snap-align:start;border-radius:10px;overflow:hidden;background:#fff;transition:transform .3s ease,box-shadow .3s ease;text-align:left}
 .pc:hover{transform:scale(1.03);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.cards.swap-out>*{transition:opacity .26s ease,transform .26s ease;opacity:0;transform:translateX(calc(var(--dir,1) * -24px))}
+.cards.swap-in>*{animation:pcIn .5s cubic-bezier(.22,.7,.2,1) both;animation-delay:calc(var(--k,0) * 45ms)}
+@keyframes pcIn{from{opacity:0;transform:translateX(calc(var(--dir,1) * 28px))}to{opacity:1;transform:none}}
 .pc .im{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center}
 .pc .im img{width:100%;height:100%;object-fit:cover;display:block}
 .pc .im img.nl{width:46%;height:auto;object-fit:contain}
@@ -217,14 +223,16 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .qa.open .ans{grid-template-rows:1fr}
 .qa .ans>div{overflow:hidden}
 .qa .ans p{margin:0;padding:0 24px 24px 70px;color:var(--mute);white-space:pre-line}
-@container site (max-width:760px){.auto{padding:48px 0}.slot{aspect-ratio:4/3;border-radius:24px}.qa .ans p{padding-left:24px}.qa>button{font-size:16px;padding:18px 20px}}
+.qa .qa-btn{display:inline-block;margin:0 24px 24px 70px;background:var(--blue);color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:10px}
+.qa .qa-btn:hover{background:var(--blue2)}
+@container site (max-width:760px){.auto{padding:48px 0}.slot{aspect-ratio:4/3;border-radius:24px}.qa .ans p{padding-left:24px}.qa .qa-btn{margin-left:24px}.qa>button{font-size:16px;padding:18px 20px}}
 </style>
 <section class="sec auto" id="auto" aria-label="자동화 시스템">
   <div class="wrap">
     <h2 class="part">자동화 설계 파트</h2>
     <div class="v3d" id="v3d">
       <div class="v3d-load" id="v3dLoad"><span class="spin"></span>3D 모델을 불러오는 중…</div>
-      <div class="v3d-title"><span id="v3dCount">1 / 7</span><strong id="v3dName">밴드 자동 재봉기</strong></div>
+      <div class="v3d-title"><span id="v3dCount">1 / 6</span><strong id="v3dName">밴드 자동 재봉기</strong></div>
       <button class="v3d-nav l" data-nav="-1" aria-label="이전 장비"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="v3d-nav r" data-nav="1" aria-label="다음 장비"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="v3d-hint" id="v3dHint">드래그해서 돌려 보고, ‹ › 로 다른 장비를 보세요</div>
@@ -501,6 +509,7 @@ body.prod #product{display:block}
 .qa>button{font-size:14px;font-weight:700;padding:16px 20px;min-height:52px;gap:12px}
 .qa .pl{width:22px;height:22px}.qa .pl svg{width:11px;height:11px}
 .qa .ans p{font-size:14px;line-height:1.625;padding:0 20px 18px 54px}
+.qa .qa-btn{margin:0 20px 18px 54px}
 .pb{font-size:16px;min-height:48px;padding:8px 22px 8px 10px;gap:10px}
 .pb .pl{width:24px;height:24px}.pb .pl svg{width:12px;height:12px}
 .pcard{font-size:14px;line-height:1.625}
@@ -609,16 +618,16 @@ const CATS=[
 /* 제품 목록 (daonsewing.com 과 동일) */
 let PRODUCTS=[{"cat1": "자동화 재봉기", "cat2": "", "name": "자동 웨빙 재봉기", "model": "DA-3020SCFS", "img": "img/prod/automation-machine-1.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 헤밍 벨트식 재봉기", "model": "DA-4000VAHS", "img": "img/prod/automation-machine-2.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 헤밍 재봉기", "model": "DA-2700-CA", "img": "img/prod/automation-machine-3.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 양면 오버록 재봉기", "model": "DA-5812", "img": "img/prod/automation-machine-4.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 상하 오버록 재봉기", "model": "DA-5813", "img": "img/prod/automation-machine-5.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 밴드 이음기", "model": "DA-1900ABS", "img": "img/prod/automation-machine-6.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 주머니 달이기", "model": "DA-4100-311", "img": "img/prod/automation-machine-7.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 공급 재봉기", "model": "DA-3020AFS", "img": "img/prod/automation-machine-8.jpg"}, {"cat1": "자동화 재봉기", "cat2": "", "name": "자동 공급 열선 재봉기", "model": "DA-6040AFHS", "img": "img/prod/automation-machine-9.jpg"}, {"cat1": "자동 재단기", "cat2": "CAD/CAM 재단기", "name": "CAD/CAM 재단기", "model": "KAWAKAMI GP Series", "img": "img/prod/cutting-machine-1.jpg"}, {"cat1": "자동 재단기", "cat2": "샘플 재단기", "name": "샘플 재단기", "model": "LEC Series", "img": "img/prod/cutting-machine-2.jpg"}, {"cat1": "자동 재단기", "cat2": "레이저 재단기", "name": "레이저 재단기", "model": "DRC Series", "img": "img/prod/cutting-machine-3.jpg"}, {"cat1": "자동 재단기", "cat2": "프레스 재단기", "name": "프레스 재단기", "model": "DPC Series", "img": "img/prod/cutting-machine-4.jpg"}, {"cat1": "자동 재단기", "cat2": "슬리터", "name": "슬리터", "model": "DSL Series", "img": "img/prod/cutting-machine-5.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "일체형", "name": "소형", "model": "RMTD-2301", "img": "img/prod/packaging-1.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "일체형", "name": "박물용 일체형", "model": "RMTD-4602S", "img": "img/prod/packaging-2.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "일체형", "name": "후물용 일체형", "model": "RMTD-5602S", "img": "img/prod/packaging-3.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴딩 부분", "model": "PMTD-5201JYDJ", "img": "img/prod/packaging-4.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 부분", "model": "RMTD-RDX01", "img": "img/prod/packaging-5.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 테이프 봉합", "model": "RMTD-SF01", "img": "img/prod/packaging-6.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 스티커 봉합", "model": "RMTD-TJ01", "img": "img/prod/packaging-7.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "폴리백 열 봉합", "model": "RMTD-RF01", "img": "img/prod/packaging-8.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "종이 포장 장치", "model": "RMTD-HBZ03", "img": "img/prod/packaging-9.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "다층 적재 장치", "model": "RMTD-DZ", "img": "img/prod/packaging-10.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "사이즈 라벨 부착기", "model": "RMTD-TB01", "img": "img/prod/packaging-11.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "바코드 스티커 부착기", "model": "RMTD-TB03", "img": "img/prod/packaging-12.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 바코드 스티커 부착기", "model": "RMTD-TB04", "img": "img/prod/packaging-13.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 회전 장치", "model": "RMTD-FZ01", "img": "img/prod/packaging-14.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 플립 장치", "model": "RMTD-LX02", "img": "img/prod/packaging-15.jpg"}, {"cat1": "자동 의류 포장기", "cat2": "모듈형", "name": "자동 개폐 장치", "model": "RMTD-LX01", "img": "img/prod/packaging-16.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "컴퓨터 패턴 재봉기", "model": "DO-3020", "img": "img/prod/pattern-machine-1.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "헤드상승 패턴 재봉기", "model": "DO-3020-SHU", "img": "img/prod/pattern-machine-2.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "극 후물용 패턴 재봉기", "model": "DO-2010-TNU", "img": "img/prod/pattern-machine-3.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "소통 패턴 재봉기", "model": "DO-2616-SCB", "img": "img/prod/pattern-machine-4.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "칼 재단 + 패턴 재봉기", "model": "DO-3020-KCU", "img": "img/prod/pattern-machine-5.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "펀칭 + 패턴 재봉기", "model": "DO-3020-PU", "img": "img/prod/pattern-machine-6.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "레이저 + 패턴 재봉기", "model": "DO-3520-LCU", "img": "img/prod/pattern-machine-7.jpg"}, {"cat1": "컴퓨터 패턴 재봉기", "cat2": "", "name": "커튼 전용 패턴 재봉기", "model": "DO-3020G-CL", "img": "img/prod/pattern-machine-8.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "01", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "02", "img": "img/prod/stitch-2.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "03", "img": "img/prod/stitch-3.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "04", "img": "img/prod/stitch-14.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "05", "img": "img/prod/stitch-22.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "06", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "07", "img": "img/prod/stitch-7.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "08", "img": "img/prod/stitch-8.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "09", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "10", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "11", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "12", "img": "img/prod/stitch-12.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "13", "img": "img/prod/stitch-13.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "14", "img": "img/prod/stitch-4.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "15", "img": "img/prod/stitch-15.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "16", "img": "img/prod/stitch-16.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "17", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "18", "img": "img/prod/stitch-18.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "19", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "20", "img": ""}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "21", "img": "img/prod/stitch-21.jpg"}, {"cat1": "특수 스티치", "cat2": "", "name": "특수 스티치", "model": "22", "img": "img/prod/stitch-5.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "싱글 헤드", "name": "싱글 헤드", "model": "LE-1201", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "멀티 헤드", "name": "멀티 헤드", "model": "LE-1204", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "멀티 헤드", "name": "멀티 헤드", "model": "LE-1208", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "비드 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "스팽글 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "easy 니들/셔닐 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "레이저 커팅 장치", "model": "", "img": "img/prod/embroidery-acc-laser.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "easy 코딩 장치", "model": "", "img": ""}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "보링 나이프/펀칭 칼", "model": "", "img": "img/prod/embroidery-acc-boring.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "비전 시스템", "model": "", "img": "img/prod/embroidery-acc-vision.jpg"}, {"cat1": "컴퓨터 자수기", "cat2": "추가장치", "name": "빔 프로젝트 시스템", "model": "", "img": "img/prod/embroidery-acc-beam.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "듀코프 아들러", "model": "", "img": "img/prod/sewing-brand-1.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "파프", "model": "", "img": "img/prod/sewing-brand-2.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "페가수스", "model": "", "img": "img/prod/sewing-brand-3.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "주키", "model": "", "img": "img/prod/sewing-brand-4.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "썬스타", "model": "", "img": "img/prod/sewing-brand-5.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "간사이 스페셜", "model": "", "img": "img/prod/sewing-brand-6.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "브라더", "model": "", "img": "img/prod/sewing-brand-7.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "잭", "model": "", "img": "img/prod/sewing-brand-8.jpg"}, {"cat1": "일반 재봉기", "cat2": "", "name": "세이코", "model": "", "img": "img/prod/sewing-brand-9.jpg"}, {"cat1": "주변 기기", "cat2": "", "name": "전자 스냅기", "model": "SB-511", "img": "img/prod/peripheral-1.jpg"}, {"cat1": "주변 기기", "cat2": "", "name": "소형 재단기", "model": "DO-611", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "폴리백 포장기", "model": "LO-2000/PT", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "제사처리기", "model": "LO-TRM2", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "전자 커팅기", "model": "LO-988CU", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "전사 프레스", "model": "LE-HPM1-2", "img": "img/prod/peripheral-6.jpg"}, {"cat1": "주변 기기", "cat2": "", "name": "원단 롤링 랙", "model": "LO-538", "img": ""}, {"cat1": "주변 기기", "cat2": "", "name": "자동 보빈 와인더", "model": "LEBW-528", "img": ""}];
 let QNA=[
-  {q:'어떤 제품이 자동화가 가능한가요? (적용사례)',a:'답변 내용이 들어갈 자리입니다.\n적용 사례와 함께 작성해 주세요.'},
-  {q:'어떻게 진행이 되나요?',a:'답변 내용이 들어갈 자리입니다.'},
-  {q:'설치와 교육은 어떻게 되나요?',a:'답변 내용이 들어갈 자리입니다.'},
-  {q:'After-Sales Service의 기간과 방식을 알고 싶어요.',a:'답변 내용이 들어갈 자리입니다.'}
+  {q:'어떤 제품이 자동화가 가능한가요? (적용사례)',a:'봉제는 의류부터 시작해서 굉장히 많은 제품을 봉제합니다. 각각의 봉제 안에서도 공정이 있어 명확한 답변을 드리긴 어렵습니다. 하지만 현 단계에서는 평면 작업인 경우에는 80% 이상 가능하다고 보고 있습니다.',btn:'적용사례 알아보기',url:'https://daonsewing.blogspot.com/2026/02/blog-post_38.html'},
+  {q:'어떻게 진행이 되나요?',a:'1단계 : 당사가 작업 공정을 직접 확인한 뒤 상담 진행\n2단계 : 설계 사무실과 가능성 여부 확인\n3단계 : 고객사와 대략적인 방식과 생산성 회의\n4단계 : 계약서 작성\n5단계 : 고객사와 3D 설계 도면 확인\n6단계 : 7~80% 재봉기가 완료 되었을 때 고객사와 함께 봉제 테스트, 요청 사항 수정 진행\n7단계 : 납품 및 교육'},
+  {q:'설치와 교육은 어떻게 되나요?',a:'당사가 직접 방문하여 현장에서 설치를 진행합니다. 설치 완료 후 직접 교육을 해드리고 있으며 새로운 장비가 생소하더라도 기존 작업자가 빠르게 숙련될 수 있도록 당사가 최대한의 노력으로 생산 현장에서 즉시 운영이 가능하도록 교육을 도와드립니다.'},
+  {q:'After-Sales Service의 기간과 방식을 알고 싶어요',a:'기간 : 계약 조건에 따라 다르지만 통상적으로 1년간 무상 A/S 진행 해드립니다. 다만, 고객 과실시 무상 A/S 기간내에는 부속 비용만 청구 됩니다. 이후 유상 A/S가 진행됩니다.\n\n방식 : 24시간 이내 방문을 원칙으로 하며, 물리적 거리가 있는 경우에도 A/S 접수 시 협의된 시간 내에 반드시 방문하여 문제 해결을 목표로 하고 있습니다.'}
 ];
 const HERO=[
   {t:'daOn',h:'봉제 현장의 내일을 만드는 다온쏘잉시스템',p:'재봉·재단·포장까지, 봉제 공정에 맞는 장비와 자동화를 함께 고민합니다.',i:'sew'},
-  {t:'소개',h:'장비 공급부터 자동화 구성까지',p:'자동화 재봉기, 자동 재단기, 의류 포장기 등 다양한 봉제 장비를 소개합니다.',i:'cut'},
-  {t:'교육',h:'설치 후 바로 쓰도록, 운용 교육',p:'장비 설치와 함께 현장 작업자 눈높이에 맞춘 운용 교육을 진행합니다.',i:'stitch'},
-  {t:'A/S',h:'멈추지 않는 현장을 위한 A/S',p:'장비 점검과 수리, 부품 문의까지 빠르게 대응합니다.',i:'gear'}
+  {t:'소개',img:'/about-intro.png',fit:'cover',html:'안녕하세요. 저희 <em>다온 쏘잉 시스템</em> 홈페이지에 방문해주셔서 감사합니다. 저희 다온 쏘잉 시스템은 <em>일반 재봉기부터 ~ 자동화 재봉기까지</em> 폭 넓은 라인업을 바탕으로 국내의 봉제 관련 업종과 다양한 산업 현장에 <em>최적화된 솔루션</em>을 제공하고 있습니다. 저희 다온 쏘잉 시스템은 단순한 장비 공급을 넘어, 파트너사의 <em>생산 효율 극대화와 품질 향상</em>을 최고의 가치로 삼고 있습니다. 끊임없는 기술 지원과 혁신을 통해 귀사의 성공적인 비즈니스 여정에 <em>든든한 동반자</em>가 되도록 노력하겠습니다.'},
+  {t:'교육',img:'/about-education.png',fit:'cover',html:'자동화 재봉기는 고객사의 작업 공정에 맞춰 <em>1:1 주문 제작</em> 방식으로 생산됩니다. 다온 쏘잉 시스템은 장비 납품 시 전문 엔지니어가 <em>직접 방문하여</em> 현장 맞춤 교육을 진행합니다. 새로운 장비가 생소하더라도 <em>기존 작업자가 빠르게 숙련될 수 있도록</em> 당사가 최대한의 노력으로 생산 현장에서 <em>즉시 운영</em>이 가능하도록 교육을 도와드립니다.'},
+  {t:'A/S',img:'/about-as.png',fit:'contain',html:'당사는 신속한 애프터서비스 제공을 위해 전국 협력업체와 함께 운영하고 있습니다. 간단한 문제는 <em>협력 업체를 통해 처리</em>하며, 소프트웨어 및 전문 기술이 필요한 사항은 <em>당사</em>에서 직접 대응합니다. 당사 사무실과 접근이 용이한 지역의 경우 <em>24시간 이내 방문을 원칙</em>으로 하며, 물리적 거리가 있는 경우에도 A/S 접수 시 협의된 시간 내에 <em>반드시 방문하여 문제 해결을 목표</em>로 하고 있습니다.'}
 ];
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $=id=>document.getElementById(id);
@@ -706,7 +715,7 @@ if(location.hash==='#factory')setTab('factory');
 
 /* ================= 회사소개 슬라이드 ================= */
 const hs=$('heroSlides'),htabs=$('heroTabs');
-hs.innerHTML=HERO.map((s,i)=>i===0?`<article class="slide" aria-label="daOn"><h1 class="mark"><img src="logo-t.png" alt="daOn"><span>sewing system</span></h1><p class="intro"><em>로고 "d" 상단에 위치한 바늘귀</em>는 아무리 좋은 실과 천이 있어도 바늘귀를 통과하지 못하면 <em>한 땀의 바느질도 시작될 수 없습니다</em>. 다온쏘잉 시스템은 고객분들의 <em>시작을 도와주는 역할로 최선</em>을 다하겠습니다.</p></article>`:`<article class="slide" aria-label="${esc(s.t)}"><span class="tag">${esc(s.t)}</span>${i?'<h2>':'<h1>'}${esc(s.h)}${i?'</h2>':'</h1>'}<p>${esc(s.p)}</p><div class="art" style="background:radial-gradient(ellipse at 50% 60%,rgba(57,111,183,.22),transparent 70%)"><svg viewBox="0 0 120 80"><use href="#i-${s.i}"/></svg></div></article>`).join('');
+hs.innerHTML=HERO.map((s,i)=>i===0?`<article class="slide" aria-label="daOn"><h1 class="mark"><img src="logo-t.png" alt="daOn"><span>sewing system</span></h1><p class="intro"><em>로고 "d" 상단에 위치한 바늘귀</em>는 아무리 좋은 실과 천이 있어도 바늘귀를 통과하지 못하면 <em>한 땀의 바느질도 시작될 수 없습니다</em>. 다온쏘잉 시스템은 고객분들의 <em>시작을 도와주는 역할로 최선</em>을 다하겠습니다.</p></article>`:`<article class="slide" aria-label="${esc(s.t)}"><h2 class="sr">${esc(s.t)}</h2><div class="aimg"><img src="${s.img}" alt="${esc(s.t)}" class="${s.fit}" loading="lazy"></div><p class="intro">${s.html}</p></article>`).join('');
 htabs.innerHTML=HERO.map((s,i)=>`<button role="tab" data-i="${i}">${i===0?'<img class="lg" src="logo-t.png" alt="daOn">':esc(s.t)}</button>`).join('');
 const heroInd=seg(htabs);
 let cur=0,timer,start;const DUR=6000;
@@ -732,9 +741,16 @@ const safeImg=u=>typeof u==='string'&&/^[\w\-./]+\.(jpe?g|png|webp)$/i.test(u)&&
 function card(p,c){const im=safeImg(p.img),k=PRODUCTS.indexOf(p);return `<article class="pc" role="button" tabindex="0" data-pid="${k}" aria-label="${esc(p.name)} ${esc(p.model||'')} 자세히 보기"><div class="im">${im?`<img src="${im}" alt="${esc(p.name)}" loading="lazy">`:`<img class="nl" src="logo-t.png" alt="">`}</div><div class="bd"><h4>${esc(p.name)}</h4><div class="m">${esc(p.model)||'&nbsp;'}</div></div></article>`}
 function renderRow(i){const c=CATS[i],list=PRODUCTS.filter(p=>p.cat1===c.n&&(!sub[i]||p.cat2===sub[i])),el=$('row'+i);el.innerHTML=list.length?list.map(p=>card(p,c)).join(''):'<p class="empty">등록된 제품이 없습니다.</p>';el.scrollTo({left:0})}
 function renderCards(){CATS.forEach((c,i)=>renderRow(i))}
+/* 2차 분류를 바꿀 때: 지금 사진은 슬라이드 방향으로 부드럽게 빠지고, 새 사진이 차례로 들어오게 */
+const swapT={},RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function swapRow(i,dir){const el=$('row'+i);if(RM){renderRow(i);return}
+  clearTimeout(swapT[i]);el.style.setProperty('--dir',dir);el.classList.remove('swap-in');el.classList.add('swap-out');
+  swapT[i]=setTimeout(()=>{renderRow(i);el.classList.remove('swap-out');void el.offsetWidth;el.classList.add('swap-in');
+    [...el.children].forEach((c,k)=>c.style.setProperty('--k',Math.min(k,6)));
+    swapT[i]=setTimeout(()=>el.classList.remove('swap-in'),900)},260)}
 rows.addEventListener('click',e=>{
   const sb=e.target.closest('.seg button');
-  if(sb){const i=+sb.parentElement.dataset.r;sub[i]=sb.dataset.s;markSub(i,true);renderRow(i);return}
+  if(sb){const i=+sb.parentElement.dataset.r;if(sub[i]===sb.dataset.s)return;const bs=[...sb.parentElement.querySelectorAll('button')],from=bs.findIndex(b=>b.dataset.s===sub[i]),to=bs.indexOf(sb);sub[i]=sb.dataset.s;markSub(i,true);swapRow(i,to>from?1:-1);return}
   const pc=e.target.closest('.pc[data-pid]');
   if(pc){openProduct(+pc.dataset.pid);return}
   const ov=e.target.closest('.ov');
@@ -772,9 +788,12 @@ $('product').addEventListener('click',e=>{
 
 /* ================= Q&A 아코디언 ================= */
 function renderFaq(){
-  $('faq').innerHTML=QNA.map((x,i)=>`<div class="qa"><button aria-expanded="false" aria-controls="a${i}">${CHEV}<span class="tt">${esc(x.q)}</span></button><div class="ans" id="a${i}" role="region"><div><p>${esc(x.a)}</p></div></div></div>`).join('');
+  $('faq').innerHTML=QNA.map((x,i)=>`<div class="qa"><button aria-expanded="false" aria-controls="a${i}">${CHEV}<span class="tt">${esc(x.q)}</span></button><div class="ans" id="a${i}" role="region"><div><p>${esc(x.a)}</p>${x.btn&&/^https:\/\//.test(x.url||'')?`<a class="qa-btn" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.btn)}</a>`:''}</div></div></div>`).join('');
 }
-$('faq').addEventListener('click',e=>{const b=e.target.closest('.qa>button');if(!b)return;const q=b.parentElement,o=q.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+$('faq').addEventListener('click',e=>{const b=e.target.closest('.qa>button');if(!b)return;const q=b.parentElement,o=!q.classList.contains('open');
+  /* 하나를 열면 나머지는 접기 */
+  $('faq').querySelectorAll('.qa.open').forEach(x=>{if(x!==q){x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')}});
+  q.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
 renderFaq();
 
 /* ================= 회사 안내 ================= */

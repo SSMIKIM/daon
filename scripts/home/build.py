@@ -63,8 +63,9 @@ body{background:#fff}
 .seg.dk .ind{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .seg.dk button{color:#6e6e73}
 .seg.dk button[aria-selected=true],.seg.dk button[aria-current=true]{color:#1d1d1f}
-.pc{box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.pc:hover{box-shadow:0 14px 30px rgba(0,0,0,.14)}
+.pc{box-shadow:none}
+/* 마우스를 올리면 오른쪽 아래로만 살짝 그림자 */
+.pc:hover{box-shadow:6px 8px 14px -6px rgba(0,0,0,.22)}
 .prod .ov,.about .ov{background:rgba(255,255,255,.85);color:#1d1d1f;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 @media (hover:hover){.about .hov .ov:hover,.prod .hov .ov:hover{background:#fff}}
 #product{background:#fff;color:#1d1d1f}

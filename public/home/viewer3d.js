@@ -1271,12 +1271,11 @@
 
     const MODELS = [
       { name: '밴드 자동 재봉기', build: () => { buildBand(); return null; } },
-      { name: '원단 슬리터 (롤 재단·권취기)', build: buildSlitter },
-      { name: '4면 자동 봉제기', build: buildFourSide },
-      { name: 'KCM-8000 직선형 4면 봉제 라인', build: buildKCM },
-      { name: '롤 폴리백 자동 포장기', build: buildPolybag },
-      { name: '의류 자동 접기·폴리백 포장기', build: buildFolder },
-      { name: '인솔 자동 재단·오버록 시스템', build: buildInsole }
+      { name: '원단 슬리터 타입 재단기', build: buildSlitter },
+      { name: '4면 자동 재봉기', build: buildFourSide },
+      { name: '4면 자동 재봉기 (직선형)', build: buildKCM },
+      { name: '롤 폴리백 봉투 포장기', build: buildPolybag },
+      { name: '의류 자동 포장기 (레일형)', build: buildFolder }
     ];
     const built = [];
     let cur = -1, update = null, VIEWS = {}, TARGET = new T.Vector3();
