@@ -16,6 +16,7 @@ import {
   youtubeId,
 } from "@/lib/supabase"
 import { FactoryAdmin, MemberAdmin } from "./factory-admin"
+import { VisitAdmin } from "./visit-admin"
 import { shrink } from "@/lib/image"
 
 /* 홈페이지 제품 정보와 같은 분류 */
@@ -46,13 +47,19 @@ export default function AdminPage() {
 }
 
 /* ───────── 관리자 화면 (탭) ───────── */
-const TABS = ["제품", "봉제 공장", "회원 · 토큰"] as const
+const TABS = ["제품", "봉제 공장", "회원 · 토큰", "방문자"] as const
 
 function AdminHome({ email, onLogout }: { email: string; onLogout: () => void }) {
   const [ok, setOk] = useState<boolean | null>(null)
   const [tab, setTab] = useState<(typeof TABS)[number]>("제품")
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { isAdmin().then(setOk).catch(() => { onLogout() }) }, [])
+  useEffect(() => {
+    isAdmin().then((y) => {
+      // 관리자가 로그인한 기기는 방문자 수에서 빼기
+      if (y) try { localStorage.setItem("daon_admin", "1") } catch {}
+      setOk(y)
+    }).catch(() => { onLogout() })
+  }, [])
   if (ok === null) return <Shell><p className="text-neutral-400 text-sm">권한 확인 중…</p></Shell>
   if (!ok) return (
     <Shell>
@@ -82,6 +89,7 @@ function AdminHome({ email, onLogout }: { email: string; onLogout: () => void })
       {tab === "제품" && <Manager onLogout={onLogout} />}
       {tab === "봉제 공장" && <FactoryAdmin onLogout={onLogout} />}
       {tab === "회원 · 토큰" && <MemberAdmin onLogout={onLogout} />}
+      {tab === "방문자" && <VisitAdmin onLogout={onLogout} />}
     </Shell>
   )
 }
