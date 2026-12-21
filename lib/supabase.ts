@@ -29,6 +29,8 @@ export interface DbProduct {
   dims: string
   /** 제품 사양 표 (모델명 : LE-3020G-CL …) */
   sheet: SheetRow[]
+  /** 준비중이면 손님에게는 '준비중'으로만 보임 */
+  preparing: boolean
 }
 export interface SpecItem { icon: string; label: string; value: string }
 export interface SheetRow { k: string; v: string }

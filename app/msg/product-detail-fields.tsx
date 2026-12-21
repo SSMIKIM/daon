@@ -9,35 +9,10 @@ import { shrink } from "@/lib/image"
 
 const DEFAULT_SHEET = ["모델명", "전압", "최대속도", "주파수", "에어", "커튼 모양", "봉제 작업 반경", "무게", "패널"]
 
-/** 사진 주소 끝에 크기(%)를 붙여서 저장: ...jpg#w=80 (100%면 안 붙임) */
+/** 예전에 붙인 크기 표시(#w=..)를 떼고 사진 주소만 */
 export function parseSz(u: string) {
   const m = (u || "").match(/^(.*?)(?:#w=(\d+))?$/)
   return { src: m ? m[1] : u, w: Math.min(100, Math.max(20, Number(m?.[2]) || 100)) }
-}
-const withSz = (src: string, w: number) => (w >= 100 ? src : `${src}#w=${w}`)
-
-/** 크기 조절: 슬라이더 + 홈페이지 폭 기준 미리보기 */
-function SizeCtl({ url, onChange }: { url: string; onChange: (u: string) => void }) {
-  const { src, w } = parseSz(url)
-  return (
-    <div className="flex min-w-0 flex-1 items-center gap-3">
-      <div className="w-28 shrink-0 rounded bg-[#f5f6f8] p-1" title="홈페이지 폭 안에서 보이는 크기">
-        <img src={src} alt="" style={{ width: `${w}%` }} className="mx-auto block h-auto" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between text-[11px] text-neutral-400">
-          <span>크기</span>
-          <b className="text-white">{w}%</b>
-        </div>
-        <input type="range" min={20} max={100} step={5} value={w} onChange={(e) => onChange(withSz(src, Number(e.target.value)))} className="w-full accent-[#396fb7]" />
-        <div className="flex gap-1">
-          {[50, 75, 100].map((v) => (
-            <button key={v} type="button" onClick={() => onChange(withSz(src, v))} className={`rounded px-2 py-0.5 text-[11px] ${v === w ? "bg-[#396fb7] text-white" : "bg-[#2a2a2a] text-neutral-300 hover:bg-[#333]"}`}>{v}%</button>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
 }
 
 function move<T>(a: T[], i: number, d: -1 | 1): T[] {
@@ -97,16 +72,17 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
   return (
     <>
       <p className="mt-8 border-t border-[#2a2a2a] pt-5 text-sm font-bold text-[#6f9ee0]">상세 페이지</p>
-      <p className="mt-1 text-xs text-neutral-500">화면 순서: 제품명·모델명·설명 → 유튜브 영상 → 상세 이미지 → 제품 사양(외형 치수·사양 표) → 상담 버튼</p>
+      <p className="mt-1 text-xs text-neutral-500">화면 순서: 제품명·모델명·설명 → 유튜브 영상 → 상세 이미지 → 제품 사양(외형 치수·사양 표)</p>
       {msg && <p className="mt-2 text-xs text-amber-300">{msg}</p>}
 
       {/* 2. 상세 이미지 */}
-      <Section title="① 상세 이미지" hint="직접 만든 상세페이지 이미지를 올려 주세요. 위에서부터 순서대로 이어서 나와요. 여러 장을 한 번에 고르면 파일 이름 순서로 들어가요. 크기는 홈페이지 폭 기준(100% = 꽉 차게)이고, 줄이면 가운데에 놓여요.">
+      <Section title="① 상세 이미지" hint="직접 만든 상세페이지 이미지를 올려 주세요. 위에서부터 순서대로 이어서 나와요. 여러 장을 한 번에 고르면 파일 이름 순서로 들어가요. 홈페이지 폭에 맞춰 꽉 차게 나와요.">
         <div className="space-y-2">
           {details.map((u, i) => (
             <div key={u + i} className="flex items-center gap-3 rounded-lg bg-[#232323] p-2">
               <span className="w-6 text-center text-xs text-neutral-400">{i + 1}</span>
-              <SizeCtl url={u} onChange={(nu) => setDetails((a) => a.map((y, k) => (k === i ? nu : y)))} />
+              <img src={parseSz(u).src} alt="" className="h-16 w-24 shrink-0 rounded-md bg-white object-cover" />
+              <span className="min-w-0 flex-1 truncate text-xs text-neutral-500">{parseSz(u).src.split("/").pop()}</span>
               <button type="button" className={small} disabled={i === 0} onClick={() => setDetails((a) => move(a, i, -1))} aria-label="위로">▲</button>
               <button type="button" className={small} disabled={i === details.length - 1} onClick={() => setDetails((a) => move(a, i, 1))} aria-label="아래로">▼</button>
               <button type="button" className={`${small} text-red-400`} onClick={() => setDetails((a) => a.filter((_, k) => k !== i))} aria-label="빼기">✕</button>
@@ -122,7 +98,9 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
       {/* 3. 외형 치수 */}
       <Section title="② 외형 치수 이미지" hint="정면·측면 사진에 치수(mm)를 표시한 이미지 1장. 흰 박스 가운데에 놓여요. 없으면 사양 표만 나와요.">
         <div className="flex items-center gap-3">
-          {d.dims ? <SizeCtl url={d.dims} onChange={(nu) => setD((x) => ({ ...x, dims: nu }))} /> : <div className="h-16 w-28 shrink-0 rounded-lg bg-white pt-5 text-center text-[11px] text-neutral-400">없음</div>}
+          <div className="h-20 w-36 shrink-0 overflow-hidden rounded-lg bg-white">
+            {d.dims ? <img src={parseSz(d.dims).src} alt="" className="h-full w-full object-contain" /> : <p className="mt-7 text-center text-[11px] text-neutral-400">없음</p>}
+          </div>
           <label className="cursor-pointer rounded-lg bg-[#396fb7] px-3 py-2 text-xs font-semibold hover:bg-[#2f5f9f]">
             {d.dims ? "바꾸기" : "올리기"}
             <input type="file" accept="image/*" className="hidden" onChange={(e) => { upDims(e.target.files?.[0]); e.target.value = "" }} />

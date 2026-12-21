@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import type React from "react"
 import { headers } from "next/headers"
 import { FactorySoon } from "@/components/factory-soon"
+import { FloatingContact } from "@/components/floating-contact"
 
 export const metadata: Metadata = {
   title: "봉제 공장 찾기 | 다온쏘잉시스템",
@@ -15,6 +16,11 @@ const OPEN = false
 
 export default async function FactoryLayout({ children }: { children: React.ReactNode }) {
   const host = (await headers()).get("host") || ""
-  if (!OPEN && /daonsewing\.com$/i.test(host.split(":")[0])) return <FactorySoon />
-  return children
+  const page = !OPEN && /daonsewing\.com$/i.test(host.split(":")[0]) ? <FactorySoon /> : children
+  return (
+    <>
+      {page}
+      <FloatingContact />
+    </>
+  )
 }
