@@ -478,6 +478,10 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 /* ---- 제품 상세: 이름·설명 → 영상 → 상세 이미지 → 제품 사양 → 상담 ---- */
 .pd .pd-yt.top{margin:28px 0 0}
 .pd-pre{margin:0 0 22px;padding:12px 16px;border-radius:12px;background:#fff4d6;color:#7a5600;font-size:14px;font-weight:600}
+.pd-desc.fold{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pd-more2{display:flex;margin:6px auto 0;width:44px;height:30px;align-items:center;justify-content:center;border:0;border-radius:999px;background:#eceef2;color:#55555a;cursor:pointer;transition:background .2s}
+.pd-more2:hover{background:#e0e3ea}.pd-more2[hidden]{display:none}
+.pd-more2 svg{width:18px;height:18px;transition:transform .25s}.pd-more2[aria-expanded=true] svg{transform:rotate(180deg)}
 .pd-soon{margin-top:32px;border:1px solid #e3e6ec;border-radius:22px;background:#fff;padding:56px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .pd-soon b{font-size:22px;font-weight:700}
 .pd-soon span{font-size:15px;color:#6e6e73}
@@ -887,11 +891,7 @@ function renderProduct(k){
   const DEMO=!/(^|\.)daonsewing\.com$/i.test(location.hostname);
   /* 준비중인 제품: 손님에게는 '준비중' 안내만. 미리보기 주소나 관리자 기기에서는 전체 화면 + 노란 안내 */
   let ADMIN=false;try{ADMIN=localStorage.getItem('daon_admin')==='1'}catch(_){}
-  if(p.preparing&&!DEMO&&!ADMIN){
-    $('pdBody').innerHTML=`<h1>${esc(p.name)}</h1>${p.model?`<div class="pd-model">${esc(p.model)}</div>`:''}${p.desc?`<p class="pd-desc">${esc(p.desc)}</p>`:''}
-      <div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 전화나 카카오톡으로 문의해 주세요.</span>
-      <div><a class="c1" href="tel:+821035448703">${I.phone}전화 문의</a><a class="c2" href="http://pf.kakao.com/_GxmUxkn/chat" target="_blank" rel="noopener">${KAKAO_IC}카카오톡 문의</a></div></div>`;
-    dev.scrollTo({top:0,behavior:'instant'});return}
+  const soon=p.preparing&&!DEMO&&!ADMIN;
   const pre=p.preparing?`<div class="pd-pre">🔒 준비중인 제품이에요 · 손님에게는 '준비중'으로만 보여요. 관리자 페이지에서 '준비중' 체크를 풀면 공개돼요.</div>`:'';
   const sheet=Array.isArray(p.sheet)&&p.sheet.length?p.sheet:(DEMO?[{k:'모델명',v:p.model||'LE-3020G-CL'},...SAMPLE_SHEET]:[]);
   /* 예전에 저장된 크기 표시(#w=..)는 무시하고 항상 꽉 차게 */
@@ -902,11 +902,15 @@ function renderProduct(k){
   const rows=Math.ceil(sheet.length/2);
   const video=yid?`<div class="pd-yt top">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
       :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>`:'';
-  $('pdBody').innerHTML=`
-    ${pre}<h1>${esc(p.name)}</h1>
+  const head=`<h1>${esc(p.name)}</h1>
     ${p.model?`<div class="pd-model">${esc(p.model)}</div>`:''}
-    ${p.desc?`<p class="pd-desc">${esc(p.desc)}</p>`:''}
-    ${video}
+    ${p.desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(p.desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}
+    ${video}`;
+  if(soon){
+    $('pdBody').innerHTML=head+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 오른쪽 아래 상담 버튼으로 문의해 주세요.</span></div>`;
+    descFold();dev.scrollTo({top:0,behavior:'instant'});return}
+  $('pdBody').innerHTML=`
+    ${pre}${head}
     ${det.length?`<div class="pd-det">${det.map((x,i)=>`<img src="${x.src}" alt="${esc(p.name)} 상세 ${i+1}" loading="lazy">`).join('')}</div>`
       :DEMO?`${ex('예시 · 상세 이미지를 올리면 이 자리에 순서대로 나와요')}<div class="pd-det"><div class="pd-ph">상세 이미지 1</div><div class="pd-ph">상세 이미지 2</div></div>`
       :im?`<div class="pd-img"><img src="${im}" alt="${esc(p.name)}"></div>`:''}
@@ -915,8 +919,14 @@ function renderProduct(k){
         :DEMO?`<figure class="pd-dim"><div class="pd-ph">외형 치수 이미지 (관리자 페이지에서 올리기)</div><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`:''}
       ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
     </section>`:''}`;
-  dev.scrollTo({top:0,behavior:'instant'});
+  descFold();dev.scrollTo({top:0,behavior:'instant'});
 }
+/* 제품 설명: 두 줄 넘으면 접어 두고 ∨ 버튼으로 펼치기 */
+function descFold(){const d=$('pdDesc'),b=$('pdMore');if(!d||!b)return;
+  requestAnimationFrame(()=>{d.classList.add('fold');b.hidden=d.scrollHeight<=d.clientHeight+2;if(b.hidden)d.classList.remove('fold')});
+  b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';d.classList.toggle('fold',!o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'설명 접기':'설명 펼치기')}}
+/* 화면 크기가 바뀌면(휴대폰 회전 등) 접을지 다시 확인 */
+let dfT;addEventListener('resize',()=>{clearTimeout(dfT);dfT=setTimeout(()=>{const b=$('pdMore');if(b&&b.getAttribute('aria-expanded')!=='true'&&document.body.classList.contains('prod'))descFold()},150)});
 const SAMPLE_SHEET=[{k:'전압',v:'110V / 220V'},{k:'최대속도',v:'2,200 SPM'},{k:'주파수',v:'50Hz ~ 60Hz'},{k:'에어',v:'2.5마력 / 250CU 이상'},{k:'커튼 모양',v:'더블핀치 스타일'},{k:'봉제 작업 반경',v:'300mm x 200mm'},{k:'무게',v:'N.W 400KG / G.W 450KG'},{k:'패널',v:'7인치 터치 스크린'}];
 const KAKAO_IC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .7.1 1.1.1 5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg>';
 $('product').addEventListener('click',e=>{
