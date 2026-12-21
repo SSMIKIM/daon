@@ -18,6 +18,7 @@ import {
 import { FactoryAdmin, MemberAdmin } from "./factory-admin"
 import { VisitAdmin } from "./visit-admin"
 import { shrink } from "@/lib/image"
+import { DetailFields } from "./product-detail-fields"
 
 /* 홈페이지 제품 정보와 같은 분류 */
 const CATEGORIES = [
@@ -36,7 +37,7 @@ const SUB_CATEGORIES: Record<string, string[]> = {
   "컴퓨터 자수기": ["싱글 헤드", "멀티 헤드", "추가장치"],
 }
 
-const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0 }
+const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0, specs: [], details: [], dims: "", sheet: [] }
 
 export default function AdminPage() {
   const [ready, setReady] = useState(false)
@@ -164,7 +165,10 @@ function Manager({ onLogout }: { onLogout: () => void }) {
     setEditing({ id: null, data: { ...EMPTY, cat1: cat, cat2: sub || subs[0] || "", sort_order: last ? last.sort_order : Math.max(0, ...items.map((x) => x.sort_order)) } })
   }
   const save = async (id: number | null, data: ProductInput) => {
-    const clean = { ...data, cat2: SUB_CATEGORIES[data.cat1] ? data.cat2 : "", name: data.name.trim(), model: data.model.trim(), youtube: data.youtube.trim(), link: data.link.trim() }
+    const clean = { ...data, cat2: SUB_CATEGORIES[data.cat1] ? data.cat2 : "", name: data.name.trim(), model: data.model.trim(), youtube: data.youtube.trim(), link: data.link.trim(),
+      // 비어 있는 줄은 빼고 저장
+      specs: (data.specs || []).map((x) => ({ ...x, label: x.label.trim(), value: x.value.trim() })).filter((x) => x.label || x.value),
+      sheet: (data.sheet || []).map((x) => ({ k: x.k.trim(), v: x.v.trim() })).filter((x) => x.k || x.v) }
     if (id === null) {
       // 같은 분류의 마지막 제품 바로 뒤에 넣고, 뒤 순서는 한 칸씩 밀기
       const after = clean.sort_order
@@ -224,9 +228,12 @@ function Manager({ onLogout }: { onLogout: () => void }) {
                 <span className={p.description ? "text-emerald-400" : ""}>설명{p.description ? "✓" : "–"}</span>
                 <span className={p.link ? "text-emerald-400" : ""}>링크{p.link ? "✓" : "–"}</span>
                 <span className={p.youtube ? "text-emerald-400" : ""}>영상{p.youtube ? "✓" : "–"}</span>
+                <span className={p.specs?.length ? "text-emerald-400" : ""}>아이콘 사양{p.specs?.length ? "✓" : "–"}</span>
+                <span className={p.details?.length ? "text-emerald-400" : ""}>상세 이미지{p.details?.length ? ` ${p.details.length}장` : "–"}</span>
+                <span className={p.sheet?.length ? "text-emerald-400" : ""}>사양 표{p.sheet?.length ? "✓" : "–"}</span>
               </p>
             </div>
-            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
+            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [] } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(p)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
           </li>
         ))}
@@ -263,7 +270,7 @@ function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; i
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={onCancel}>
-      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-[#1e1e1e] p-6 sm:rounded-2xl">
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl bg-[#1e1e1e] p-6 sm:rounded-2xl">
         <h2 className="text-lg font-bold">{isNew ? "제품 추가" : "제품 수정"}</h2>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
@@ -289,7 +296,7 @@ function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; i
           <textarea rows={3} value={d.description} onChange={(e) => set("description", e.target.value)} className={field} />
         </label>
 
-        <div className="mt-3 text-xs text-neutral-400">사진</div>
+        <div className="mt-3 text-xs text-neutral-400">대표 사진 <span className="text-neutral-500">(제품 목록 카드에 나오는 사진)</span></div>
         <div className="mt-1 flex items-center gap-3">
           <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-white">
             {d.img ? <img src={d.img} alt="" className="h-full w-full object-contain" /> : <img src="/logo.png" alt="" className="mx-auto mt-6 h-7 opacity-40" />}
@@ -313,7 +320,9 @@ function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; i
         {yid && <img src={`https://i.ytimg.com/vi/${yid}/mqdefault.jpg`} alt="영상 미리보기" className="mt-2 w-40 rounded-lg" />}
         {d.youtube.trim() && !yid && <p className="mt-1 text-xs text-red-400">유튜브 주소 형식이 아니에요</p>}
 
-        <div className="mt-6 flex justify-end gap-2">
+        <DetailFields d={d} setD={setD} />
+
+        <div className="sticky bottom-0 -mx-6 -mb-6 mt-6 flex justify-end gap-2 border-t border-[#2a2a2a] bg-[#1e1e1e] px-6 py-4">
           <button type="button" onClick={onCancel} className="rounded-lg bg-[#2a2a2a] px-4 py-2 text-sm hover:bg-[#333]">취소</button>
           <button disabled={busy || upMsg === "사진 올리는 중…"} className="rounded-lg bg-[#396fb7] px-5 py-2 text-sm font-semibold hover:bg-[#2f5f9f] disabled:opacity-50">{busy ? "저장 중…" : "저장"}</button>
         </div>

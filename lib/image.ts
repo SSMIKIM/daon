@@ -1,10 +1,9 @@
-/* 큰 사진은 올리기 전에 가로 1600px로 줄여서 용량을 아낌 */
-export async function shrink(file: File): Promise<File> {
+/* 큰 사진은 올리기 전에 가로 max(기본 1600px)로 줄여서 용량을 아낌 */
+export async function shrink(file: File, max = 1600): Promise<File> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url })
-    const max = 1600
     if (img.width <= max && file.size < 1.5e6) return file
     const k = Math.min(1, max / img.width)
     const c = document.createElement("canvas")

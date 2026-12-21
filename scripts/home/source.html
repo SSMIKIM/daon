@@ -442,7 +442,7 @@ body.fac #home{display:none}body.fac #factory{display:block}
 #product{display:none;background:#000;color:#f5f5f7;flex:1 0 auto}
 body.prod #home,body.prod #factory{display:none!important}
 body.prod #product{display:block}
-.pd{max-width:760px;margin:0 auto;padding:28px var(--gut,24px) 72px;user-select:text}
+.pd{max-width:1200px;margin:0 auto;padding:28px var(--gut,24px) 72px;user-select:text}
 .pd-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
 .pd-back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:#6f9ee0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:6px 8px 6px 0;text-decoration:none}
 .pd-back svg{width:18px;height:18px}
@@ -473,6 +473,51 @@ body.prod #product{display:block}
   .pd-desc{font-size:15px}
   .pd-img,.pd-yt{border-radius:14px}
   .pd .pd-more{min-height:48px;font-size:16px;border-radius:12px}
+}
+/* ---- 제품 상세: 영상 → 이름 → 아이콘 사양 → 상세 이미지 → 사양 표 → 상담 ---- */
+.pd .pd-yt.top{margin:0 0 30px}
+.pd-specs{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.spc{display:flex;align-items:center;gap:16px;min-height:96px;padding:14px 22px 14px 16px;background:#fff;border-radius:26px;box-shadow:0 2px 12px rgba(20,30,60,.08),0 0 0 1px rgba(20,30,60,.04)}
+.spc-ic{flex:0 0 auto;width:62px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.spc-ic i{width:46px;height:46px;border:1.6px solid #3a3a3c;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#fff}
+.spc-ic img{width:34px;height:34px}
+.spc-ic b{font-size:11px;font-weight:500;color:#55555a;letter-spacing:-.02em;white-space:nowrap}
+.spc-v{flex:1;text-align:center;font-size:19px;font-weight:700;color:var(--blue);line-height:1.35;word-break:keep-all}
+.pd-ex{display:inline-block;margin:30px 0 -14px;padding:4px 10px;border-radius:999px;background:#fff4d6;color:#8a6100;font-size:12px;font-weight:600}
+.pd-det{margin-top:40px;display:flex;flex-direction:column;gap:0}
+.pd-det img{display:block;width:100%;height:auto;border-radius:0}
+.pd-det .pd-ph{aspect-ratio:4/3;background:repeating-linear-gradient(135deg,#eef0f4 0 14px,#e6e9ef 14px 28px);display:flex;align-items:center;justify-content:center;color:#8a8f99;font-size:15px;font-weight:600;border-bottom:1px solid #fff}
+.pd-sec{margin-top:56px}
+.pd-sec h2{margin:0 0 16px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.pd-dim{border:1.5px solid #c9ccd3;border-radius:18px;background:#f5f6f8;padding:24px;position:relative}
+.pd-dim img{display:block;width:100%;height:auto}
+.pd-dim .pd-ph{aspect-ratio:2/1;display:flex;align-items:center;justify-content:center;color:#8a8f99;font-size:15px;font-weight:600;border:2px dashed #d3d6dc;border-radius:12px}
+.pd-dim small{display:block;margin-top:12px;text-align:right;font-size:12px;color:#6e6e73}
+.pd-sheet{margin-top:16px;border:1.5px solid #c9ccd3;border-radius:18px;background:#f5f6f8;padding:30px 48px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows,1),auto);grid-auto-flow:column;column-gap:56px;row-gap:12px}
+.pd-sheet div{display:grid;grid-template-columns:7.5em 1.4em 1fr;font-size:17px;line-height:1.5;color:#1d1d1f}
+.pd-sheet dt{font-weight:500}.pd-sheet span{color:#6e6e73}.pd-sheet dd{margin:0;font-weight:500;word-break:keep-all}
+.pd-cta{margin-top:56px;border-radius:24px;background:linear-gradient(135deg,#396fb7,#2b5797);color:#fff;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.pd-cta h3{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.pd-cta p{margin:6px 0 0;font-size:15px;opacity:.85}
+.pd-cta .bt{display:flex;gap:10px;flex-wrap:wrap}
+.pd-cta a{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none}
+.pd-cta a svg{width:18px;height:18px}
+.pd-cta .c1{background:#fff;color:#2b5797}
+.pd-cta .c2{background:#fee500;color:#191919}
+@container site (max-width:1000px){.pd-specs{grid-template-columns:repeat(2,1fr)}.pd-sheet{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;padding:24px 28px}}
+@container site (max-width:760px){
+  .pd-specs{gap:10px;margin-top:22px}
+  .spc{min-height:78px;gap:10px;padding:10px 12px 10px 10px;border-radius:20px}
+  .spc-ic{width:50px}.spc-ic i{width:38px;height:38px;border-radius:8px}.spc-ic img{width:28px;height:28px}.spc-ic b{font-size:10px}
+  .spc-v{font-size:15px}
+  .pd .pd-yt.top{margin:0 -18px 22px;border-radius:0;border-left:0;border-right:0}
+  .pd-det{margin:28px -18px 0}
+  .pd-sec{margin-top:40px}.pd-sec h2{font-size:20px}
+  .pd-dim{padding:14px;border-radius:14px}
+  .pd-sheet{padding:18px 18px;border-radius:14px;row-gap:8px}
+  .pd-sheet div{font-size:15px;grid-template-columns:6.8em 1.1em 1fr}
+  .pd-cta{padding:26px 22px;border-radius:18px}.pd-cta h3{font-size:20px}
+  .pd-cta .bt{width:100%}.pd-cta a{flex:1;justify-content:center;padding:0 12px;font-size:15px}
 }
 </style>
 <main id="product" aria-live="polite">
@@ -835,15 +880,38 @@ function renderProduct(k){
   const im=safeImg(p.img),link=safeUrl(p.link),yid=ytId(p.youtube);
   document.title=`${p.name}${p.model?' '+p.model:''} | 다온쏘잉시스템`;
   try{const tp='/제품/'+p.name+(p.model?' '+p.model:'');window.daonTrack?daonTrack(tp):(window.__dq=window.__dq||[]).push(tp)}catch(_){}
+  /* 미리보기 주소에서만: 아직 입력 안 한 칸을 예시로 채워서 모양 확인 (실제 주소에서는 숨김) */
+  const DEMO=!/(^|\.)daonsewing\.com$/i.test(location.hostname);
+  const specs=Array.isArray(p.specs)&&p.specs.length?p.specs:(DEMO?SAMPLE_SPECS:[]);
+  const sheet=Array.isArray(p.sheet)&&p.sheet.length?p.sheet:(DEMO?[{k:'모델명',v:p.model||'LE-3020G-CL'},...SAMPLE_SHEET]:[]);
+  const det=(Array.isArray(p.details)?p.details:[]).map(safeImg).filter(Boolean);
+  const dims=safeImg(p.dims||'');
+  const ex=t=>DEMO?`<span class="pd-ex">${t}</span>`:'';
+  const video=yid?`<div class="pd-yt top">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+      :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>`:'';
   $('pdBody').innerHTML=`
+    ${video}
     <h1>${esc(p.name)}</h1>
     ${p.model?`<div class="pd-model">${esc(p.model)}</div>`:''}
-    <p class="pd-desc${p.desc?'':' none'}">${p.desc?esc(p.desc):'제품 설명이 곧 등록됩니다.'}</p>
-    <div class="pd-img">${im?`<img src="${im}" alt="${esc(p.name)}">`:`<img class="nl" src="logo-t.png" alt="">`}</div>
-    <a class="btn pd-more" ${link?`href="${esc(link)}" target="_blank" rel="noopener"`:'href="#" data-nolink="1"'}>자세히 알아보기${I.ext}</a>
-    <div class="pd-yt">${yid&&EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
-      :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>${yid?`<span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a>`:'<span>영상이 곧 등록됩니다.</span>'}</div>`}</div>`;
+    ${p.desc?`<p class="pd-desc">${esc(p.desc)}</p>`:''}
+    ${specs.length?`${p.specs&&p.specs.length?'':ex('예시 내용 · 관리자 페이지에서 입력하면 바뀌어요')}<div class="pd-specs">${specs.map(x=>`<div class="spc"><div class="spc-ic"><i><img src="/spec-icons/${SPEC_IC.includes(x.icon)?x.icon:'check'}.svg" alt=""></i><b>${esc(x.label||'')}</b></div><div class="spc-v">${esc(x.value||'')}</div></div>`).join('')}</div>`:''}
+    ${link?`<a class="btn pd-more" href="${esc(link)}" target="_blank" rel="noopener">자세히 알아보기${I.ext}</a>`:''}
+    ${det.length?`<div class="pd-det">${det.map((u,i)=>`<img src="${u}" alt="${esc(p.name)} 상세 ${i+1}" loading="lazy">`).join('')}</div>`
+      :DEMO?`${ex('예시 · 상세 이미지를 올리면 이 자리에 순서대로 나와요')}<div class="pd-det"><div class="pd-ph">상세 이미지 1</div><div class="pd-ph">상세 이미지 2</div></div>`
+      :im?`<div class="pd-img">${`<img src="${im}" alt="${esc(p.name)}">`}</div>`:''}
+    ${dims||sheet.length?`<section class="pd-sec"><h2>제품 사양</h2>
+      ${dims?`<div class="pd-dim"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"><small>※ 단위(mm), 가로·세로 길이는 장치 포함 길이입니다</small></div>`
+        :DEMO?`<div class="pd-dim"><div class="pd-ph">외형 치수 이미지 (관리자 페이지에서 올리기)</div><small>※ 단위(mm), 가로·세로 길이는 장치 포함 길이입니다</small></div>`:''}
+      ${sheet.length?`<dl class="pd-sheet" style="--rows:${Math.ceil(sheet.length/2)}">${sheet.map(x=>`<div><dt>${esc(x.k||'')}</dt><span>:</span><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
+    </section>`:''}
+    <div class="pd-cta"><div><h3>이 제품, 상담받아 보세요</h3><p>견적·데모·설치 문의를 빠르게 안내해 드려요.</p></div>
+      <div class="bt"><a class="c1" href="tel:+821035448703">${I.phone}전화 상담</a><a class="c2" href="http://pf.kakao.com/_GxmUxkn/chat" target="_blank" rel="noopener">${KAKAO_IC}카카오톡 문의</a></div></div>`;
+  dev.scrollTo({top:0,behavior:'instant'});
 }
+const SPEC_IC=['needle','hook','feed','scissors','oil','paint','speed','power','gear','ruler','thread','check'];
+const SAMPLE_SPECS=[{icon:'needle',label:'바늘크기',value:'9번 ~ 16번'},{icon:'hook',label:'가마',value:'“소” 가마'},{icon:'feed',label:'이송방식',value:'하단 톱니 이송'},{icon:'scissors',label:'사절여부',value:'O'},{icon:'oil',label:'급유방식',value:'세미 드라이'},{icon:'paint',label:'도색여부',value:'X'}];
+const SAMPLE_SHEET=[{k:'전압',v:'110V / 220V'},{k:'최대속도',v:'2,200 SPM'},{k:'주파수',v:'50Hz ~ 60Hz'},{k:'에어',v:'2.5마력 / 250CU 이상'},{k:'커튼 모양',v:'더블핀치 스타일'},{k:'봉제 작업 반경',v:'300mm x 200mm'},{k:'무게',v:'N.W 400KG / G.W 450KG'},{k:'패널',v:'7인치 터치 스크린'}];
+const KAKAO_IC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .7.1 1.1.1 5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg>';
 $('product').addEventListener('click',e=>{
   if(e.target.closest('#pdCopy')){copy(location.href);return}
   if(e.target.closest('#pdBack')){e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}route(true);return}

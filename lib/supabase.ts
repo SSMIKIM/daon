@@ -21,7 +21,17 @@ export interface DbProduct {
   link: string
   youtube: string
   sort_order: number
+  /** 상세 페이지 아이콘 사양 (바늘크기, 가마 …) */
+  specs: SpecItem[]
+  /** 상세 이미지 (위에서부터 순서대로) */
+  details: string[]
+  /** 외형 치수 이미지 */
+  dims: string
+  /** 제품 사양 표 (모델명 : LE-3020G-CL …) */
+  sheet: SheetRow[]
 }
+export interface SpecItem { icon: string; label: string; value: string }
+export interface SheetRow { k: string; v: string }
 
 export type ProductInput = Omit<DbProduct, "id">
 
