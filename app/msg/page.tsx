@@ -228,7 +228,6 @@ function Manager({ onLogout }: { onLogout: () => void }) {
                 <span className={p.description ? "text-emerald-400" : ""}>설명{p.description ? "✓" : "–"}</span>
                 <span className={p.link ? "text-emerald-400" : ""}>링크{p.link ? "✓" : "–"}</span>
                 <span className={p.youtube ? "text-emerald-400" : ""}>영상{p.youtube ? "✓" : "–"}</span>
-                <span className={p.specs?.length ? "text-emerald-400" : ""}>아이콘 사양{p.specs?.length ? "✓" : "–"}</span>
                 <span className={p.details?.length ? "text-emerald-400" : ""}>상세 이미지{p.details?.length ? ` ${p.details.length}장` : "–"}</span>
                 <span className={p.sheet?.length ? "text-emerald-400" : ""}>사양 표{p.sheet?.length ? "✓" : "–"}</span>
               </p>
@@ -311,7 +310,7 @@ function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; i
           </div>
         </div>
 
-        <label className="mt-3 block text-xs text-neutral-400">자세히 알아보기 링크
+        <label className="mt-3 block text-xs text-neutral-400">스마트스토어 링크 <span className="text-neutral-500">(일반 재봉기는 누르면 이 링크로 이동 · 상세 페이지에는 안 나와요)</span>
           <input type="url" placeholder="https://" value={d.link} onChange={(e) => set("link", e.target.value)} className={field} />
         </label>
         <label className="mt-3 block text-xs text-neutral-400">유튜브 주소
