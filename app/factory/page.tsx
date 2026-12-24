@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import type React from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   type Factory,
   type FactoryContact,
@@ -17,6 +18,9 @@ import {
   unlockContact,
 } from "@/lib/supabase"
 import { CATEGORIES, OVERSEAS, sidoName } from "@/lib/factory-meta"
+
+/** 첫 화면에 바로 보여 줄 지역 (공장이 가장 많은 서울) */
+const SEOUL = "11"
 import { FactoryMap } from "@/components/factory-map"
 import { PhotoSlider } from "@/components/photo-slider"
 import { AgreeModal } from "@/components/agree-modal"
@@ -58,7 +62,10 @@ export default function FactoryPage() {
   useEffect(() => {
     const read = () => {
       const u = new URLSearchParams(window.location.search)
-      setNav({ sido: u.get("sido") || "", sgg: u.get("sgg") || "", cat: u.get("cat") || "" })
+      // 아무것도 고르지 않은 첫 화면은 공장이 가장 많은 서울 지도 (전국은 ?view=all)
+      const all = u.get("view") === "all"
+      const cat = u.get("cat") || ""
+      setNav({ sido: u.get("sido") || (!all && !cat ? SEOUL : ""), sgg: u.get("sgg") || "", cat })
     }
     read()
     window.addEventListener("popstate", read)
@@ -71,14 +78,21 @@ export default function FactoryPage() {
     if (next.sido) u.set("sido", next.sido)
     if (next.sgg) u.set("sgg", next.sgg)
     if (next.cat) u.set("cat", next.cat)
+    // 서울만 고른 상태 = 첫 화면(/factory), 아무것도 안 고른 상태 = 전국(?view=all)
+    if (next.sido === SEOUL && !next.sgg && !next.cat) u.delete("sido")
+    else if (!next.sido && !next.sgg && !next.cat) u.set("view", "all")
     const qs = u.toString()
     // 화면은 그대로 두고 주소만 바꿈 (지도를 눌러도 위로 올라가지 않게)
     history.pushState(null, "", qs ? `/factory?${qs}` : "/factory")
   }
 
   const sidoNm = sidoName(nav.sido)
-  // 뒤로가기: 시군구 → 시도 지도 → 전국 / 업종 → 첫 화면
-  const back = () => (nav.sgg ? go({ sido: nav.sido }) : go({}))
+  // 뒤로가기: 시군구 → 시도 지도 → 전국 / 업종 → 첫 화면(서울)
+  const back = () => (nav.sgg ? go({ sido: nav.sido }) : nav.cat ? go({ sido: SEOUL }) : go({}))
+  // 지도 축소(스크롤·손가락) → 한 단계 위로, 전국에서 확대 → 서울
+  const zoomOut = () => { if (nav.sgg) go({ sido: nav.sido }); else if (nav.sido) go({}) }
+  const zoomIn = () => { if (!nav.sido) go({ sido: SEOUL }) }
+  const isHome = nav.sido === SEOUL && !nav.sgg && !nav.cat
   // 시도만 눌러도 그 시도의 공장 전체가 지도 아래에 나와요
   const showList = !!(nav.sido || nav.sgg || nav.cat)
   // 지도에 표시할 공장 수
@@ -149,9 +163,14 @@ export default function FactoryPage() {
       {/* 소개 */}
       <section className="mx-auto max-w-6xl px-4 pb-4 pt-10 md:pt-14">
         <h1 className="text-3xl font-bold md:text-4xl">봉제 공장 찾기</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-500 md:text-base">
-          다온쏘잉시스템이 확인한 봉제 공장을 지역이나 업종으로 찾아보세요. 공장 연락처는 토큰 1개로 열람할 수 있고,
-          {" "}<b className="text-neutral-800">회원가입하면 토큰 1개</b>를 드려요.
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-600 md:text-base">
+          공장 연락처는 <b className="text-neutral-800">토큰 1개로 1곳</b>을 열람할 수 있어요. 연락처에는 개인정보가 많이 담겨 있어,
+          무분별한 수집과 도용을 막기 위해 토큰 방식으로 운영하고 있습니다. 조금 불편하시더라도 양해 부탁드립니다.
+          {" "}<span className="text-neutral-500">(회원가입하면 토큰 1개를 드려요)</span>
+        </p>
+        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-neutral-400">
+          홈페이지에 게시된 모든 공장 정보는 참고용으로만 제공되며, 다온쏘잉시스템은 이를 통해 어떠한 금전적 이익도 취하지 않습니다.
+          이용자가 홈페이지의 정보를 이용하는 과정에서 공장과의 거래 등으로 발생한 금전적 손해나 그 밖의 문제에 대해 다온쏘잉시스템은 책임을 지지 않습니다.
         </p>
       </section>
 
@@ -159,13 +178,15 @@ export default function FactoryPage() {
       {!nav.cat && (
         <section className="mx-auto max-w-6xl px-4 pb-8">
           {/* 같은 높이 줄: 첫 화면은 제목, 들어가면 뒤로가기 버튼 (높이가 같아 화면이 흔들리지 않음) */}
-          {!nav.sido && <div className="flex h-10 items-center"><h2 className="text-xl font-bold">지도로 찾기</h2></div>}
-          {nav.sido && (
-            <div className="flex h-10 items-center">
-              <BackButton onClick={back} />
-            </div>
-          )}
-          {!isOverseas && <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
+          <div className="mx-auto flex h-10 max-w-3xl items-center justify-between gap-2">
+            {/* 첫 화면(서울)·전국은 제목, 더 들어가면 뒤로가기 (높이가 같아 화면이 흔들리지 않음) */}
+            {isHome || !nav.sido ? <h2 className="text-xl font-bold">지도로 찾기</h2> : <BackButton onClick={back} />}
+            <button onClick={() => (me ? setReqOpen(true) : (window.location.href = loginHref()))}
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#396fb7]/30 bg-white px-4 py-2 text-sm font-semibold text-[#396fb7] shadow-sm hover:bg-[#396fb7]/5">
+              🪙 토큰 신청
+            </button>
+          </div>
+          {!isOverseas && <ZoomBox onZoomOut={zoomOut} onZoomIn={zoomIn} canOut={!!nav.sido} hint={nav.sido ? "스크롤하거나 손가락으로 오므리면 전국 지도가 나와요" : "지역을 눌러 들어가 보세요"}>
             <FactoryMap
               overseas={{ count: overseasCount, onClick: () => go({ sido: OVERSEAS.code }) }}
               sido={nav.sido}
@@ -173,13 +194,13 @@ export default function FactoryPage() {
               selected={nav.sgg}
               onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
             />
-          </div>}
+          </ZoomBox>}
         </section>
       )}
 
       {/* 업종으로 찾기 (첫 화면에서만) */}
-      {!nav.cat && !nav.sido && (
-        <section className="mx-auto max-w-6xl px-4 pb-20">
+      {!nav.cat && (!nav.sido || isHome) && (
+        <section className="mx-auto max-w-6xl px-4 pb-10">
           <h2 className="text-xl font-bold">업종으로 찾기</h2>
           <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-7">
             {CATEGORIES.map((c) => (
@@ -234,6 +255,67 @@ export default function FactoryPage() {
       <SiteTabBar current="factory" />
       {toast && <div className="fixed bottom-24 min-[901px]:bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
     </main>
+  )
+}
+
+/**
+ * 지도 상자: 스크롤(아래로)·트랙패드 오므리기·손가락 두 개로 오므리기 → 축소(전국으로)
+ * 전국 지도에서 확대(트랙패드 벌리기·손가락 벌리기) → 서울
+ * 그냥 스크롤은 축소할 수 있을 때만 지도가 받고, 전국 지도에서는 평소처럼 페이지가 내려가요.
+ */
+function ZoomBox({ children, onZoomOut, onZoomIn, canOut, hint }: { children: React.ReactNode; onZoomOut: () => void; onZoomIn: () => void; canOut: boolean; hint: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const st = useRef({ acc: 0, lock: 0, d0: 0, done: false })
+  const cb = useRef({ onZoomOut, onZoomIn, canOut })
+  cb.current = { onZoomOut, onZoomIn, canOut }
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fire = (dir: "out" | "in") => {
+      const now = Date.now()
+      if (now < st.current.lock) return
+      st.current.lock = now + 700 // 한 번 바뀌면 잠깐 쉬기 (연속으로 넘어가지 않게)
+      st.current.acc = 0
+      dir === "out" ? cb.current.onZoomOut() : cb.current.onZoomIn()
+    }
+    const onWheel = (e: WheelEvent) => {
+      const pinch = e.ctrlKey // 트랙패드 오므리기/벌리기, Ctrl+스크롤
+      if (!pinch && (!cb.current.canOut || e.deltaY <= 0)) return // 전국 지도·위로 스크롤은 평소처럼
+      e.preventDefault()
+      if (Date.now() < st.current.lock) return
+      st.current.acc += e.deltaY
+      if (st.current.acc > (pinch ? 40 : 120) && cb.current.canOut) fire("out")
+      else if (pinch && st.current.acc < -40 && !cb.current.canOut) fire("in")
+    }
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
+    const onStart = (e: TouchEvent) => { if (e.touches.length === 2) { st.current.d0 = dist(e.touches); st.current.done = false } }
+    const onMove = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !st.current.d0) return
+      e.preventDefault()
+      if (st.current.done) return
+      const r = dist(e.touches) / st.current.d0
+      if (r < 0.75 && cb.current.canOut) { st.current.done = true; fire("out") }
+      else if (r > 1.35 && !cb.current.canOut) { st.current.done = true; fire("in") }
+    }
+    const onEnd = () => { st.current.d0 = 0 }
+    el.addEventListener("wheel", onWheel, { passive: false })
+    el.addEventListener("touchstart", onStart, { passive: true })
+    el.addEventListener("touchmove", onMove, { passive: false })
+    el.addEventListener("touchend", onEnd)
+    return () => {
+      el.removeEventListener("wheel", onWheel)
+      el.removeEventListener("touchstart", onStart)
+      el.removeEventListener("touchmove", onMove)
+      el.removeEventListener("touchend", onEnd)
+    }
+  }, [])
+  return (
+    <div className="mx-auto mt-4 max-w-3xl">
+      <div ref={ref} style={{ touchAction: "pan-x pan-y" }} className="rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
+        {children}
+      </div>
+      <p className="mt-2 text-center text-xs text-neutral-400">{hint}</p>
+    </div>
   )
 }
 

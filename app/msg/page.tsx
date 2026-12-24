@@ -6,6 +6,7 @@ import {
   type ProductInput,
   createProduct,
   deleteProduct,
+  fetchAllRequests,
   fetchProducts,
   getSession,
   isAdmin,
@@ -53,6 +54,15 @@ const TABS = ["제품", "봉제 공장", "회원 · 토큰", "방문자"] as con
 function AdminHome({ email, onLogout }: { email: string; onLogout: () => void }) {
   const [ok, setOk] = useState<boolean | null>(null)
   const [tab, setTab] = useState<(typeof TABS)[number]>("제품")
+  // 아직 처리하지 않은 토큰 신청 수 (1분마다 확인해서 탭에 빨간 숫자로 표시)
+  const [pending, setPending] = useState(0)
+  useEffect(() => {
+    if (!ok) return
+    const check = () => fetchAllRequests().then((rs) => setPending(rs.filter((r) => r.status === "pending").length)).catch(() => {})
+    check()
+    const t = setInterval(check, 60000)
+    return () => clearInterval(t)
+  }, [ok, tab])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     isAdmin().then((y) => {
@@ -82,9 +92,18 @@ function AdminHome({ email, onLogout }: { email: string; onLogout: () => void })
           <button onClick={onLogout} className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">로그아웃</button>
         </div>
       </header>
+      {pending > 0 && tab !== "회원 · 토큰" && (
+        <button onClick={() => setTab("회원 · 토큰")} className="mt-5 flex w-full items-center justify-between rounded-xl bg-red-500/15 px-4 py-3 text-left text-sm text-red-200 hover:bg-red-500/20">
+          <span>🔔 새 토큰 신청이 <b className="text-white">{pending}건</b> 있어요</span>
+          <span className="text-xs">확인하기 →</span>
+        </button>
+      )}
       <div className="mt-6 flex gap-1 rounded-xl bg-[#1c1c1c] p-1">
         {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${t === tab ? "bg-[#396fb7] text-white" : "text-neutral-400 hover:text-white"}`}>{t}</button>
+          <button key={t} onClick={() => setTab(t)} className={`relative flex-1 rounded-lg py-2 text-sm font-semibold transition ${t === tab ? "bg-[#396fb7] text-white" : "text-neutral-400 hover:text-white"}`}>
+            {t}
+            {t === "회원 · 토큰" && pending > 0 && <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{pending}</span>}
+          </button>
         ))}
       </div>
       {tab === "제품" && <Manager onLogout={onLogout} />}
