@@ -106,14 +106,13 @@ export default function FactoryPage() {
   }, [factories, nav.sido, sidoNm])
   const overseasCount = useMemo(() => factories.filter((f) => f.sido === OVERSEAS.name).length, [factories])
   const isOverseas = nav.sido === OVERSEAS.code
-  const catCount = (name: string) => factories.filter((f) => f.categories?.includes(name)).length
   const list = useMemo(() => {
     const k = q.trim().toLowerCase()
     return factories.filter((f) =>
       (!nav.sido || f.sido === sidoNm) &&
       (!nav.sgg || f.sigungu === nav.sgg) &&
       (!nav.cat || f.categories?.includes(nav.cat)) &&
-      (!k || [f.name, f.items, f.clients, f.career, f.description, f.region, f.sigungu, ...(f.categories || [])].join(" ").toLowerCase().includes(k)),
+      (!k || f.name.toLowerCase().replace(/\s/g, "").includes(k.replace(/\s/g, ""))), // 업체명으로만 검색
     )
   }, [factories, nav, sidoNm, q])
 
@@ -199,23 +198,6 @@ export default function FactoryPage() {
         </section>
       )}
 
-      {/* 업종으로 찾기 (첫 화면에서만) */}
-      {!nav.cat && (!nav.sido || isHome) && (
-        <section className="mx-auto max-w-6xl px-4 pb-10">
-          <h2 className="text-xl font-bold">업종으로 찾기</h2>
-          <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-7">
-            {CATEGORIES.map((c) => (
-              <button key={c.name} onClick={() => go({ cat: c.name })}
-                className="group flex flex-col items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-2 py-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#396fb7]/40 hover:shadow-md">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-100 text-3xl transition group-hover:scale-110 group-hover:bg-[#396fb7]/10 md:h-16 md:w-16 md:text-4xl">{c.emoji}</span>
-                <span className="text-sm font-semibold">{c.name}</span>
-                <span className="text-center text-[11px] leading-tight text-neutral-500">{c.desc}<br /><span className="font-semibold text-[#2f8f83]">{catCount(c.name)}곳</span></span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* 목록 (시도·시군구·업종을 골랐을 때) */}
       {showList && (
         <section className="mx-auto max-w-6xl px-4 pb-20">
@@ -237,7 +219,7 @@ export default function FactoryPage() {
                 <button key={c.name} onClick={() => go({ sido: nav.sido, sgg: nav.sgg, cat: c.name })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${nav.cat === c.name ? "bg-[#396fb7] text-white" : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"}`}>{c.emoji} {c.name}</button>
               ))}
             </div>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="업체명, 생산품, 거래처로 검색" className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20 sm:ml-auto sm:max-w-xs" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="업체명으로 검색" className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20 sm:ml-auto sm:max-w-xs" />
           </div>
           {!loading && list.length === 0 ? (
             <p className="py-16 text-center text-neutral-500">조건에 맞는 공장이 없어요</p>
