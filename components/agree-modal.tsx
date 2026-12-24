@@ -25,6 +25,7 @@ export function AgreeModal({ me, onDone, onCancel }: { me: Profile; onDone: () =
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr("")
     if (!name.trim()) return setErr("이름을 입력해 주세요.")
+    if (!company.trim()) return setErr("회사명을 입력해 주세요.")
     if (phone.replace(/\D/g, "").length < 10) return setErr("휴대전화 번호를 확인해 주세요.")
     const miss = TERMS.find((t) => t.required && !agree[t.key])
     if (miss) return setErr(`필수 약관(${miss.title.replace(/에 동의합니다\.?/, "")})에 동의해 주세요.`)
@@ -43,11 +44,11 @@ export function AgreeModal({ me, onDone, onCancel }: { me: Profile; onDone: () =
           <label className="block text-sm font-medium text-neutral-700">이름 <span className="text-red-500">*</span>
             <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={field} />
           </label>
+          <label className="block text-sm font-medium text-neutral-700">회사명 <span className="text-red-500">*</span>
+            <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" className={field} />
+          </label>
           <label className="block text-sm font-medium text-neutral-700">휴대전화 <span className="text-red-500">*</span>
             <input value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" className={field} />
-          </label>
-          <label className="block text-sm font-medium text-neutral-700">회사명 <span className="text-xs font-normal text-neutral-400">(선택)</span>
-            <input value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" className={field} />
           </label>
         </div>
 

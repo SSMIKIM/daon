@@ -29,6 +29,7 @@ create or replace function public.agree_terms(p_name text, p_company text, p_pho
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception '로그인이 필요해요'; end if;
+  if coalesce(trim(p_company), '') = '' then raise exception '회사명을 입력해 주세요'; end if;
   if coalesce(trim(p_phone), '') = '' then raise exception '휴대전화 번호를 입력해 주세요'; end if;
   update public.profiles set
     name = coalesce(nullif(trim(p_name), ''), name),
