@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   type Factory,
   type FactoryContact,
@@ -175,15 +175,7 @@ export default function FactoryPage() {
       {/* 소개 */}
       <section className="mx-auto max-w-6xl px-4 pb-4 pt-10 md:pt-14">
         <h1 className="text-3xl font-bold md:text-4xl">봉제 공장 찾기</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-600 md:text-base">
-          공장 연락처는 <b className="text-neutral-800">토큰 1개로 1곳</b>을 열람할 수 있어요. 연락처에는 개인정보가 많이 담겨 있어,
-          무분별한 수집과 도용을 막기 위해 토큰 방식으로 운영하고 있습니다. 조금 불편하시더라도 양해 부탁드립니다.
-          {" "}<span className="text-neutral-500">(회원가입하면 토큰 1개를 드려요)</span>
-        </p>
-        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-neutral-400">
-          홈페이지에 게시된 모든 공장 정보는 참고용으로만 제공되며, 다온쏘잉시스템은 이를 통해 어떠한 금전적 이익도 취하지 않습니다.
-          이용자가 홈페이지의 정보를 이용하는 과정에서 공장과의 거래 등으로 발생한 금전적 손해나 그 밖의 문제에 대해 다온쏘잉시스템은 책임을 지지 않습니다.
-        </p>
+        <IntroSlides />
       </section>
 
       {/* 지도로 찾기 (업종 목록을 볼 때는 숨김) */}
@@ -192,14 +184,14 @@ export default function FactoryPage() {
           {/* 같은 높이 줄: 첫 화면은 제목, 들어가면 뒤로가기 버튼 (높이가 같아 화면이 흔들리지 않음) */}
           <div className="mx-auto flex h-10 max-w-3xl items-center justify-between gap-2">
             {/* 첫 화면(서울)·전국은 제목, 더 들어가면 뒤로가기 (높이가 같아 화면이 흔들리지 않음) */}
-            {!nav.sgg ? <h2 className="text-xl font-bold">{nav.sido ? `${sidoNm} 지도` : "전국 지도"}</h2> : <BackButton onClick={back} />}
+            {!nav.sgg ? <h2 className="whitespace-nowrap text-lg font-bold sm:text-xl">{nav.sido ? `${sidoNm} 지도` : "전국 지도"}</h2> : <BackButton onClick={back} />}
             <div className="flex shrink-0 items-center gap-2">
             <button onClick={() => setApplyOpen(true)}
-              className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 shadow-sm hover:bg-neutral-50">
+              className="whitespace-nowrap rounded-full border border-neutral-300 bg-white px-3 py-2 text-[13px] font-semibold text-neutral-700 shadow-sm hover:bg-neutral-50 sm:px-4 sm:text-sm">
               공장 등록
             </button>
             <button onClick={() => (me ? setReqOpen(true) : (window.location.href = loginHref()))}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#396fb7]/30 bg-white px-4 py-2 text-sm font-semibold text-[#396fb7] shadow-sm hover:bg-[#396fb7]/5">
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#396fb7]/30 bg-white px-3 py-2 text-[13px] font-semibold text-[#396fb7] shadow-sm hover:bg-[#396fb7]/5 sm:px-4 sm:text-sm">
               토큰 신청
             </button>
             </div>
@@ -225,14 +217,15 @@ export default function FactoryPage() {
               <BackButton onClick={back} />
             </div>
           )}
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-xl font-bold">
-              {nav.cat ? `${CATEGORIES.find((c) => c.name === nav.cat)?.emoji ?? ""} ${nav.cat}` : `${sidoNm}${nav.sgg ? ` ${nav.sgg}` : " 전체"}`} 봉제 공장
-            </h2>
-            <span className="text-sm text-neutral-500">{loading ? "불러오는 중…" : `${list.length}곳`}</span>
-          </div>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="업체명으로 검색" className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20 sm:ml-auto sm:max-w-xs" />
+          {/* 제목과 검색 칸을 한 줄에 (휴대폰은 위아래로) */}
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-baseline gap-3">
+              <h2 className="text-xl font-bold">
+                {nav.cat ? `${CATEGORIES.find((c) => c.name === nav.cat)?.emoji ?? ""} ${nav.cat}` : `${sidoNm}${nav.sgg ? ` ${nav.sgg}` : " 전체"}`} 봉제 공장
+              </h2>
+              <span className="text-sm text-neutral-500">{loading ? "불러오는 중…" : `${list.length}곳`}</span>
+            </div>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="업체명으로 검색" className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20 sm:w-72" />
           </div>
           {!loading && list.length === 0 ? (
             <p className="py-16 text-center text-neutral-500">조건에 맞는 공장이 없어요</p>
@@ -258,9 +251,95 @@ export default function FactoryPage() {
   )
 }
 
+/** 맨 위 안내: 홈페이지 '회사 안내'처럼 탭을 누르거나 옆으로 밀면 스르륵 넘어가요 */
+const INTRO: { tab: string; title: string; body: React.ReactNode }[] = [
+  {
+    tab: "봉제 공장 찾기",
+    title: "젊은 브랜드와 숙련된 공장을 잇습니다",
+    body: (
+      <>
+        <p>국내 봉제 공장에는 수십 년 동안 기술을 쌓아 온 숙련된 장인들이 있습니다. 하지만 새로 옷을 만들고 싶은 젊은 브랜드와 디자이너는 믿을 만한 공장을 찾기 어렵고, 공장은 새로운 거래처를 만날 길이 좁습니다.</p>
+        <p className="mt-2">다온쏘잉시스템은 오랫동안 봉제 현장과 함께하며 직접 확인한 공장들을 소개해, 두 세대가 자연스럽게 연결되도록 <b className="text-neutral-800">중간 다리 역할</b>을 하겠습니다. 지도에서 지역을 고르거나 업체명으로 나에게 맞는 공장을 찾아보세요.</p>
+      </>
+    ),
+  },
+  {
+    tab: "토큰이란?",
+    title: "토큰 1개로 공장 1곳의 연락처를 열람할 수 있어요",
+    body: (
+      <>
+        <p>공장 연락처에는 개인정보가 많이 담겨 있어, 무분별한 수집과 도용을 막기 위해 토큰 방식으로 운영하고 있습니다. 조금 불편하시더라도 양해 부탁드립니다.</p>
+        <ul className="mt-2 space-y-1">
+          <li>· 회원가입하면 <b className="text-neutral-800">토큰 1개</b>를 드려요.</li>
+          <li>· <b className="text-neutral-800">토큰 신청</b>으로 하루 최대 3개까지 받을 수 있어요. (신청 후 약 30초 뒤 자동 지급)</li>
+          <li>· 한 번 연 연락처는 토큰을 다시 쓰지 않고 계속 볼 수 있어요.</li>
+          <li>· 더 많은 토큰이 필요하시면 다온쏘잉시스템으로 문의 부탁드립니다.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    tab: "필독",
+    title: "이용 전에 꼭 읽어 주세요",
+    body: (
+      <p>홈페이지에 게시된 모든 공장 정보는 참고용으로만 제공되며, 다온쏘잉시스템은 이를 통해 어떠한 금전적 이익도 취하지 않습니다. 이용자가 홈페이지의 정보를 이용하는 과정에서 공장과의 거래 등으로 발생한 금전적 손해나 그 밖의 문제에 대해 다온쏘잉시스템은 책임을 지지 않습니다.</p>
+    ),
+  },
+]
+
+function IntroSlides() {
+  const [i, setI] = useState(0)
+  const start = useRef<number | null>(null)
+  // 상자 높이를 지금 보이는 장의 높이에 맞춤 (짧은 장에서 아래가 비지 않게)
+  const slides = useRef<(HTMLDivElement | null)[]>([])
+  const [h, setH] = useState<number | undefined>(undefined)
+  useEffect(() => {
+    const el = slides.current[i]
+    if (!el) return
+    const fit = () => setH(el.offsetHeight)
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [i])
+  return (
+    <div className="mt-5 max-w-3xl overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+      <div role="tablist" className="flex gap-1 border-b border-neutral-100 p-1.5">
+        {INTRO.map((s, k) => (
+          <button key={s.tab} role="tab" aria-selected={k === i} onClick={() => setI(k)}
+            className={`flex-1 whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-semibold transition sm:text-sm ${k === i ? "bg-[#396fb7] text-white" : "text-neutral-500 hover:bg-neutral-100"}`}>
+            {s.tab}
+          </button>
+        ))}
+      </div>
+      <div
+        className="overflow-hidden transition-[height] duration-500 ease-out"
+        style={{ height: h }}
+        onTouchStart={(e) => { start.current = e.touches[0].clientX }}
+        onTouchEnd={(e) => {
+          if (start.current === null) return
+          const dx = e.changedTouches[0].clientX - start.current
+          start.current = null
+          if (dx < -40) setI((v) => Math.min(INTRO.length - 1, v + 1))
+          if (dx > 40) setI((v) => Math.max(0, v - 1))
+        }}
+      >
+        <div className="flex items-start transition-transform duration-500 ease-out" style={{ transform: `translateX(-${i * 100}%)` }}>
+          {INTRO.map((s, k) => (
+            <div key={s.tab} ref={(el) => { slides.current[k] = el }} role="tabpanel" aria-hidden={k !== i} className="w-full shrink-0 px-5 py-5 md:px-6">
+              <p className={`text-base font-bold md:text-lg ${s.tab === "필독" ? "text-red-600" : ""}`}>{s.title}</p>
+              <div className={`mt-2 leading-relaxed text-neutral-600 ${s.tab === "필독" ? "text-[13px]" : "text-sm md:text-[15px]"}`}>{s.body}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function BackButton({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white py-2 pl-3 pr-4 text-sm font-semibold text-neutral-800 shadow-sm hover:bg-neutral-50">
+    <button onClick={onClick} className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-neutral-200 bg-white py-2 pl-2.5 pr-3.5 text-[13px] font-semibold text-neutral-800 shadow-sm hover:bg-neutral-50 sm:gap-1.5 sm:pl-3 sm:pr-4 sm:text-sm">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
       뒤로가기
     </button>
@@ -280,8 +359,9 @@ function FactoryRow({ f, c, me, onOpen }: { f: Factory; c?: FactoryContact; me: 
   return (
     <article className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition ${open ? "border-[#396fb7]/40 shadow-md" : "border-neutral-200 hover:border-neutral-300"}`}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-stretch gap-3 p-3 text-left md:gap-5 md:p-4">
-        <div className="h-[76px] w-[96px] shrink-0 overflow-hidden rounded-xl bg-neutral-100 md:h-[104px] md:w-[140px]">
-          <img src={imgs[0] || "/factory-noimage.svg"} alt="" loading="lazy" className="h-full w-full object-cover" />
+        {/* 사진이 카드 높이를 꽉 채워서 아래 빈 공간이 생기지 않게 */}
+        <div className="relative min-h-[96px] w-[104px] shrink-0 self-stretch overflow-hidden rounded-xl bg-neutral-100 sm:w-[150px] md:min-h-[116px] md:w-[180px]">
+          <img src={imgs[0] || "/factory-noimage.svg"} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -438,6 +518,7 @@ function ApplyModal({ me, onClose, say }: { me: Profile | null; onClose: () => v
     const miss = need.find(([, v]) => !v.trim())
     if (miss) return say(`${miss[0]}을(를) 입력해 주세요`)
     if (f.phone.replace(/\D/g, "").length < 9) return say("연락처를 확인해 주세요")
+    if (!imgs.length) return say("공장 사진을 1장 이상 올려 주세요")
     if (uploading) return say("사진을 올리는 중이에요. 잠시만 기다려 주세요")
     setBusy(true)
     try {
@@ -480,7 +561,7 @@ function ApplyModal({ me, onClose, say }: { me: Profile | null; onClose: () => v
           <L t="나머지 주소" req><input value={f.address} onChange={set("address")} placeholder="도로명, 건물, 층·호수" className={field} /></L>
           <L t="주력 생산품" req><input value={f.items} onChange={set("items")} placeholder="예: 맨투맨, 후드티, 트레이닝복" className={field} /></L>
 
-          <p className="pt-3 text-sm font-bold">공장 사진 <span className="text-xs font-normal text-neutral-400">(선택 · 최대 10장)</span></p>
+          <p className="text-xs text-neutral-500">공장 사진 <span className="text-red-500">*</span> <span className="text-neutral-400">(1장 이상, 최대 10장 · 첫 장이 대표 사진)</span></p>
           <div className="grid grid-cols-4 gap-2">
             {imgs.map((u, i) => (
               <div key={u} className="relative aspect-square overflow-hidden rounded-lg bg-neutral-100">
