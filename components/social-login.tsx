@@ -7,7 +7,7 @@ import { inputCls } from "@/components/factory-shell"
 /* 간편 로그인 버튼 (구글 → 카카오 → 네이버). 처음이면 자동으로 가입돼요. */
 
 // 아직 설정이 안 끝난 곳은 false (버튼은 보이지만 '준비중')
-const READY: Record<SocialProvider, boolean> = { google: true, kakao: true, "custom:naver": false }
+const READY: Record<SocialProvider, boolean> = { google: true, kakao: true, "custom:naver": true }
 
 const BTN: { p: SocialProvider; label: string; cls: string; icon: React.ReactNode }[] = [
   {
