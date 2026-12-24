@@ -330,6 +330,11 @@ export interface TokenRequest {
   granted: number
   created_at: string
   decided_at: string | null
+  manager: string
+  company: string
+  phone: string
+  /** 관리자가 '기타 문의'를 확인했는지 */
+  checked: boolean
 }
 
 export async function fetchFactories(): Promise<Factory[]> {
@@ -357,18 +362,15 @@ export const unlockContact = (factoryId: number) => rpc<FactoryContact>("unlock_
 export const fetchMyRequests = () =>
   authGet<TokenRequest[]>(`/rest/v1/token_requests?select=*&user_id=eq.${currentUserId()}&order=created_at.desc`)
 
-export async function requestTokens(amount: number, message: string) {
-  try {
-    await adminFetch(`/rest/v1/token_requests`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ user_id: currentUserId(), amount, message }),
-    })
-  } catch (e) {
-    if (/row-level security/i.test((e as Error).message)) throw new Error("이미 처리 중인 요청이 있어요. 관리자가 확인할 때까지 기다려 주세요.")
-    throw e
-  }
-}
+/** 토큰 신청 (하루 최대 3개). 돌려주는 값: 실제로 신청된 개수 */
+export const requestTokens = (p: { amount: number; manager: string; company: string; phone: string; message: string }) =>
+  rpc<number>("request_tokens", { p_amount: p.amount, p_manager: p.manager, p_company: p.company, p_phone: p.phone, p_message: p.message })
+
+/** 신청하고 30초가 지난 토큰 받기. 돌려주는 값: 이번에 들어온 토큰 수 */
+export const claimTokens = () => rpc<number>("claim_tokens")
+
+/** 관리자: 문의 확인 표시 */
+export const checkRequest = (id: number) => rpc("check_token_request", { p_id: id })
 
 export const updateMyProfile = (name: string, company: string, phone: string) =>
   rpc("update_my_profile", { p_name: name, p_company: company, p_phone: phone })

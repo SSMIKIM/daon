@@ -15,6 +15,7 @@ export function FactoryMap({
   selected = "",
   onPick,
   overseas,
+  onAll,
 }: {
   sido: string
   counts: Record<string, number>
@@ -23,6 +24,8 @@ export function FactoryMap({
   /** 전국 지도 오른쪽 아래 '해외' 상자 (공장 수, 눌렀을 때) */
   overseas?: { count: number; onClick: () => void }
   onPick: (region: MapRegion) => void
+  /** 시도 지도 왼쪽 위 '전국으로 찾기' 버튼 */
+  onAll?: () => void
 }) {
   const [map, setMap] = useState<MapData | null>(null)
   const [err, setErr] = useState("")
@@ -112,10 +115,18 @@ export function FactoryMap({
           </g>
         )}
       </svg>
-      {/* 지금 가리키는 지역 */}
-      <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-neutral-200 bg-white/90 px-3 py-1.5 text-xs text-neutral-700 shadow-sm backdrop-blur">
+      {/* 시도 지도: 왼쪽 위 '전국으로 찾기' */}
+      {sido && onAll && (
+        <button type="button" onClick={onAll}
+          className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-[#396fb7]/40 bg-white px-3.5 py-2 text-sm font-semibold text-[#396fb7] shadow-sm transition hover:bg-[#396fb7] hover:text-white">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M15 18l-6-6 6-6" /></svg>
+          전국으로 찾기
+        </button>
+      )}
+      {/* 지금 가리키는 지역 ('전국으로 찾기' 버튼이 있을 때는 지역에 마우스를 올렸을 때만) */}
+      {(!(sido && onAll) || hovered) && <div className={`pointer-events-none absolute top-3 rounded-full ${sido && onAll ? "right-3" : "left-3"} border border-neutral-200 bg-white/90 px-3 py-1.5 text-xs text-neutral-700 shadow-sm backdrop-blur`}>
         {hover === "__overseas" ? <>해외 · 공장 <b className="text-[#2f8f83]">{overseas?.count || 0}</b>곳</> : hovered ? <>{hovered.full || hovered.name} · 공장 <b className="text-[#2f8f83]">{counts[keyOf(hovered)] || 0}</b>곳</> : sido ? "시군구를 눌러 공장 목록을 보세요" : "지역을 눌러 들어가 보세요"}
-      </div>
+      </div>}
     </div>
   )
 }

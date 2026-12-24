@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   type Factory,
   type FactoryContact,
@@ -13,6 +13,7 @@ import {
   getMyProfile,
   getSession,
   requestTokens,
+  claimTokens,
   sessionFromUrl,
   signOut,
   unlockContact,
@@ -43,6 +44,8 @@ export default function FactoryPage() {
   const loadMe = useCallback(async () => {
     if (!getSession()) { setMe(null); setContacts({}); return }
     try {
+      // 신청해 둔 토큰 중 30초가 지난 것은 들어올 때 받아 두기
+      await claimTokens().catch(() => 0)
       const [p, cs] = await Promise.all([getMyProfile(), fetchMyContacts()])
       setMe(p)
       setContacts(Object.fromEntries(cs.map((c) => [c.factory_id, c])))
@@ -89,9 +92,6 @@ export default function FactoryPage() {
   const sidoNm = sidoName(nav.sido)
   // 뒤로가기: 시군구 → 시도 지도 → 전국 / 업종 → 첫 화면(서울)
   const back = () => (nav.sgg ? go({ sido: nav.sido }) : nav.cat ? go({ sido: SEOUL }) : go({}))
-  // 지도 축소(스크롤·손가락) → 한 단계 위로, 전국에서 확대 → 서울
-  const zoomOut = () => { if (nav.sgg) go({ sido: nav.sido }); else if (nav.sido) go({}) }
-  const zoomIn = () => { if (!nav.sido) go({ sido: SEOUL }) }
   const isHome = nav.sido === SEOUL && !nav.sgg && !nav.cat
   // 시도만 눌러도 그 시도의 공장 전체가 지도 아래에 나와요
   const showList = !!(nav.sido || nav.sgg || nav.cat)
@@ -180,21 +180,22 @@ export default function FactoryPage() {
           {/* 같은 높이 줄: 첫 화면은 제목, 들어가면 뒤로가기 버튼 (높이가 같아 화면이 흔들리지 않음) */}
           <div className="mx-auto flex h-10 max-w-3xl items-center justify-between gap-2">
             {/* 첫 화면(서울)·전국은 제목, 더 들어가면 뒤로가기 (높이가 같아 화면이 흔들리지 않음) */}
-            {isHome || !nav.sido ? <h2 className="text-xl font-bold">지도로 찾기</h2> : <BackButton onClick={back} />}
+            {!nav.sgg ? <h2 className="text-xl font-bold">{nav.sido ? `${sidoNm} 지도` : "전국 지도"}</h2> : <BackButton onClick={back} />}
             <button onClick={() => (me ? setReqOpen(true) : (window.location.href = loginHref()))}
               className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#396fb7]/30 bg-white px-4 py-2 text-sm font-semibold text-[#396fb7] shadow-sm hover:bg-[#396fb7]/5">
-              🪙 토큰 신청
+              토큰 신청
             </button>
           </div>
-          {!isOverseas && <ZoomBox onZoomOut={zoomOut} onZoomIn={zoomIn} canOut={!!nav.sido} hint={nav.sido ? "스크롤하거나 손가락으로 오므리면 전국 지도가 나와요" : "지역을 눌러 들어가 보세요"}>
+          {!isOverseas && <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
             <FactoryMap
+              onAll={nav.sido && !nav.sgg ? () => go({}) : undefined}
               overseas={{ count: overseasCount, onClick: () => go({ sido: OVERSEAS.code }) }}
               sido={nav.sido}
               counts={counts}
               selected={nav.sgg}
               onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
             />
-          </ZoomBox>}
+          </div>}
         </section>
       )}
 
@@ -241,8 +242,8 @@ export default function FactoryPage() {
           {!loading && list.length === 0 ? (
             <p className="py-16 text-center text-neutral-500">조건에 맞는 공장이 없어요</p>
           ) : (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {list.map((f) => <FactoryCard key={f.id} f={f} c={contacts[f.id]} me={!!me} onOpen={() => open(f)} />)}
+            <div className="mt-4 space-y-3">
+              {list.map((f) => <FactoryRow key={f.id} f={f} c={contacts[f.id]} me={!!me} onOpen={() => open(f)} />)}
             </div>
           )}
         </section>
@@ -251,71 +252,10 @@ export default function FactoryPage() {
       {me && !me.agreed_at && (
         <AgreeModal me={me} onDone={() => { say("가입을 마쳤어요. 토큰 1개를 드렸어요"); loadMe() }} onCancel={() => { signOut(); setMe(null); setContacts({}) }} />
       )}
-      {reqOpen && me && <RequestModal tokens={me.tokens} onClose={() => setReqOpen(false)} say={say} />}
+      {reqOpen && me && <RequestModal me={me} onClose={() => setReqOpen(false)} say={say} onGranted={loadMe} />}
       <SiteTabBar current="factory" />
       {toast && <div className="fixed bottom-24 min-[901px]:bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
     </main>
-  )
-}
-
-/**
- * 지도 상자: 스크롤(아래로)·트랙패드 오므리기·손가락 두 개로 오므리기 → 축소(전국으로)
- * 전국 지도에서 확대(트랙패드 벌리기·손가락 벌리기) → 서울
- * 그냥 스크롤은 축소할 수 있을 때만 지도가 받고, 전국 지도에서는 평소처럼 페이지가 내려가요.
- */
-function ZoomBox({ children, onZoomOut, onZoomIn, canOut, hint }: { children: React.ReactNode; onZoomOut: () => void; onZoomIn: () => void; canOut: boolean; hint: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const st = useRef({ acc: 0, lock: 0, d0: 0, done: false })
-  const cb = useRef({ onZoomOut, onZoomIn, canOut })
-  cb.current = { onZoomOut, onZoomIn, canOut }
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const fire = (dir: "out" | "in") => {
-      const now = Date.now()
-      if (now < st.current.lock) return
-      st.current.lock = now + 700 // 한 번 바뀌면 잠깐 쉬기 (연속으로 넘어가지 않게)
-      st.current.acc = 0
-      dir === "out" ? cb.current.onZoomOut() : cb.current.onZoomIn()
-    }
-    const onWheel = (e: WheelEvent) => {
-      const pinch = e.ctrlKey // 트랙패드 오므리기/벌리기, Ctrl+스크롤
-      if (!pinch && (!cb.current.canOut || e.deltaY <= 0)) return // 전국 지도·위로 스크롤은 평소처럼
-      e.preventDefault()
-      if (Date.now() < st.current.lock) return
-      st.current.acc += e.deltaY
-      if (st.current.acc > (pinch ? 40 : 120) && cb.current.canOut) fire("out")
-      else if (pinch && st.current.acc < -40 && !cb.current.canOut) fire("in")
-    }
-    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
-    const onStart = (e: TouchEvent) => { if (e.touches.length === 2) { st.current.d0 = dist(e.touches); st.current.done = false } }
-    const onMove = (e: TouchEvent) => {
-      if (e.touches.length !== 2 || !st.current.d0) return
-      e.preventDefault()
-      if (st.current.done) return
-      const r = dist(e.touches) / st.current.d0
-      if (r < 0.75 && cb.current.canOut) { st.current.done = true; fire("out") }
-      else if (r > 1.35 && !cb.current.canOut) { st.current.done = true; fire("in") }
-    }
-    const onEnd = () => { st.current.d0 = 0 }
-    el.addEventListener("wheel", onWheel, { passive: false })
-    el.addEventListener("touchstart", onStart, { passive: true })
-    el.addEventListener("touchmove", onMove, { passive: false })
-    el.addEventListener("touchend", onEnd)
-    return () => {
-      el.removeEventListener("wheel", onWheel)
-      el.removeEventListener("touchstart", onStart)
-      el.removeEventListener("touchmove", onMove)
-      el.removeEventListener("touchend", onEnd)
-    }
-  }, [])
-  return (
-    <div className="mx-auto mt-4 max-w-3xl">
-      <div ref={ref} style={{ touchAction: "pan-x pan-y" }} className="rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
-        {children}
-      </div>
-      <p className="mt-2 text-center text-xs text-neutral-400">{hint}</p>
-    </div>
   )
 }
 
@@ -329,69 +269,85 @@ function BackButton({ onClick }: { onClick: () => void }) {
 }
 
 /* 공장 카드: 사진은 4:3(가로 4, 세로 3)으로 맞추고 넘치는 부분은 잘라냄, 긴 소개는 칸 안에서 스크롤 */
-function FactoryCard({ f, c, me, onOpen }: { f: Factory; c?: FactoryContact; me: boolean; onOpen: () => void }) {
+/**
+ * 공장 한 줄: 접힌 상태에서는 사진·업체명·지역·핵심 정보 3가지만 깔끔하게,
+ * 누르면 아래로 펼쳐져서 사진 여러 장·소개·주 거래처·연락처를 보여 줘요.
+ */
+function FactoryRow({ f, c, me, onOpen }: { f: Factory; c?: FactoryContact; me: boolean; onOpen: () => void }) {
+  const [open, setOpen] = useState(false)
+  const imgs = f.images?.length ? f.images : f.img ? [f.img] : []
+  const where = f.sido === OVERSEAS.name ? `🌏 ${f.sigungu || "해외"}` : f.sido ? `${f.sido} ${f.sigungu}` : f.region
+  const facts: [string, string][] = [["주력 생산품", f.items], ["최소 수량", f.min_qty], ["경력", f.career]].filter((x): x is [string, string] => !!x[1])
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-      <PhotoSlider images={f.images?.length ? f.images : f.img ? [f.img] : []} alt={f.name} className="aspect-[4/3]" />
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-bold leading-snug">{f.name}</h3>
-          {(f.sido || f.region) && <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">{f.sido === OVERSEAS.name ? `🌏 ${f.sigungu || "해외"}` : f.sido ? `${f.sido} ${f.sigungu}` : f.region}</span>}
+    <article className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition ${open ? "border-[#396fb7]/40 shadow-md" : "border-neutral-200 hover:border-neutral-300"}`}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-stretch gap-3 p-3 text-left md:gap-5 md:p-4">
+        <div className="h-[76px] w-[96px] shrink-0 overflow-hidden rounded-xl bg-neutral-100 md:h-[104px] md:w-[140px]">
+          <img src={imgs[0] || "/factory-noimage.svg"} alt="" loading="lazy" className="h-full w-full object-cover" />
         </div>
-        {f.categories?.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {f.categories.map((n) => <span key={n} className="rounded-full bg-[#396fb7]/10 px-2 py-0.5 text-[11px] text-[#2f5f9f]">{CATEGORIES.find((x) => x.name === n)?.emoji} {n}</span>)}
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="text-[16px] font-bold leading-snug md:text-[18px]">{f.name}</h3>
+            {where && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">{where}</span>}
+            {c && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">연락처 열람함</span>}
           </div>
-        )}
-        <dl className="mt-2.5 space-y-1 text-[13px]">
-          {f.items && <Row k="주력 생산품" v={f.items} />}
-          {f.min_qty && <Row k="최소 수량" v={f.min_qty} />}
-          {f.career && <Row k="경력" v={f.career} />}
-          {f.clients && <Row k="주 거래처" v={f.clients} />}
-        </dl>
-        {f.description && <Intro text={f.description} />}
-        <div className="mt-auto pt-3">
-          {c ? (
-            <dl className="space-y-1 rounded-xl bg-[#396fb7]/5 p-3 text-[13px]">
-              {c.manager && <Row k="대표자" v={c.manager} />}
-              {c.phone && <Row k="연락처" v={<a href={`tel:${c.phone}`} className="font-semibold text-[#396fb7]">{c.phone}</a>} />}
-              {c.email && <Row k="이메일" v={<a href={`mailto:${c.email}`} className="break-all text-[#396fb7]">{c.email}</a>} />}
-              {c.address && <Row k="주소" v={(f.sido === OVERSEAS.name ? `${f.sigungu} ${c.address}` : `${f.sido} ${f.sigungu} ${c.address}`).trim()} />}
-              {!c.manager && !c.phone && !c.email && !c.address && <p className="text-neutral-500">등록된 연락처가 없어요</p>}
+          {f.categories?.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {f.categories.map((n) => <span key={n} className="rounded-full bg-[#396fb7]/10 px-2 py-0.5 text-[11px] text-[#2f5f9f]">{CATEGORIES.find((x) => x.name === n)?.emoji} {n}</span>)}
+            </div>
+          )}
+          {facts.length > 0 && (
+            <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-0.5 text-[13px] sm:grid-cols-3">
+              {facts.map(([k, v]) => (
+                <div key={k} className="flex min-w-0 gap-2 sm:block">
+                  <dt className="shrink-0 text-[12px] text-neutral-400">{k}</dt>
+                  <dd className="truncate font-medium text-neutral-800">{v}</dd>
+                </div>
+              ))}
             </dl>
-          ) : (
-            <button onClick={onOpen} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#396fb7] py-2.5 text-sm font-semibold text-white hover:bg-[#2f5f9f]">
-              <LockIcon /> {me ? "토큰 1개로 연락처 보기" : "로그인하고 연락처 보기"}
-            </button>
           )}
         </div>
-      </div>
-    </article>
-  )
-}
+        <span className={`flex shrink-0 items-center self-center text-neutral-400 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M6 9l6 6 6-6" /></svg>
+        </span>
+      </button>
 
-/** 소개 글: 길면 정해진 높이 안에서 스크롤, 아래에 '스크롤' 안내 */
-function Intro({ text }: { text: string }) {
-  const [el, setEl] = useState<HTMLDivElement | null>(null)
-  const [more, setMore] = useState(false)
-  useEffect(() => {
-    if (!el) return
-    const check = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4)
-    check()
-    el.addEventListener("scroll", check, { passive: true })
-    return () => el.removeEventListener("scroll", check)
-  }, [el])
-  return (
-    <div className="relative mt-2.5">
-      <div ref={setEl} className="max-h-24 overflow-y-auto whitespace-pre-line rounded-lg bg-neutral-50 px-3 py-2 text-[13px] leading-relaxed text-neutral-600 [scrollbar-width:thin]">
-        {text}
-      </div>
-      {more && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-9 items-end justify-center rounded-b-lg bg-gradient-to-t from-neutral-50 via-neutral-50/90 to-transparent pb-1 text-[11px] font-semibold text-neutral-500">
-          ↓ 아래로 스크롤해서 더 보기
+      {open && (
+        <div className="grid gap-5 border-t border-neutral-100 bg-neutral-50/70 p-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:p-5">
+          <div className="overflow-hidden rounded-xl">
+            <PhotoSlider images={imgs} alt={f.name} className="aspect-[4/3]" />
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
+            <dl className="space-y-1.5 text-[14px]">
+              {f.items && <Row k="주력 생산품" v={f.items} />}
+              {f.min_qty && <Row k="최소 수량" v={f.min_qty} />}
+              {f.career && <Row k="경력" v={f.career} />}
+              {f.clients && <Row k="주 거래처" v={f.clients} />}
+            </dl>
+            {f.description && (
+              <div>
+                <p className="text-[12px] font-semibold text-neutral-400">소개</p>
+                <p className="mt-1 max-h-56 overflow-y-auto whitespace-pre-line text-[14px] leading-relaxed text-neutral-700 [scrollbar-width:thin]">{f.description}</p>
+              </div>
+            )}
+            <div className="mt-auto">
+              {c ? (
+                <dl className="space-y-1.5 rounded-xl border border-[#396fb7]/20 bg-white p-4 text-[14px]">
+                  {c.manager && <Row k="대표자" v={c.manager} />}
+                  {c.phone && <Row k="연락처" v={<a href={`tel:${c.phone}`} className="font-semibold text-[#396fb7]">{c.phone}</a>} />}
+                  {c.email && <Row k="이메일" v={<a href={`mailto:${c.email}`} className="break-all text-[#396fb7]">{c.email}</a>} />}
+                  {c.address && <Row k="주소" v={(f.sido === OVERSEAS.name ? `${f.sigungu} ${c.address}` : `${f.sido} ${f.sigungu} ${c.address}`).trim()} />}
+                  {!c.manager && !c.phone && !c.email && !c.address && <p className="text-neutral-500">등록된 연락처가 없어요</p>}
+                </dl>
+              ) : (
+                <button onClick={onOpen} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#396fb7] py-3 text-sm font-semibold text-white hover:bg-[#2f5f9f]">
+                  <LockIcon /> {me ? "토큰 1개로 연락처 보기" : "로그인하고 연락처 보기"}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
-    </div>
+    </article>
   )
 }
 
@@ -429,43 +385,107 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 /* ───────── 토큰 요청 ───────── */
-function RequestModal({ tokens, onClose, say }: { tokens: number; onClose: () => void; say: (m: string) => void }) {
-  const [amount, setAmount] = useState(5)
+function RequestModal({ me, onClose, say, onGranted }: { me: Profile; onClose: () => void; say: (m: string) => void; onGranted: () => void }) {
+  const [amount, setAmount] = useState(3)
+  const [f, setF] = useState({ manager: me.name || "", company: me.company || "", phone: me.phone || "" })
   const [msg, setMsg] = useState("")
   const [busy, setBusy] = useState(false)
   const [mine, setMine] = useState<TokenRequest[] | null>(null)
-  useEffect(() => { fetchMyRequests().then(setMine).catch(() => setMine([])) }, [])
-  const pending = mine?.some((r) => r.status === "pending")
+  const [wait, setWait] = useState(0) // 자동 지급까지 남은 초
+  const load = () => fetchMyRequests().then(setMine).catch(() => setMine([]))
+  useEffect(() => { load() }, [])
+  // 오늘(한국 시간) 이미 신청한 개수
+  const today = new Date().toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })
+  const used = (mine || []).filter((r) => r.status !== "rejected" && new Date(r.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) === today)
+    .reduce((n, r) => n + (r.status === "approved" ? r.granted : r.amount), 0)
+  const left = Math.max(0, 3 - used)
+  const pending = mine?.find((r) => r.status === "pending")
+  useEffect(() => { if (left > 0 && amount > left) setAmount(left) }, [left, amount])
+
+  // 신청 30초 뒤 자동 지급
+  useEffect(() => {
+    if (!pending) return
+    const due = new Date(pending.created_at).getTime() + 31000
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((due - Date.now()) / 1000))
+      setWait(s)
+      if (s === 0) {
+        clearInterval(t)
+        claimTokens().then((n) => { if (n > 0) { say(`토큰 ${n}개가 들어왔어요`); onGranted() } load() }).catch(() => load())
+      }
+    }
+    const t = setInterval(tick, 500)
+    tick()
+    return () => clearInterval(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending?.id])
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true)
-    try { await requestTokens(amount, msg.trim()); say("토큰을 요청했어요. 관리자가 확인하면 들어와요"); onClose() } catch (x) { say((x as Error).message) } finally { setBusy(false) }
+    e.preventDefault()
+    if (!f.manager.trim() || !f.company.trim() || f.phone.replace(/\D/g, "").length < 9) return say("담당자명, 회사명, 연락처를 확인해 주세요")
+    setBusy(true)
+    try {
+      const n = await requestTokens({ amount, manager: f.manager.trim(), company: f.company.trim(), phone: f.phone.trim(), message: msg.trim() })
+      say(`토큰 ${n}개를 신청했어요. 30초 뒤에 들어와요`)
+      setMsg("")
+      load()
+    } catch (x) { say((x as Error).message) } finally { setBusy(false) }
   }
-  const label = { pending: "확인 중", approved: "지급됨", rejected: "거절됨" } as const
+  const label = { pending: "지급 대기", approved: "지급됨", rejected: "거절됨" } as const
+  const fmtPhone = (v: string) => {
+    const d = v.replace(/\D/g, "").slice(0, 11)
+    return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`
+  }
 
   return (
-    <Modal title="토큰" onClose={onClose}>
-      <p className="mt-3 text-sm text-neutral-600">지금 가진 토큰: <b className="text-[#396fb7]">{tokens}개</b> · 공장 연락처 1곳을 볼 때 1개를 써요.</p>
+    <Modal title="토큰 신청" onClose={onClose}>
+      <p className="mt-3 text-sm text-neutral-600">지금 가진 토큰: <b className="text-[#396fb7]">{me.tokens}개</b> · 공장 연락처 1곳을 볼 때 1개를 써요.</p>
+      <ul className="mt-3 space-y-1 rounded-xl bg-neutral-50 px-4 py-3 text-[13px] leading-relaxed text-neutral-600">
+        <li>· 토큰은 <b className="text-neutral-800">하루 최대 3개</b>까지 신청할 수 있어요. (오늘 남은 개수: <b className="text-[#396fb7]">{left}개</b>)</li>
+        <li>· 신청하면 <b className="text-neutral-800">약 30초 뒤 자동으로</b> 들어와요.</li>
+        <li>· 더 많은 토큰이 필요하시면 <b className="text-neutral-800">다온쏘잉시스템으로 문의</b> 부탁드립니다. (아래 '기타 문의'에 남기셔도 돼요)</li>
+      </ul>
+
       {pending ? (
-        <p className="mt-4 rounded-xl bg-neutral-100 px-4 py-3 text-sm text-neutral-600">보낸 요청을 관리자가 확인하고 있어요. 처리되면 토큰이 들어와요.</p>
+        <div className="mt-4 rounded-xl bg-[#396fb7]/10 px-4 py-4 text-center text-sm text-[#2f5f9f]">
+          토큰 <b>{pending.amount}개</b>를 준비하고 있어요{wait > 0 ? <> · <b>{wait}초</b> 남았어요</> : " · 곧 들어와요"}
+        </div>
+      ) : left === 0 ? (
+        <p className="mt-4 rounded-xl bg-neutral-100 px-4 py-3 text-sm text-neutral-600">오늘은 토큰 3개를 모두 신청했어요. 내일 다시 신청하시거나 다온쏘잉시스템으로 문의해 주세요.</p>
       ) : (
-        <form onSubmit={submit} className="mt-4">
-          <label className="block text-xs text-neutral-500">필요한 토큰 개수
-            <input type="number" min={1} max={100} required value={amount} onChange={(e) => setAmount(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} className={field} />
+        <form onSubmit={submit} className="mt-4 space-y-3">
+          <div>
+            <p className="text-xs text-neutral-500">신청할 토큰</p>
+            <div className="mt-1 flex gap-2">
+              {[1, 2, 3].map((n) => (
+                <button key={n} type="button" disabled={n > left} onClick={() => setAmount(n)}
+                  className={`h-10 flex-1 rounded-lg text-sm font-semibold transition disabled:opacity-30 ${amount === n ? "bg-[#396fb7] text-white" : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"}`}>{n}개</button>
+              ))}
+            </div>
+          </div>
+          <label className="block text-xs text-neutral-500">담당자명 <span className="text-red-500">*</span>
+            <input required value={f.manager} onChange={(e) => setF({ ...f, manager: e.target.value })} className={field} />
           </label>
-          <label className="mt-3 block text-xs text-neutral-500">관리자에게 남길 말 (선택)
-            <textarea rows={3} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="찾는 공장 종류, 용도 등" className={field} />
+          <label className="block text-xs text-neutral-500">회사명 <span className="text-red-500">*</span>
+            <input required value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} className={field} />
           </label>
-          <button disabled={busy} className="mt-4 w-full rounded-lg bg-[#396fb7] py-2.5 text-sm font-semibold text-white hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "보내는 중…" : "토큰 요청하기"}</button>
+          <label className="block text-xs text-neutral-500">연락처 <span className="text-red-500">*</span>
+            <input required inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: fmtPhone(e.target.value) })} placeholder="010-0000-0000" className={field} />
+          </label>
+          <label className="block text-xs text-neutral-500">기타 문의 <span className="text-neutral-400">(선택)</span>
+            <textarea rows={3} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="찾으시는 공장 종류, 토큰 추가 요청, 그 밖에 궁금한 점을 자유롭게 남겨 주세요" className={field} />
+          </label>
+          <button disabled={busy} className="w-full rounded-lg bg-[#396fb7] py-3 text-sm font-semibold text-white hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "신청하는 중…" : `토큰 ${amount}개 신청하기`}</button>
         </form>
       )}
+
       {mine && mine.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-xs text-neutral-500">요청 기록</h3>
+          <h3 className="text-xs text-neutral-500">신청 기록</h3>
           <ul className="mt-2 divide-y divide-neutral-100 text-sm">
             {mine.slice(0, 5).map((r) => (
               <li key={r.id} className="flex items-center justify-between py-2">
-                <span className="text-neutral-500">{new Date(r.created_at).toLocaleDateString("ko-KR")} · {r.amount}개 요청</span>
+                <span className="text-neutral-500">{new Date(r.created_at).toLocaleDateString("ko-KR")} · {r.amount}개 신청</span>
                 <span className={r.status === "approved" ? "text-emerald-600" : r.status === "rejected" ? "text-red-500" : "text-amber-600"}>
                   {label[r.status]}{r.status === "approved" ? ` (${r.granted}개)` : ""}
                 </span>

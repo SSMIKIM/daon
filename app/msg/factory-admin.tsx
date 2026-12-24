@@ -9,6 +9,7 @@ import {
   type TokenRequest,
   FACTORY_BUCKET,
   createFactory,
+  checkRequest,
   decideRequest,
   deleteFactory,
   fetchAllProfiles,
@@ -264,6 +265,9 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
 
   const byId = useMemo(() => Object.fromEntries(members.map((m) => [m.id, m])), [members])
   const pending = reqs.filter((r) => r.status === "pending")
+  // 손님이 '기타 문의'를 남긴 신청 중 아직 확인 안 한 것
+  const inquiries = reqs.filter((r) => r.message && !r.checked)
+  const check = async (r: TokenRequest) => { try { await checkRequest(r.id); say("확인했어요"); load() } catch (e) { fail(e) } }
   const shown = members.filter((m) => !q.trim() || [m.name, m.company, m.email, m.phone].join(" ").toLowerCase().includes(q.trim().toLowerCase()))
 
   const decide = async (r: TokenRequest, approve: boolean) => {
@@ -281,14 +285,29 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
 
   return (
     <>
-      <h2 className="mt-6 text-sm font-semibold text-neutral-300">토큰 요청 <span className="text-[#6fa0e8]">{pending.length}</span></h2>
+      <h2 className="mt-6 text-sm font-semibold text-neutral-300">새 문의 <span className="text-red-400">{inquiries.length}</span> <span className="ml-1 text-xs font-normal text-neutral-500">토큰 신청 때 남긴 '기타 문의'</span></h2>
+      <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
+        {inquiries.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-start gap-3 p-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{r.manager || byId[r.user_id]?.name || "(이름 없음)"} <span className="font-normal text-neutral-400">{r.company} · <a href={`tel:${r.phone}`} className="text-[#6fa0e8]">{r.phone}</a> · {byId[r.user_id]?.email}</span></p>
+              <p className="mt-1.5 whitespace-pre-wrap rounded-lg bg-[#262626] px-3 py-2 text-sm text-neutral-200">{r.message}</p>
+              <p className="mt-1 text-xs text-neutral-500">{new Date(r.created_at).toLocaleString("ko-KR")} · 토큰 {r.amount}개 신청 ({r.status === "approved" ? `${r.granted}개 자동 지급됨` : r.status === "pending" ? "지급 대기" : "거절"})</p>
+            </div>
+            <button onClick={() => check(r)} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">확인 완료</button>
+          </li>
+        ))}
+        {!loading && inquiries.length === 0 && <li className="p-6 text-center text-sm text-neutral-500">새 문의가 없어요</li>}
+      </ul>
+
+      <h2 className="mt-8 text-sm font-semibold text-neutral-300">지급 대기 <span className="text-[#6fa0e8]">{pending.length}</span> <span className="ml-1 text-xs font-normal text-neutral-500">보통 30초 뒤 자동 지급돼요</span></h2>
       <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
         {pending.map((r) => {
           const m = byId[r.user_id]
           return (
             <li key={r.id} className="flex flex-wrap items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{m?.name || "(이름 없음)"} <span className="font-normal text-neutral-400">{m?.company} · {m?.email}</span></p>
+                <p className="text-sm font-semibold">{r.manager || m?.name || "(이름 없음)"} <span className="font-normal text-neutral-400">{r.company || m?.company} · {r.phone || m?.phone} · {m?.email}</span></p>
                 <p className="mt-0.5 text-xs text-neutral-400">{new Date(r.created_at).toLocaleString("ko-KR")} · {r.amount}개 요청 · 지금 {m?.tokens ?? 0}개{r.message ? ` · “${r.message}”` : ""}</p>
               </div>
               <input type="number" min={1} max={1000} value={grant[r.id] ?? r.amount} onChange={(e) => setGrant((g) => ({ ...g, [r.id]: Math.max(1, Number(e.target.value) || 1) }))} className="w-20 rounded-lg bg-[#2a2a2a] px-2 py-1.5 text-sm" aria-label="지급 개수" />
@@ -297,7 +316,7 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
             </li>
           )
         })}
-        {!loading && pending.length === 0 && <li className="p-6 text-center text-sm text-neutral-500">기다리는 요청이 없어요</li>}
+        {!loading && pending.length === 0 && <li className="p-6 text-center text-sm text-neutral-500">지급을 기다리는 신청이 없어요</li>}
       </ul>
 
       <div className="mt-8 flex items-center gap-3">
@@ -319,11 +338,11 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
 
       {reqs.some((r) => r.status !== "pending") && (
         <>
-          <h2 className="mt-8 text-sm font-semibold text-neutral-300">처리한 요청</h2>
+          <h2 className="mt-8 text-sm font-semibold text-neutral-300">지급 기록</h2>
           <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c] text-xs">
             {reqs.filter((r) => r.status !== "pending").slice(0, 30).map((r) => (
               <li key={r.id} className="flex justify-between p-3 text-neutral-400">
-                <span>{byId[r.user_id]?.name || byId[r.user_id]?.email || "회원"} · {r.amount}개 요청</span>
+                <span>{r.manager || byId[r.user_id]?.name || byId[r.user_id]?.email || "회원"}{r.company ? ` (${r.company})` : ""} · {r.amount}개 신청{r.message ? " · 문의 있음" : ""}</span>
                 <span className={r.status === "approved" ? "text-emerald-400" : "text-red-400"}>{r.status === "approved" ? `${r.granted}개 지급` : "거절"} · {r.decided_at ? new Date(r.decided_at).toLocaleDateString("ko-KR") : ""}</span>
               </li>
             ))}

@@ -54,11 +54,11 @@ const TABS = ["제품", "봉제 공장", "회원 · 토큰", "방문자"] as con
 function AdminHome({ email, onLogout }: { email: string; onLogout: () => void }) {
   const [ok, setOk] = useState<boolean | null>(null)
   const [tab, setTab] = useState<(typeof TABS)[number]>("제품")
-  // 아직 처리하지 않은 토큰 신청 수 (1분마다 확인해서 탭에 빨간 숫자로 표시)
+  // 아직 확인하지 않은 토큰 신청·문의 수 (1분마다 확인해서 탭에 빨간 숫자로 표시)
   const [pending, setPending] = useState(0)
   useEffect(() => {
     if (!ok) return
-    const check = () => fetchAllRequests().then((rs) => setPending(rs.filter((r) => r.status === "pending").length)).catch(() => {})
+    const check = () => fetchAllRequests().then((rs) => setPending(rs.filter((r) => r.status === "pending" || (r.message && !r.checked)).length)).catch(() => {})
     check()
     const t = setInterval(check, 60000)
     return () => clearInterval(t)
@@ -94,7 +94,7 @@ function AdminHome({ email, onLogout }: { email: string; onLogout: () => void })
       </header>
       {pending > 0 && tab !== "회원 · 토큰" && (
         <button onClick={() => setTab("회원 · 토큰")} className="mt-5 flex w-full items-center justify-between rounded-xl bg-red-500/15 px-4 py-3 text-left text-sm text-red-200 hover:bg-red-500/20">
-          <span>🔔 새 토큰 신청이 <b className="text-white">{pending}건</b> 있어요</span>
+          <span>🔔 확인할 토큰 신청·문의가 <b className="text-white">{pending}건</b> 있어요</span>
           <span className="text-xs">확인하기 →</span>
         </button>
       )}
