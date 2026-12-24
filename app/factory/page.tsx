@@ -174,8 +174,11 @@ export default function FactoryPage() {
 
       {/* 소개 */}
       <section className="mx-auto max-w-6xl px-4 pb-4 pt-10 md:pt-14">
-        <h1 className="text-3xl font-bold md:text-4xl">봉제 공장 찾기</h1>
-        <IntroSlides />
+        {/* 지도 상자와 같은 폭으로 가운데 정렬 */}
+        <div className="mx-auto max-w-3xl">
+          <h1 className="text-3xl font-bold md:text-4xl">봉제 공장 찾기</h1>
+          <IntroSlides />
+        </div>
       </section>
 
       {/* 지도로 찾기 (업종 목록을 볼 때는 숨김) */}
@@ -303,7 +306,7 @@ function IntroSlides() {
     return () => ro.disconnect()
   }, [i])
   return (
-    <div className="mt-5 max-w-3xl overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+    <div className="mt-5 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
       <div role="tablist" className="flex gap-1 border-b border-neutral-100 p-1.5">
         {INTRO.map((s, k) => (
           <button key={s.tab} role="tab" aria-selected={k === i} onClick={() => setI(k)}
