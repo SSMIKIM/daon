@@ -193,8 +193,8 @@ export default function FactoryPage() {
           </div>
           {!isOverseas && <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
             <FactoryMap
-              onBack={nav.sido ? back : undefined}
-              backLabel={nav.sgg ? "뒤로가기" : "전국으로 찾기"}
+              onBack={nav.sido ? () => go({}) : undefined}
+              backLabel="전국으로 찾기"
               overseas={{ count: overseasCount, onClick: () => go({ sido: OVERSEAS.code }) }}
               sido={nav.sido}
               counts={counts}

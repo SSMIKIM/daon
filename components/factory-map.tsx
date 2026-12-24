@@ -7,12 +7,11 @@ import { type MapData, type MapRegion, loadMap, sidoName } from "@/lib/factory-m
  * 지도로 찾기
  * - sido 가 없으면 전국 시도 지도, 있으면 그 시도의 시군구 지도
  * - 마우스를 올리면 그 지역만 색이 바뀌고, 누르면 onPick 으로 알려줌 (다음 지도로)
- * - 지도 앱처럼 오른쪽 아래 +/− 버튼과 축척(예: 10km)으로 확대·축소, 확대하면 끌어서 이동
+ * - 오른쪽 아래 +/− 버튼으로 확대·축소, 확대하면 끌어서 이동
  *   (트랙패드 오므리기·Ctrl+스크롤·두 손가락으로도 확대·축소. 그냥 스크롤은 페이지가 내려가요)
  * - counts: 지역 이름 → 등록된 공장 수 (공장이 있는 곳은 조금 더 진하게)
  */
 const MAX_K = 6
-const STEPS = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000] // 축척 눈금 (m)
 
 export function FactoryMap({
   sido,
@@ -30,7 +29,7 @@ export function FactoryMap({
   /** 전국 지도 오른쪽 위 '해외 공장' 상자 (공장 수, 눌렀을 때) */
   overseas?: { count: number; onClick: () => void }
   onPick: (region: MapRegion) => void
-  /** 지도 왼쪽 위 되돌아가기 버튼 (시도 지도: '전국으로 찾기', 시군구를 고른 뒤: '뒤로가기') */
+  /** 지도 왼쪽 위 되돌아가기 버튼 (시도·시군구 지도: '전국으로 찾기' → 전국 지도) */
   onBack?: () => void
   backLabel?: string
 }) {
@@ -51,7 +50,7 @@ export function FactoryMap({
     loadMap(sido || "kr").then(setMap).catch((e) => setErr((e as Error).message))
   }, [sido])
 
-  // 지도 칸 크기 → 화면 배율 (축척 막대 길이 계산용)
+  // 지도 칸 크기 → 화면 배율 (끌어서 옮길 때 계산용)
   useEffect(() => {
     const el = svgRef.current
     if (!el || !map) return
@@ -167,13 +166,6 @@ export function FactoryMap({
   const main = map.regions.filter((r) => !r.inset)
   const inset = map.regions.filter((r) => r.inset)
 
-  // 축척: 화면 90px 안에 들어가는 가장 큰 눈금
-  const mpu = map.mpu || 0
-  const mPerPx = mpu / (k * px)
-  const step = mpu ? [...STEPS].reverse().find((m) => m / mPerPx <= 90) || STEPS[0] : 0
-  const barPx = step ? step / mPerPx : 0
-  const stepLabel = step >= 1000 ? `${step / 1000}km` : `${step}m`
-
   const label = (r: MapRegion, fs: number, scale: number) => {
     const n = counts[keyOf(r)] || 0
     const on = hover === r.code || r.name === selected
@@ -263,26 +255,12 @@ export function FactoryMap({
           {backLabel}
         </button>
       )}
-      {/* 오른쪽 아래: 축척 + 확대·축소 (지도 앱처럼) */}
+      {/* 오른쪽 아래: 확대·축소 */}
       <div className="absolute bottom-2 right-2 flex items-end gap-2">
-        {barPx > 0 && (
-          <div className="pointer-events-none mb-1 flex flex-col items-end rounded-md bg-white/85 px-1.5 pb-1 pt-0.5 backdrop-blur" aria-label={`축척 ${stepLabel}`}>
-            <span className="text-[11px] font-semibold text-neutral-700">{stepLabel}</span>
-            <span className="block h-1.5 border-x-2 border-b-2 border-neutral-700" style={{ width: barPx }} />
-          </div>
-        )}
         <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
           <button type="button" onClick={() => zoomAt(1.6)} disabled={k >= MAX_K} aria-label="확대" className="flex h-9 w-9 items-center justify-center text-lg font-semibold text-neutral-700 hover:bg-neutral-50 disabled:text-neutral-300">+</button>
           <span className="h-px bg-neutral-200" />
           <button type="button" onClick={() => zoomAt(1 / 1.6)} disabled={k <= 1} aria-label="축소" className="flex h-9 w-9 items-center justify-center text-lg font-semibold text-neutral-700 hover:bg-neutral-50 disabled:text-neutral-300">−</button>
-          {k > 1 && (
-            <>
-              <span className="h-px bg-neutral-200" />
-              <button type="button" onClick={() => setView({ k: 1, tx: 0, ty: 0 })} aria-label="처음 크기로" title="처음 크기로" className="flex h-9 w-9 items-center justify-center text-neutral-600 hover:bg-neutral-50">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
-              </button>
-            </>
-          )}
         </div>
       </div>
     </div>
