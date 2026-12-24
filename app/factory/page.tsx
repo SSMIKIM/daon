@@ -178,8 +178,8 @@ export default function FactoryPage() {
         <section className="mx-auto max-w-6xl px-4 pb-8">
           {/* 같은 높이 줄: 첫 화면은 제목, 들어가면 뒤로가기 버튼 (높이가 같아 화면이 흔들리지 않음) */}
           <div className="mx-auto flex h-10 max-w-3xl items-center justify-between gap-2">
-            {/* 첫 화면(서울)·전국은 제목, 더 들어가면 뒤로가기 (높이가 같아 화면이 흔들리지 않음) */}
-            {!nav.sgg ? <h2 className="whitespace-nowrap text-lg font-bold sm:text-xl">{nav.sido ? `${sidoNm} 지도` : "전국 지도"}</h2> : <BackButton onClick={back} />}
+            {/* 지금 보고 있는 위치 (전국 지도 → 서울 지도 → 서울 성북구) */}
+            <h2 className="min-w-0 truncate text-lg font-bold sm:text-xl">{isOverseas ? "해외 공장" : nav.sgg ? `${sidoNm} ${nav.sgg}` : nav.sido ? `${sidoNm} 지도` : "전국 지도"}</h2>
             <div className="flex shrink-0 items-center gap-2">
             <button onClick={() => setApplyOpen(true)}
               className="whitespace-nowrap rounded-full border border-neutral-300 bg-white px-3 py-2 text-[13px] font-semibold text-neutral-700 shadow-sm hover:bg-neutral-50 sm:px-4 sm:text-sm">
@@ -193,7 +193,8 @@ export default function FactoryPage() {
           </div>
           {!isOverseas && <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
             <FactoryMap
-              onAll={nav.sido && !nav.sgg ? () => go({}) : undefined}
+              onBack={nav.sido ? back : undefined}
+              backLabel={nav.sgg ? "뒤로가기" : "전국으로 찾기"}
               overseas={{ count: overseasCount, onClick: () => go({ sido: OVERSEAS.code }) }}
               sido={nav.sido}
               counts={counts}
@@ -207,7 +208,7 @@ export default function FactoryPage() {
       {/* 목록 (시도·시군구·업종을 골랐을 때) */}
       {showList && (
         <section className="mx-auto max-w-6xl px-4 pb-20">
-          {nav.cat && (
+          {(nav.cat || isOverseas) && (
             <div className="flex h-10 items-center">
               <BackButton onClick={back} />
             </div>
@@ -249,13 +250,10 @@ export default function FactoryPage() {
 /** 맨 위 안내: 홈페이지 '회사 안내'처럼 탭을 누르거나 옆으로 밀면 스르륵 넘어가요 */
 const INTRO: { tab: string; title: string; body: React.ReactNode }[] = [
   {
-    tab: "봉제 공장 찾기",
-    title: "젊은 브랜드와 숙련된 공장을 잇습니다",
+    tab: "필독",
+    title: "이용 전에 꼭 읽어 주세요",
     body: (
-      <>
-        <p>국내 봉제 공장에는 수십 년 동안 기술을 쌓아 온 숙련된 장인들이 있습니다. 하지만 새로 옷을 만들고 싶은 젊은 브랜드와 디자이너는 믿을 만한 공장을 찾기 어렵고, 공장은 새로운 거래처를 만날 길이 좁습니다.</p>
-        <p className="mt-2">다온쏘잉시스템은 오랫동안 봉제 현장과 함께하며 직접 확인한 공장들을 소개해, 두 세대가 자연스럽게 연결되도록 <b className="text-neutral-800">중간 다리 역할</b>을 하겠습니다. 지도에서 지역을 고르거나 업체명으로 나에게 맞는 공장을 찾아보세요.</p>
-      </>
+      <p>홈페이지에 게시된 모든 공장 정보는 참고용으로만 제공되며, 다온쏘잉시스템은 이를 통해 어떠한 금전적 이익도 취하지 않습니다. 이용자가 홈페이지의 정보를 이용하는 과정에서 공장과의 거래 등으로 발생한 금전적 손해나 그 밖의 문제에 대해 다온쏘잉시스템은 책임을 지지 않습니다.</p>
     ),
   },
   {
@@ -274,10 +272,13 @@ const INTRO: { tab: string; title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    tab: "필독",
-    title: "이용 전에 꼭 읽어 주세요",
+    tab: "봉제 공장 찾기",
+    title: "젊은 브랜드와 숙련된 공장을 잇습니다",
     body: (
-      <p>홈페이지에 게시된 모든 공장 정보는 참고용으로만 제공되며, 다온쏘잉시스템은 이를 통해 어떠한 금전적 이익도 취하지 않습니다. 이용자가 홈페이지의 정보를 이용하는 과정에서 공장과의 거래 등으로 발생한 금전적 손해나 그 밖의 문제에 대해 다온쏘잉시스템은 책임을 지지 않습니다.</p>
+      <>
+        <p>국내 봉제 공장에는 수십 년 동안 기술을 쌓아 온 숙련된 장인들이 있습니다. 하지만 새로 옷을 만들고 싶은 젊은 브랜드와 디자이너는 믿을 만한 공장을 찾기 어렵고, 공장은 새로운 거래처를 만날 길이 좁습니다.</p>
+        <p className="mt-2">다온쏘잉시스템은 오랫동안 봉제 현장과 함께하며 직접 확인한 공장들을 소개해, 두 세대가 자연스럽게 연결되도록 <b className="text-neutral-800">중간 다리 역할</b>을 하겠습니다. 지도에서 지역을 고르거나 업체명으로 나에게 맞는 공장을 찾아보세요.</p>
+      </>
     ),
   },
 ]
@@ -485,7 +486,7 @@ function L({ t, req, children }: { t: string; req?: boolean; children: React.Rea
 
 /** 공장 등록 신청: 공장 쪽에서 정보를 보내면 관리자가 확인하고 올려 줘요 */
 function ApplyModal({ me, onClose, say }: { me: Profile | null; onClose: () => void; say: (m: string) => void }) {
-  const [f, setF] = useState({ name: me?.company || "", manager: me?.name || "", phone: me?.phone || "", sido: "", sigungu: "", address: "", items: "", min_qty: "", career: "", clients: "", email: me?.email || "", description: "" })
+  const [f, setF] = useState({ name: me?.company || "", manager: me?.name || "", phone: me?.phone || "", sido: "", sigungu: "", address: "", items: "", min_qty: "", career: "", clients: "", email: "", description: "" })
   const [imgs, setImgs] = useState<string[]>([])
   const [uploading, setUploading] = useState("")
   const [busy, setBusy] = useState(false)

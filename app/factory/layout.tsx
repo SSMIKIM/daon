@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import type React from "react"
 import { headers } from "next/headers"
 import { SoonGate } from "@/components/soon-gate"
-import { FloatingContact } from "@/components/floating-contact"
 
 export const metadata: Metadata = {
   title: "봉제 공장 찾기 | 다온쏘잉시스템",
@@ -17,10 +16,6 @@ const OPEN = false
 export default async function FactoryLayout({ children }: { children: React.ReactNode }) {
   const host = (await headers()).get("host") || ""
   const page = !OPEN && /daonsewing\.com$/i.test(host.split(":")[0]) ? <SoonGate>{children}</SoonGate> : children
-  return (
-    <>
-      {page}
-      <FloatingContact />
-    </>
-  )
+  // 봉제 공장 페이지에는 오른쪽 아래 카톡·전화 버튼을 띄우지 않음
+  return page
 }

@@ -20,7 +20,8 @@ export function FactoryMap({
   selected = "",
   onPick,
   overseas,
-  onAll,
+  onBack,
+  backLabel = "뒤로가기",
 }: {
   sido: string
   counts: Record<string, number>
@@ -29,8 +30,9 @@ export function FactoryMap({
   /** 전국 지도 오른쪽 위 '해외 공장' 상자 (공장 수, 눌렀을 때) */
   overseas?: { count: number; onClick: () => void }
   onPick: (region: MapRegion) => void
-  /** 시도 지도 왼쪽 위 '전국으로 찾기' 버튼 */
-  onAll?: () => void
+  /** 지도 왼쪽 위 되돌아가기 버튼 (시도 지도: '전국으로 찾기', 시군구를 고른 뒤: '뒤로가기') */
+  onBack?: () => void
+  backLabel?: string
 }) {
   const [map, setMap] = useState<MapData | null>(null)
   const [err, setErr] = useState("")
@@ -160,7 +162,6 @@ export function FactoryMap({
     const t = 0.35 + 0.65 * (n / max)
     return `rgba(47, 143, 131, ${t.toFixed(2)})`
   }
-  const hovered = map.regions.find((r) => r.code === hover)
   const fontSize = sido ? (map.regions.length > 20 ? 11 : 13) : 13
   const { k, tx, ty } = view
   const main = map.regions.filter((r) => !r.inset)
@@ -192,8 +193,6 @@ export function FactoryMap({
     )
   }
 
-  // 전국 지도 오른쪽 위 '해외 공장' 상자 (울릉군 상자와 같은 모양)
-  const OB = { x: map.w - 148, y: 14, w: 134, h: 124 }
   const ovOn = hover === "__overseas"
 
   return (
@@ -216,6 +215,13 @@ export function FactoryMap({
           {/* 시군구 경계는 굵은 흰 선으로 한 번 더 */}
           {map.lines && main.map((r) => <path key={`o-${r.code}`} d={r.d} fill="none" stroke="#ffffff" strokeWidth={2.4} vectorEffect="non-scaling-stroke" strokeLinejoin="round" pointerEvents="none" />)}
           {main.map((r) => label(r, fontSize, k))}
+          {/* 독도 (전국 지도: 울릉도 오른쪽 아래) */}
+          {!sido && (
+            <g pointerEvents="none">
+              <path d="M590.2 224.6l1.6-1.4 1.5 1.2-.4 1.8-2 .3z M594.6 225.4l1.2-1 1.3.9-.5 1.5-1.6.1z" fill="#c9d0db" stroke="#9aa5b4" strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
+              <text x={593} y={233 + 2 / k} textAnchor="middle" dominantBaseline="hanging" fontSize={10 / k} fontWeight={700} fill="#3f3f46" stroke="#ffffff" strokeWidth={3 / k} paintOrder="stroke">독도</text>
+            </g>
+          )}
         </g>
 
         {/* 섬 지역 상자 (울릉군·옹진군): 확대와 상관없이 그대로 */}
@@ -230,38 +236,33 @@ export function FactoryMap({
             onMouseEnter={() => setHover(r.code)} onMouseLeave={() => setHover(null)} onClick={() => pick(r)} />
         ))}
         {inset.map((r) => label(r, fontSize, 1))}
-
-        {/* 전국 지도: 오른쪽 위 '해외 공장' 상자 */}
-        {!sido && overseas && (
-          <g className="cursor-pointer" onClick={overseas.onClick} onMouseEnter={() => setHover("__overseas")} onMouseLeave={() => setHover(null)}>
-            <rect x={OB.x} y={OB.y} width={OB.w} height={OB.h} rx={10} fill="#f5f6f8" stroke={ovOn ? "#396fb7" : "#d4d4d8"} strokeWidth={ovOn ? 2 : 1} />
-            {/* 지구본 모양 */}
-            <g transform={`translate(${OB.x + OB.w / 2} ${OB.y + 50})`} pointerEvents="none">
-              <circle r={32} fill={ovOn ? "#396fb7" : overseas.count ? "rgba(47, 143, 131, 0.55)" : "#e4e8ef"} stroke="#ffffff" strokeWidth={1.5} />
-              <ellipse rx={13} ry={32} fill="none" stroke="#ffffff" strokeWidth={1.3} />
-              <path d="M-32 0H32M-28 -15H28M-28 15H28M0 -32V32" fill="none" stroke="#ffffff" strokeWidth={1.3} />
-            </g>
-            <text x={OB.x + OB.w / 2} y={OB.y + OB.h - 22} textAnchor="middle" fontSize={13} fontWeight={700} fill={ovOn ? "#396fb7" : "#27272a"} pointerEvents="none">해외 공장</text>
-            <text x={OB.x + OB.w / 2} y={OB.y + OB.h - 7} textAnchor="middle" fontSize={11} fontWeight={700} fill="#0f5e55" pointerEvents="none">{overseas.count}곳</text>
-          </g>
+        {sido === "47" && map.box && (
+          <text x={696.5} y={50} textAnchor="middle" dominantBaseline="hanging" fontSize={10} fontWeight={700} fill="#3f3f46" stroke="#ffffff" strokeWidth={3} paintOrder="stroke" pointerEvents="none">독도</text>
         )}
+
       </svg>
 
-      {/* 시도 지도: 왼쪽 위 '전국으로 찾기' */}
-      {sido && onAll && (
-        <button type="button" onClick={onAll}
-          className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-[#396fb7]/40 bg-white px-3.5 py-2 text-sm font-semibold text-[#396fb7] shadow-sm transition hover:bg-[#396fb7] hover:text-white">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M15 18l-6-6 6-6" /></svg>
-          전국으로 찾기
+      {/* 전국 지도: 오른쪽 위 구석 '해외 공장' 상자 (울릉군 상자처럼) */}
+      {!sido && overseas && (
+        <button type="button" onClick={overseas.onClick} onMouseEnter={() => setHover("__overseas")} onMouseLeave={() => setHover(null)}
+          className={`absolute right-1 top-1 z-10 flex w-[68px] flex-col items-center rounded-lg border bg-[#f5f6f8] px-1 pb-1 pt-1.5 transition ${ovOn ? "border-[#396fb7]" : "border-neutral-300"}`}>
+          <svg viewBox="-16 -16 32 32" className="h-7 w-7" aria-hidden>
+            <circle r={15} fill={ovOn ? "#396fb7" : overseas.count ? "rgba(47, 143, 131, 0.55)" : "#d9dee6"} />
+            <ellipse rx={6} ry={15} fill="none" stroke="#ffffff" strokeWidth={1.2} />
+            <path d="M-15 0H15M-13 -7H13M-13 7H13M0 -15V15" fill="none" stroke="#ffffff" strokeWidth={1.2} />
+          </svg>
+          <span className={`mt-0.5 text-[11px] font-bold leading-tight ${ovOn ? "text-[#396fb7]" : "text-neutral-800"}`}>해외 공장</span>
+          <span className="text-[10px] font-bold leading-tight text-[#0f5e55]">{overseas.count}곳</span>
         </button>
       )}
-      {/* 지금 가리키는 지역 */}
-      {(!(sido && onAll) || hovered) && (
-        <div className={`pointer-events-none absolute top-3 rounded-full ${sido && onAll ? "right-3" : "left-3"} border border-neutral-200 bg-white/90 px-3 py-1.5 text-xs text-neutral-700 shadow-sm backdrop-blur`}>
-          {ovOn ? <>해외 · 공장 <b className="text-[#2f8f83]">{overseas?.count || 0}</b>곳</> : hovered ? <>{hovered.full || hovered.name} · 공장 <b className="text-[#2f8f83]">{counts[keyOf(hovered)] || 0}</b>곳</> : sido ? "시군구를 눌러 공장 목록을 보세요" : "지역을 눌러 들어가 보세요"}
-        </div>
+      {/* 왼쪽 위: 되돌아가기 (이 버튼 하나만) */}
+      {onBack && (
+        <button type="button" onClick={onBack}
+          className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-[#396fb7]/40 bg-white px-3.5 py-2 text-sm font-semibold text-[#396fb7] shadow-sm transition hover:bg-[#396fb7] hover:text-white">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M15 18l-6-6 6-6" /></svg>
+          {backLabel}
+        </button>
       )}
-
       {/* 오른쪽 아래: 축척 + 확대·축소 (지도 앱처럼) */}
       <div className="absolute bottom-2 right-2 flex items-end gap-2">
         {barPx > 0 && (
