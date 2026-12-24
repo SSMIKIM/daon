@@ -77,8 +77,6 @@ export type SocialProvider = "google" | "kakao" | "custom:naver"
 export function socialLoginUrl(provider: SocialProvider, next = "/factory") {
   const back = `${window.location.origin}/factory/login?next=${encodeURIComponent(next)}`
   const q = new URLSearchParams({ provider, redirect_to: back })
-  // 카카오: 사업자 등록 전에는 이메일을 받을 수 없어서 닉네임·사진만 요청
-  if (provider === "kakao") q.set("scopes", "profile_nickname profile_image")
   return `${SUPABASE_URL}/auth/v1/authorize?${q}`
 }
 
