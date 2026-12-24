@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { getSession, oauthErrorFromUrl, sessionFromUrl, signIn, socialLoginUrl, type SocialProvider } from "@/lib/supabase"
 import { inputCls } from "@/components/factory-shell"
 
-/* 간편 로그인 버튼 (구글 → 카카오 → 네이버). 처음이면 자동으로 가입돼요. */
+/* 간편 로그인 버튼 (구글 → 카카오 → 네이버) + 이메일 로그인 (항상 펼쳐 둠) */
 
 // 아직 설정이 안 끝난 곳은 false (버튼은 보이지만 '준비중')
 const READY: Record<SocialProvider, boolean> = { google: true, kakao: true, "custom:naver": true }
@@ -52,7 +52,6 @@ function safeNext(n: string | null) {
 export function SocialLogin() {
   const [next, setNext] = useState("/factory")
   const [err, setErr] = useState("")
-  const [showEmail, setShowEmail] = useState(false)
   const [email, setEmail] = useState("")
   const [pw, setPw] = useState("")
   const [busy, setBusy] = useState(false)
@@ -88,17 +87,11 @@ export function SocialLogin() {
         ))}
       </div>
       {err && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{err}</p>}
-      <p className="mt-6 text-center text-xs leading-relaxed text-neutral-500">
-        처음이면 자동으로 회원가입돼요. 가입하면 <b className="text-neutral-700">토큰 1개</b>를 드려요.<br />
-        처음 로그인할 때 약관 동의와 연락처를 한 번만 받아요.
-      </p>
 
       {/* 예전에 이메일로 가입한 회원용 */}
-      <div className="mt-8 border-t border-neutral-200 pt-4 text-center">
-        <button type="button" onClick={() => setShowEmail((v) => !v)} className="text-xs text-neutral-400 underline-offset-2 hover:underline">
-          이메일 계정으로 로그인 {showEmail ? "▲" : "▼"}
-        </button>
-        {showEmail && (
+      <div className="mt-8 border-t border-neutral-200 pt-5">
+        <p className="text-center text-sm font-semibold text-neutral-600">이메일 계정으로 로그인</p>
+        {(
           <form onSubmit={emailLogin} className="mt-4 space-y-3 text-left">
             <label className="block text-sm text-neutral-700">이메일
               <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
