@@ -464,6 +464,13 @@ export const fetchAllRequests = () => authGet<TokenRequest[]>(`/rest/v1/token_re
 export const decideRequest = (id: number, approve: boolean, amount: number) =>
   rpc("decide_token_request", { p_id: id, p_approve: approve, p_amount: amount })
 export const setTokens = (userId: string, tokens: number) => rpc("admin_set_tokens", { p_user: userId, p_tokens: tokens })
+/** 관리자가 회원 탈퇴시키기 (회원 정보·토큰·열람 기록 모두 삭제) */
+export const adminDeleteUser = (userId: string) => rpc("admin_delete_user", { p_user: userId })
+/** 회원 스스로 탈퇴 (탈퇴 후 로그아웃) */
+export async function deleteMyAccount() {
+  await rpc("delete_my_account")
+  signOut()
+}
 
 /* ───────── 유튜브 주소 → 영상 ID ───────── */
 export function youtubeId(v: string) {

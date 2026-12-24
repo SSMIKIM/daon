@@ -19,6 +19,7 @@ import {
   sessionFromUrl,
   signOut,
   unlockContact,
+  deleteMyAccount,
 } from "@/lib/supabase"
 import { CATEGORIES, OVERSEAS, SIDO, sidoName } from "@/lib/factory-meta"
 
@@ -40,6 +41,9 @@ export default function FactoryPage() {
   // 지금 보고 있는 곳: sido(시도 코드), sgg(시군구 이름), cat(업종) — 주소 ?sido=11&sgg=종로구&cat=직기 와 같이 움직여요
   const [nav, setNav] = useState<{ sido: string; sgg: string; cat: string }>({ sido: "", sgg: "", cat: "" })
   const [q, setQ] = useState("")
+  const [infoOpen, setInfoOpen] = useState(false)
+  // 시·군·구를 누르면 아래 공장 목록으로 자동으로 내려감
+  const scrollReq = useRef(false)
   const [reqOpen, setReqOpen] = useState(false)
   const [applyOpen, setApplyOpen] = useState(false)
   // 공장 목록은 한 페이지에 10곳씩
@@ -66,6 +70,13 @@ export default function FactoryPage() {
     fetchFactories().then(setFactories).catch((e) => say((e as Error).message)).finally(() => setLoading(false))
     loadMe()
   }, [loadMe])
+
+  useEffect(() => {
+    if (!scrollReq.current || !nav.sgg) return
+    scrollReq.current = false
+    const t = setTimeout(() => document.getElementById("factory-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80)
+    return () => clearTimeout(t)
+  }, [nav.sgg])
 
   // 주소창 ↔ 화면 상태 맞추기 (링크 공유, 뒤로가기 지원)
   useEffect(() => {
@@ -142,7 +153,9 @@ export default function FactoryPage() {
     <>
       {me ? (
               <>
-                <span className="hidden text-neutral-600 md:inline">{me.name || me.email}</span>
+                <button onClick={() => setInfoOpen(true)} className="rounded-full px-3 py-1.5 text-neutral-600 hover:bg-neutral-100">
+                  <span className="hidden md:inline">{me.name || me.email} · </span>내 정보
+                </button>
                 <button onClick={() => setReqOpen(true)} className="rounded-full bg-neutral-100 px-3 py-1.5 hover:bg-neutral-200">
                   토큰 <b className="text-[#396fb7]">{me.tokens}</b>개
                 </button>
@@ -199,7 +212,7 @@ export default function FactoryPage() {
               sido={nav.sido}
               counts={counts}
               selected={nav.sgg}
-              onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
+              onPick={(r) => { if (nav.sido) { scrollReq.current = true; go({ sido: nav.sido, sgg: r.name }) } else go({ sido: r.code }) }}
             />
           </div>}
           {/* 지도 바로 아래 안내 (작은 글씨) */}
@@ -211,7 +224,7 @@ export default function FactoryPage() {
 
       {/* 목록 (시도·시군구·업종을 골랐을 때) */}
       {showList && (
-        <section className="mx-auto max-w-6xl px-4 pb-20">
+        <section id="factory-results" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20">
           {(nav.cat || isOverseas) && (
             <div className="flex h-10 items-center">
               <BackButton onClick={back} />
@@ -244,6 +257,10 @@ export default function FactoryPage() {
         <AgreeModal me={me} onDone={() => { say("가입을 마쳤어요. 토큰 1개를 드렸어요"); loadMe() }} onCancel={() => { signOut(); setMe(null); setContacts({}) }} />
       )}
       {applyOpen && <ApplyModal me={me} onClose={() => setApplyOpen(false)} say={say} />}
+      {infoOpen && me && (
+        <MyInfoModal me={me} onClose={() => setInfoOpen(false)}
+          onDeleted={() => { setInfoOpen(false); setMe(null); setContacts({}); say("탈퇴했어요. 그동안 이용해 주셔서 감사합니다") }} say={say} />
+      )}
       {reqOpen && me && <RequestModal me={me} onClose={() => setReqOpen(false)} say={say} onGranted={loadMe} />}
       <SiteTabBar current="factory" />
       {toast && <div className="fixed bottom-24 min-[901px]:bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
@@ -454,7 +471,7 @@ function LockIcon() {
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
       <div onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 text-neutral-900 shadow-xl sm:rounded-2xl">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
@@ -706,6 +723,48 @@ function RequestModal({ me, onClose, say, onGranted }: { me: Profile; onClose: (
             ))}
           </ul>
         </div>
+      )}
+    </Modal>
+  )
+}
+
+/** 내 정보 + 회원 탈퇴 */
+function MyInfoModal({ me, onClose, onDeleted, say }: { me: Profile; onClose: () => void; onDeleted: () => void; say: (m: string) => void }) {
+  const [step, setStep] = useState<"info" | "confirm">("info")
+  const [busy, setBusy] = useState(false)
+  const del = async () => {
+    setBusy(true)
+    try { await deleteMyAccount(); onDeleted() } catch (e) { say((e as Error).message) } finally { setBusy(false) }
+  }
+  const Row = ({ k, v }: { k: string; v: string }) => (
+    <div className="flex gap-3 py-2 text-sm"><span className="w-16 shrink-0 text-neutral-500">{k}</span><span className="min-w-0 break-all">{v || "-"}</span></div>
+  )
+  return (
+    <Modal title={step === "info" ? "내 정보" : "회원 탈퇴"} onClose={onClose}>
+      {step === "info" ? (
+        <>
+          <div className="divide-y divide-neutral-100">
+            <Row k="이름" v={me.name} />
+            <Row k="회사명" v={me.company} />
+            <Row k="휴대전화" v={me.phone} />
+            <Row k="이메일" v={me.email} />
+            <Row k="토큰" v={`${me.tokens}개`} />
+          </div>
+          <button onClick={() => setStep("confirm")} className="mt-6 text-xs text-neutral-400 underline underline-offset-2 hover:text-red-500">회원 탈퇴</button>
+        </>
+      ) : (
+        <>
+          <p className="text-sm leading-relaxed text-neutral-700">탈퇴하면 아래 내용이 <b className="text-red-600">모두 지워지고 되돌릴 수 없어요.</b></p>
+          <ul className="mt-3 space-y-1 rounded-xl bg-neutral-50 p-4 text-sm text-neutral-600">
+            <li>· 회원 정보 (이름, 회사명, 연락처, 이메일)</li>
+            <li>· 남은 토큰 <b className="text-neutral-800">{me.tokens}개</b></li>
+            <li>· 열람한 공장 연락처 기록과 토큰 신청 기록</li>
+          </ul>
+          <div className="mt-6 flex gap-2">
+            <button onClick={() => setStep("info")} className="flex-1 rounded-lg border border-neutral-200 py-3 text-sm font-semibold">취소</button>
+            <button onClick={del} disabled={busy} className="flex-1 rounded-lg bg-red-600 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60">{busy ? "탈퇴하는 중…" : "탈퇴하기"}</button>
+          </div>
+        </>
       )}
     </Modal>
   )

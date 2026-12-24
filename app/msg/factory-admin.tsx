@@ -21,6 +21,7 @@ import {
   fetchMyContacts,
   saveFactoryContact,
   setTokens,
+  adminDeleteUser,
   updateFactory,
   uploadImage,
 } from "@/lib/supabase"
@@ -324,6 +325,11 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
     try { await setTokens(m.id, n); say("바꿨어요"); load() } catch (e) { fail(e) }
   }
 
+  const remove = async (m: Profile) => {
+    if (!confirm(`${m.name || m.email}님을 탈퇴시킬까요?\n\n회원 정보, 남은 토큰, 연락처 열람 기록, 토큰 신청 기록이 모두 지워지고 되돌릴 수 없어요.`)) return
+    try { await adminDeleteUser(m.id); say("탈퇴시켰어요"); load() } catch (e) { fail(e) }
+  }
+
   return (
     <>
       <h2 className="mt-6 text-sm font-semibold text-neutral-300">새 문의 <span className="text-red-400">{inquiries.length}</span> <span className="ml-1 text-xs font-normal text-neutral-500">토큰 신청 때 남긴 '기타 문의'</span></h2>
@@ -373,6 +379,7 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
             </div>
             <span className="text-sm">토큰 <b className="text-[#6fa0e8]">{m.tokens}</b></span>
             <button onClick={() => edit(m)} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">토큰 바꾸기</button>
+            <button onClick={() => remove(m)} className="rounded-lg bg-red-500/10 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/20">탈퇴</button>
           </li>
         ))}
       </ul>
