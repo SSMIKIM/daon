@@ -90,7 +90,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
   const fromApp = (a: FactoryApplication) => setEditing({
     id: null,
     appId: a.id,
-    data: { ...EMPTY, name: a.name, sido: a.sido, sigungu: a.sigungu, items: a.items, min_qty: a.min_qty, career: a.career, clients: a.clients, description: a.description },
+    data: { ...EMPTY, name: a.name, sido: a.sido, sigungu: a.sigungu, items: a.items, min_qty: a.min_qty, career: a.career, clients: a.clients, description: a.description, images: a.images || [] },
     c: { manager: a.manager, phone: a.phone, email: a.email, address: a.address },
   })
   const closeApp = async (a: FactoryApplication) => {
@@ -108,9 +108,10 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
               <li key={a.id} className="flex flex-wrap items-start gap-3 p-4">
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-semibold">{a.name} <span className="font-normal text-neutral-400">{a.sido} {a.sigungu}</span></p>
-                  <p className="mt-0.5 text-xs text-neutral-400">{a.manager} · <a href={`tel:${a.phone}`} className="text-[#6fa0e8]">{a.phone}</a>{a.email ? ` · ${a.email}` : ""} · {new Date(a.created_at).toLocaleString("ko-KR")}</p>
+                  <p className="mt-0.5 text-xs text-neutral-400">{a.manager} · <a href={`tel:${a.phone}`} className="text-[#6fa0e8]">{a.phone}</a>{a.email ? ` · ${a.email}` : ""} · {a.address} · {new Date(a.created_at).toLocaleString("ko-KR")}</p>
                   <p className="mt-1.5 text-xs text-neutral-300">주력 {a.items}{a.min_qty ? ` · 최소 ${a.min_qty}` : ""}{a.career ? ` · 경력 ${a.career}` : ""}{a.clients ? ` · 거래처 ${a.clients}` : ""}</p>
                   {a.description && <p className="mt-1.5 whitespace-pre-wrap rounded-lg bg-[#262626] px-3 py-2 text-xs text-neutral-300">{a.description}</p>}
+                  {a.images?.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{a.images.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="" className="h-16 w-16 rounded-md object-cover" /></a>)}</div>}
                 </div>
                 <div className="flex gap-1.5">
                   <button onClick={() => fromApp(a)} className="rounded-lg bg-[#396fb7] px-3 py-1.5 text-xs font-semibold hover:bg-[#2f5f9f]">공장으로 만들기</button>

@@ -14,6 +14,7 @@ import {
   getSession,
   requestTokens,
   applyFactory,
+  uploadApplicationImage,
   claimTokens,
   sessionFromUrl,
   signOut,
@@ -28,6 +29,7 @@ const PER_PAGE = 10
 import { FactoryMap } from "@/components/factory-map"
 import { PhotoSlider } from "@/components/photo-slider"
 import { AgreeModal } from "@/components/agree-modal"
+import { shrink } from "@/lib/image"
 import { SiteTabBar, SiteTopBar } from "@/components/site-nav"
 
 const field = "mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20"
@@ -192,7 +194,7 @@ export default function FactoryPage() {
             {/* 첫 화면(서울)·전국은 제목, 더 들어가면 뒤로가기 (높이가 같아 화면이 흔들리지 않음) */}
             {!nav.sgg ? <h2 className="text-xl font-bold">{nav.sido ? `${sidoNm} 지도` : "전국 지도"}</h2> : <BackButton onClick={back} />}
             <div className="flex shrink-0 items-center gap-2">
-            <button onClick={() => (me ? setApplyOpen(true) : (window.location.href = loginHref()))}
+            <button onClick={() => setApplyOpen(true)}
               className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 shadow-sm hover:bg-neutral-50">
               공장 등록
             </button>
@@ -230,12 +232,6 @@ export default function FactoryPage() {
             <span className="text-sm text-neutral-500">{loading ? "불러오는 중…" : `${list.length}곳`}</span>
           </div>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
-              <button onClick={() => go({ sido: nav.sido, sgg: nav.sgg })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${!nav.cat ? "bg-[#396fb7] text-white" : "border border-neutral-200 bg-white text-neutral-600"}`}>전체 업종</button>
-              {CATEGORIES.map((c) => (
-                <button key={c.name} onClick={() => go({ sido: nav.sido, sgg: nav.sgg, cat: c.name })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${nav.cat === c.name ? "bg-[#396fb7] text-white" : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"}`}>{c.emoji} {c.name}</button>
-              ))}
-            </div>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="업체명으로 검색" className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20 sm:ml-auto sm:max-w-xs" />
           </div>
           {!loading && list.length === 0 ? (
@@ -254,7 +250,7 @@ export default function FactoryPage() {
       {me && !me.agreed_at && (
         <AgreeModal me={me} onDone={() => { say("가입을 마쳤어요. 토큰 1개를 드렸어요"); loadMe() }} onCancel={() => { signOut(); setMe(null); setContacts({}) }} />
       )}
-      {applyOpen && me && <ApplyModal me={me} onClose={() => setApplyOpen(false)} say={say} />}
+      {applyOpen && <ApplyModal me={me} onClose={() => setApplyOpen(false)} say={say} />}
       {reqOpen && me && <RequestModal me={me} onClose={() => setReqOpen(false)} say={say} onGranted={loadMe} />}
       <SiteTabBar current="factory" />
       {toast && <div className="fixed bottom-24 min-[901px]:bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
@@ -413,17 +409,40 @@ function L({ t, req, children }: { t: string; req?: boolean; children: React.Rea
 }
 
 /** 공장 등록 신청: 공장 쪽에서 정보를 보내면 관리자가 확인하고 올려 줘요 */
-function ApplyModal({ me, onClose, say }: { me: Profile; onClose: () => void; say: (m: string) => void }) {
-  const [f, setF] = useState({ name: me.company || "", manager: me.name || "", phone: me.phone || "", email: me.email || "", sido: "", sigungu: "", address: "", items: "", min_qty: "", career: "", clients: "", description: "" })
+function ApplyModal({ me, onClose, say }: { me: Profile | null; onClose: () => void; say: (m: string) => void }) {
+  const [f, setF] = useState({ name: me?.company || "", manager: me?.name || "", phone: me?.phone || "", sido: "", sigungu: "", address: "", items: "", min_qty: "", career: "", clients: "", email: me?.email || "", description: "" })
+  const [imgs, setImgs] = useState<string[]>([])
+  const [uploading, setUploading] = useState("")
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const fmtPhone = (v: string) => {
+    const d = v.replace(/\D/g, "").slice(0, 11)
+    return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`
+  }
+  const addPhotos = async (files: FileList | null) => {
+    if (!files?.length) return
+    const list = Array.from(files).slice(0, 10 - imgs.length)
+    for (let i = 0; i < list.length; i++) {
+      setUploading(`사진 올리는 중… (${i + 1}/${list.length})`)
+      try {
+        const url = await uploadApplicationImage(await shrink(list[i]))
+        setImgs((a) => [...a, url])
+      } catch (e) { say((e as Error).message) }
+    }
+    setUploading("")
+  }
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!f.name.trim() || !f.manager.trim() || f.phone.replace(/\D/g, "").length < 9 || !f.sido || !f.items.trim()) return say("필수 칸(*)을 모두 입력해 주세요")
+    const need: [string, string][] = [["업체명", f.name], ["대표자(담당자)", f.manager], ["시·도", f.sido], [f.sido === OVERSEAS.name ? "나라" : "시·군·구", f.sigungu], ["나머지 주소", f.address], ["주력 생산품", f.items]]
+    const miss = need.find(([, v]) => !v.trim())
+    if (miss) return say(`${miss[0]}을(를) 입력해 주세요`)
+    if (f.phone.replace(/\D/g, "").length < 9) return say("연락처를 확인해 주세요")
+    if (uploading) return say("사진을 올리는 중이에요. 잠시만 기다려 주세요")
     setBusy(true)
     try {
-      await applyFactory(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])) as typeof f)
+      const clean = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])) as typeof f
+      await applyFactory({ ...clean, images: imgs })
       setDone(true)
     } catch (x) { say((x as Error).message) } finally { setBusy(false) }
   }
@@ -438,14 +457,16 @@ function ApplyModal({ me, onClose, say }: { me: Profile; onClose: () => void; sa
       ) : (
         <form onSubmit={submit} className="mt-3 space-y-3">
           <p className="rounded-xl bg-neutral-50 px-4 py-3 text-[13px] leading-relaxed text-neutral-600">
-            공장 정보를 보내 주시면 확인 후 홈페이지에 무료로 올려 드려요. 대표자·연락처·상세 주소는 <b className="text-neutral-800">토큰을 사용한 회원에게만</b> 공개돼요. 공장 사진은 등록 뒤 연락드려 받을게요.
+            회원가입 없이 누구나 신청할 수 있어요. 공장 정보를 보내 주시면 확인 후 홈페이지에 <b className="text-neutral-800">무료로</b> 올려 드려요.
+            대표자·연락처·상세 주소는 <b className="text-neutral-800">토큰을 사용한 회원에게만</b> 공개돼요.
           </p>
+
+          <p className="pt-1 text-sm font-bold">필수 정보</p>
           <L t="업체명" req><input value={f.name} onChange={set("name")} className={field} /></L>
           <div className="grid grid-cols-2 gap-3">
             <L t="대표자(담당자)" req><input value={f.manager} onChange={set("manager")} className={field} /></L>
-            <L t="연락처" req><input value={f.phone} onChange={set("phone")} inputMode="tel" placeholder="010-0000-0000" className={field} /></L>
+            <L t="연락처" req><input value={f.phone} onChange={(e) => setF((x) => ({ ...x, phone: fmtPhone(e.target.value) }))} inputMode="tel" placeholder="010-0000-0000" className={field} /></L>
           </div>
-          <L t="이메일"><input type="email" value={f.email} onChange={set("email")} className={field} /></L>
           <div className="grid grid-cols-2 gap-3">
             <L t="시·도" req>
               <select value={f.sido} onChange={set("sido")} className={field}>
@@ -454,17 +475,39 @@ function ApplyModal({ me, onClose, say }: { me: Profile; onClose: () => void; sa
                 <option value={OVERSEAS.name}>{OVERSEAS.name}</option>
               </select>
             </L>
-            <L t={f.sido === OVERSEAS.name ? "나라" : "시·군·구"}><input value={f.sigungu} onChange={set("sigungu")} placeholder={f.sido === OVERSEAS.name ? "예: 베트남" : "예: 중랑구"} className={field} /></L>
+            <L t={f.sido === OVERSEAS.name ? "나라" : "시·군·구"} req><input value={f.sigungu} onChange={set("sigungu")} placeholder={f.sido === OVERSEAS.name ? "예: 베트남" : "예: 중랑구"} className={field} /></L>
           </div>
-          <L t="나머지 주소"><input value={f.address} onChange={set("address")} className={field} /></L>
+          <L t="나머지 주소" req><input value={f.address} onChange={set("address")} placeholder="도로명, 건물, 층·호수" className={field} /></L>
           <L t="주력 생산품" req><input value={f.items} onChange={set("items")} placeholder="예: 맨투맨, 후드티, 트레이닝복" className={field} /></L>
+
+          <p className="pt-3 text-sm font-bold">공장 사진 <span className="text-xs font-normal text-neutral-400">(선택 · 최대 10장)</span></p>
+          <div className="grid grid-cols-4 gap-2">
+            {imgs.map((u, i) => (
+              <div key={u} className="relative aspect-square overflow-hidden rounded-lg bg-neutral-100">
+                <img src={u} alt={`공장 사진 ${i + 1}`} className="h-full w-full object-cover" />
+                <button type="button" onClick={() => setImgs((a) => a.filter((x) => x !== u))} aria-label="사진 빼기" className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-xs text-white">✕</button>
+                {i === 0 && <span className="absolute bottom-1 left-1 rounded bg-[#396fb7] px-1.5 py-0.5 text-[10px] font-semibold text-white">대표</span>}
+              </div>
+            ))}
+            {imgs.length < 10 && (
+              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-neutral-300 text-neutral-400 hover:border-[#396fb7] hover:text-[#396fb7]">
+                <span className="text-2xl leading-none">+</span>
+                <span className="text-[11px]">사진 추가</span>
+                <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addPhotos(e.target.files); e.target.value = "" }} />
+              </label>
+            )}
+          </div>
+          {uploading && <p className="text-xs text-[#396fb7]">{uploading}</p>}
+
+          <p className="pt-3 text-sm font-bold">추가 정보 <span className="text-xs font-normal text-neutral-400">(선택)</span></p>
           <div className="grid grid-cols-2 gap-3">
             <L t="최소 수량"><input value={f.min_qty} onChange={set("min_qty")} placeholder="예: 200장" className={field} /></L>
             <L t="경력"><input value={f.career} onChange={set("career")} placeholder="예: 20년" className={field} /></L>
           </div>
           <L t="주 거래처"><input value={f.clients} onChange={set("clients")} className={field} /></L>
+          <L t="이메일"><input type="email" value={f.email} onChange={set("email")} className={field} /></L>
           <L t="공장 소개"><textarea rows={4} value={f.description} onChange={set("description")} placeholder="보유 설비, 강점, 작업 가능 품목 등" className={field} /></L>
-          <button disabled={busy} className="w-full rounded-lg bg-[#396fb7] py-3 text-sm font-semibold text-white hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "보내는 중…" : "등록 신청하기"}</button>
+          <button disabled={busy || !!uploading} className="w-full rounded-lg bg-[#396fb7] py-3 text-sm font-semibold text-white hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "보내는 중…" : "등록 신청하기"}</button>
         </form>
       )}
     </Modal>

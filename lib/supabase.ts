@@ -417,23 +417,37 @@ export interface FactoryApplication {
   career: string
   clients: string
   description: string
+  /** 신청 때 올린 사진들 */
+  images: string[]
   status: "new" | "done"
   created_at: string
 }
 export type FactoryApplicationInput = Omit<FactoryApplication, "id" | "user_id" | "status" | "created_at">
 
-/** 공장 쪽에서 등록 신청 (로그인 필요) */
+/** 공장 쪽에서 등록 신청 (로그인 없이 누구나) */
 export async function applyFactory(a: FactoryApplicationInput) {
-  try {
-    await adminFetch(`/rest/v1/factory_applications`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ ...a, user_id: currentUserId() }),
-    })
-  } catch (e) {
-    if (/row-level security/i.test((e as Error).message)) throw new Error("신청이 너무 많아요. 내일 다시 신청해 주세요.")
-    throw e
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/factory_applications`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(a),
+  })
+  if (!res.ok) {
+    const t = await res.text()
+    if (/row-level security/i.test(t)) throw new Error("지금 신청이 많아 잠시 후 다시 시도해 주세요.")
+    throw new Error(`신청을 보내지 못했어요 (${res.status})`)
   }
+}
+/** 신청 사진 올리기 (로그인 없이, 5MB 이하 이미지) */
+export async function uploadApplicationImage(file: File) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg"
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/applications/${path}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": file.type || "image/jpeg", "x-upsert": "false" },
+    body: file,
+  })
+  if (!res.ok) throw new Error(res.status === 413 ? "사진이 너무 커요 (5MB 이하)" : `사진을 올리지 못했어요 (${res.status})`)
+  return `${SUPABASE_URL}/storage/v1/object/public/applications/${path}`
 }
 /** 관리자: 등록 신청 목록 / 처리 완료 */
 export const fetchApplications = () => authGet<FactoryApplication[]>(`/rest/v1/factory_applications?select=*&order=created_at.desc&limit=200`)
