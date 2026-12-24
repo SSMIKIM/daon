@@ -362,11 +362,12 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .qc-b{font:inherit;font-size:12px;font-weight:600;border:1px solid #dfe3ea;background:#fff;color:#3a3a3c;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer}
 .qc-b:hover{background:#f3f5f9}.qc-b.p{background:var(--blue);border-color:var(--blue);color:#fff}.qc-b.p:hover{background:var(--blue2)}.qc-b.k{background:#fee500;border-color:#fee500;color:#3c1e1e}
 /* 회사 안내 한 페이지 */
-.ipage{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:44px;align-items:center;text-align:left;color:#1d1d1f}
+.ipage{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:44px;align-items:stretch;text-align:left;color:#1d1d1f}
 .ip-map{position:relative;aspect-ratio:4/3.3;border-radius:18px;overflow:hidden;border:1px solid #d5d9e0;background:#fff}
 .ip-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ip-l .wayx{margin-top:12px;background:#f5f6f8;border-color:#e3e7ee}
 .ip-r{padding:0}
+.ip-l{display:flex}.ip-l .ip-map{flex:1;aspect-ratio:auto;min-height:320px}
 .ip-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--blue)}
 .ip-h{margin:8px 0 22px;font-size:24px;font-weight:700;line-height:1.45;letter-spacing:-.02em}
 .ip-rows{display:flex;flex-direction:column;gap:4px}
@@ -375,10 +376,11 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .ir-t{flex:1;min-width:0;overflow-wrap:anywhere;color:#3a3a3c}
 .ir-t a{color:inherit;text-decoration:none}.ir-t a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .ir-a{flex:none}
+.ir-n{display:block;font-size:13px;font-weight:700;color:#1d1d1f;margin-bottom:1px}
 .ip-line{height:1px;background:#d5d9e0;margin:22px 0 22px}
-.ip-sns{margin-top:12px;display:flex;flex-wrap:wrap;gap:16px;background:#f5f6f8;border:1px solid #e3e7ee;border-radius:18px;padding:18px 20px}
+.ip-sns{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;background:#f5f6f8;border:1px solid #e3e7ee;border-radius:18px;padding:18px 20px}
 @container site (max-width:1000px){.ipage{gap:24px}.ir{font-size:15px;gap:10px}.ip-sns{gap:10px;padding:14px}.ip-sns .qc-app img{width:40px;height:40px;border-radius:10px}}
-@container site (max-width:760px){.ipage{grid-template-columns:minmax(0,1fr);gap:24px}}
+@container site (max-width:760px){.ipage{grid-template-columns:minmax(0,1fr);gap:24px}.ip-l .ip-map{flex:none;width:100%;aspect-ratio:4/3.6;min-height:0}}
 @container site (max-width:760px){.ip-h{font-size:19px}.ir{font-size:15px;gap:10px;padding:8px 0}.ip-sns{gap:10px;padding:14px;justify-content:center}.ip-sns .qc-app img{width:40px;height:40px;border-radius:10px}.ip-map{aspect-ratio:4/3.6}}
 /* 문의하기: 연락처 가로 줄 3개 + 공식 채널 흰 띠 */
 .qc-list{display:flex;flex-direction:column;gap:12px}
@@ -1053,13 +1055,13 @@ function renderInfoPage(){
   $('ipage').innerHTML=`
   <div class="ip-l">
     <div class="ip-map">${mapHtml(x)}</div>
-    <div class="wayx">${x.more.map(m=>`<div class="wr"><b>${esc(m.n)}</b><span>${esc(m.addr)}</span>${cp(m.addr)}</div>`).join('')}</div>
   </div>
   <div class="ip-r">
     <div class="ip-rows">
       ${row(IC.pin,esc(x.addr),cp(x.addr))}
       ${row(IC.tel,`<a href="tel:${TELN}">${TEL}</a>`,cp(TEL))}
       ${row(IC.mail,`<a href="mailto:${MAIL}">${MAIL}</a>`,cp(MAIL))}
+      ${x.more.map(m=>row(IC.pin,`<b class="ir-n">${esc(m.n)}</b>${esc(m.addr)}`,cp(m.addr))).join('')}
     </div>
     <div class="ip-line"></div>
     <p class="ip-k">공식 채널</p>
