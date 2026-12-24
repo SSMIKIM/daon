@@ -154,12 +154,12 @@ export function FactoryMap({
   const max = Math.max(1, ...Object.values(counts))
   const fillOf = (r: MapRegion) => {
     const k = keyOf(r)
-    if (hover === r.code) return "#396fb7"
-    if (selected && r.name === selected) return "#2f5f9f"
+    if (hover === r.code) return "#2f8f83"
+    if (selected && r.name === selected) return "#237a6f"
     const n = counts[k] || 0
     if (!n) return "#e4e8ef"
     const t = 0.35 + 0.65 * (n / max)
-    return `rgba(47, 143, 131, ${t.toFixed(2)})`
+    return `rgba(57, 111, 183, ${t.toFixed(2)})`
   }
   const fontSize = sido ? (map.regions.length > 20 ? 11 : 13) : 13
   const { k, tx, ty } = view
@@ -172,12 +172,12 @@ export function FactoryMap({
     return (
       <g key={`t-${r.code}`} pointerEvents="none">
         <text x={r.cx} y={r.cy} textAnchor="middle" dominantBaseline="middle" fontSize={fs / scale} fontWeight={700}
-          fill={on ? "#ffffff" : n ? "#0f2f2b" : "#3f3f46"} stroke={on ? "#1e3a66" : "#ffffff"} strokeWidth={3 / scale} paintOrder="stroke">
+          fill={on ? "#ffffff" : n ? "#142a4a" : "#3f3f46"} stroke={on ? "#0f4f47" : "#ffffff"} strokeWidth={3 / scale} paintOrder="stroke">
           {r.name}
         </text>
         {n > 0 && (
           <text x={r.cx} y={r.cy + (fs + 2) / scale} textAnchor="middle" dominantBaseline="middle" fontSize={(fs - 2) / scale} fontWeight={700}
-            fill="#0f5e55" stroke="#ffffff" strokeWidth={3 / scale} paintOrder="stroke">
+            fill={on ? "#ffffff" : "#1e3a66"} stroke={on ? "#0f4f47" : "#ffffff"} strokeWidth={3 / scale} paintOrder="stroke">
             {n}곳
           </text>
         )}
@@ -237,14 +237,14 @@ export function FactoryMap({
       {/* 전국 지도: 오른쪽 위 구석 '해외 공장' 상자 (울릉군 상자처럼) */}
       {!sido && overseas && (
         <button type="button" onClick={overseas.onClick} onMouseEnter={() => setHover("__overseas")} onMouseLeave={() => setHover(null)}
-          className={`absolute right-1 top-1 z-10 flex w-[68px] flex-col items-center rounded-lg border bg-[#f5f6f8] px-1 pb-1 pt-1.5 transition ${ovOn ? "border-[#396fb7]" : "border-neutral-300"}`}>
+          className={`absolute right-1 top-1 z-10 flex w-[68px] flex-col items-center rounded-lg border bg-[#f5f6f8] px-1 pb-1 pt-1.5 transition ${ovOn ? "border-[#2f8f83]" : "border-neutral-300"}`}>
           <svg viewBox="-16 -16 32 32" className="h-7 w-7" aria-hidden>
-            <circle r={15} fill={ovOn ? "#396fb7" : overseas.count ? "rgba(47, 143, 131, 0.55)" : "#d9dee6"} />
+            <circle r={15} fill={ovOn ? "#2f8f83" : overseas.count ? "rgba(57, 111, 183, 0.55)" : "#d9dee6"} />
             <ellipse rx={6} ry={15} fill="none" stroke="#ffffff" strokeWidth={1.2} />
             <path d="M-15 0H15M-13 -7H13M-13 7H13M0 -15V15" fill="none" stroke="#ffffff" strokeWidth={1.2} />
           </svg>
-          <span className={`mt-0.5 text-[11px] font-bold leading-tight ${ovOn ? "text-[#396fb7]" : "text-neutral-800"}`}>해외 공장</span>
-          <span className="text-[10px] font-bold leading-tight text-[#0f5e55]">{overseas.count}곳</span>
+          <span className={`mt-0.5 text-[11px] font-bold leading-tight ${ovOn ? "text-[#2f8f83]" : "text-neutral-800"}`}>해외 공장</span>
+          <span className="text-[10px] font-bold leading-tight text-[#1e3a66]">{overseas.count}곳</span>
         </button>
       )}
       {/* 왼쪽 위: 되돌아가기 (이 버튼 하나만) */}

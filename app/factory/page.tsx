@@ -202,6 +202,10 @@ export default function FactoryPage() {
               onPick={(r) => (nav.sido ? go({ sido: nav.sido, sgg: r.name }) : go({ sido: r.code }))}
             />
           </div>}
+          {/* 지도 바로 아래 안내 (작은 글씨) */}
+          <p className="mx-auto mt-2 max-w-3xl px-1 text-[12px] leading-relaxed text-neutral-500">
+            ※ 업체의 폐업 또는 공장 이전 등 현재 정보와 다를 수 있으니, 이러한 부분은 별도로 문의 주시면 업데이트하도록 하겠습니다.
+          </p>
         </section>
       )}
 
