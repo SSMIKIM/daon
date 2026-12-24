@@ -169,7 +169,7 @@ export function AboutSection() {
               {activeCategory === 3 && (
                 <div className={`w-full h-full relative transition-all duration-1000 ease-out ${showASContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
                   <Image
-                    src="/about-as.png"
+                    src="/about-as.jpg"
                     alt="A/S"
                     fill
                     className="object-contain"
