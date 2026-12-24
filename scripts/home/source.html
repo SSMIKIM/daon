@@ -343,8 +343,8 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .wayx .wr{display:flex;align-items:center;gap:12px}
 .wayx b{flex:none;width:84px;font-weight:700}
 .wayx span{flex:1;min-width:0;color:#55555a;overflow-wrap:anywhere}
-.wayx .wcp{flex:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;font-weight:600;color:var(--blue);background:#eef3fb;border:0;border-radius:999px;padding:5px 10px;cursor:pointer}
-.wayx .wcp svg{width:12px;height:12px}
+.wayx .wcp,.ir .wcp{flex:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;font-weight:600;color:var(--blue);background:#eef3fb;border:0;border-radius:999px;padding:5px 10px;cursor:pointer}
+.wayx .wcp svg,.ir .wcp svg{width:12px;height:12px}
 /* 문의하기 */
 .qc{position:absolute;inset:0;overflow-y:auto;background:linear-gradient(160deg,#f7f9fc 0%,#eef2f8 100%);display:flex;padding:24px 24px 70px}
 .qc-in{margin:auto;width:100%;max-width:860px;text-align:center;color:#1d1d1f}
@@ -361,6 +361,24 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .qc-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .qc-b{font:inherit;font-size:12px;font-weight:600;border:1px solid #dfe3ea;background:#fff;color:#3a3a3c;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer}
 .qc-b:hover{background:#f3f5f9}.qc-b.p{background:var(--blue);border-color:var(--blue);color:#fff}.qc-b.p:hover{background:var(--blue2)}.qc-b.k{background:#fee500;border-color:#fee500;color:#3c1e1e}
+/* 회사 안내 한 페이지 */
+.ipage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start;text-align:left;color:#1d1d1f}
+.ip-map{position:relative;aspect-ratio:4/3.3;border-radius:18px;overflow:hidden;border:1px solid #d5d9e0;background:#fff}
+.ip-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ip-l .wayx{margin-top:12px;background:#f5f6f8;border-color:#e3e7ee}
+.ip-r{padding-top:6px}
+.ip-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--blue)}
+.ip-h{margin:8px 0 22px;font-size:24px;font-weight:700;line-height:1.45;letter-spacing:-.02em}
+.ip-rows{display:flex;flex-direction:column;gap:4px}
+.ir{display:flex;align-items:center;gap:14px;padding:10px 0;font-size:17px}
+.ir-i{flex:none;width:22px;height:22px;color:#6e6e73;display:flex}.ir-i svg{width:22px;height:22px}
+.ir-t{flex:1;min-width:0;overflow-wrap:anywhere;color:#3a3a3c}
+.ir-t a{color:inherit;text-decoration:none}.ir-t a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.ir-a{flex:none}
+.ip-line{height:1px;background:#d5d9e0;margin:22px 0 22px}
+.ip-sns{margin-top:12px;display:flex;flex-wrap:wrap;gap:16px;background:#f5f6f8;border:1px solid #e3e7ee;border-radius:18px;padding:18px 20px}
+@container site (max-width:1000px){.ipage{grid-template-columns:minmax(0,1fr);gap:28px}}
+@container site (max-width:760px){.ip-h{font-size:19px}.ir{font-size:15px;gap:10px;padding:8px 0}.ip-sns{gap:10px;padding:14px;justify-content:center}.ip-sns .qc-app img{width:40px;height:40px;border-radius:10px}.ip-map{aspect-ratio:4/3.6}}
 /* 문의하기: 연락처 가로 줄 3개 + 공식 채널 흰 띠 */
 .qc-list{display:flex;flex-direction:column;gap:12px}
 .qr2{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e3e7ee;border-radius:18px;padding:14px 18px;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -413,11 +431,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 <section class="sec info" id="info" aria-label="회사 안내">
   <div class="wrap">
     <h2 class="part">회사 안내</h2>
-    <div class="v3d ibox" id="ibox" tabindex="0" aria-roledescription="회사 안내 보기">
-      <div class="iscreen" id="frame" aria-live="polite"></div>
-      <div class="iacts" id="pcard"></div>
-      <div class="v3d-ctl ictl" id="ictl" role="tablist" aria-label="회사 안내 항목"></div>
-    </div>
+    <div class="ipage" id="ipage"></div>
   </div>
 </section>
 
@@ -991,7 +1005,6 @@ const INFO=[
 const EMBED=!/claude|anthropic/i.test(location.hostname)&&location.protocol.startsWith('http');
 const gmap=a=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a);
 let sel=0;
-const frame=$('frame');
 function cardBody(x){return ''} /* 오른쪽 위 버튼 없음 (주소 복사는 아래 주소 목록에, 문의는 화면 안 카드에) */
 function snsHtml(){return SNS.map(s=>`<a class="sn" href="${s.url||'#'}" aria-label="${esc(s.n)}" title="${esc(s.n)}" ${s.url?'target="_blank" rel="noopener"':'data-nolink="1"'}><img src="img/sns/${s.k}.png" alt="${esc(s.n)}"></a>`).join('')}
 function screen(x){
@@ -1024,32 +1037,44 @@ function mapHtml(x){
 }
 function _unusedHome(){return `<div class="scr"><div class="home">${SNS.map(s=>`<a class="sn" href="${s.url||'#'}" ${s.url?'target="_blank" rel="noopener"':'data-nolink="1"'}><span class="ai" style="background:${s.bg};color:${s.fg||'#fff'}">${s.k==='bag'?I.bag:`<i class="si si-${s.k}"></i>`}</span>${esc(s.n)}</a>`).join('')}</div></div>`;
 }
-const ictl=$('ictl'),pcard=$('pcard');
-ictl.innerHTML=INFO.map((x,i)=>`<button role="tab" data-i="${i}" aria-pressed="false" aria-selected="false">${esc(x.n)}</button>`).join('');
-function renderInfo(anim){
-  const x=INFO[sel];
-  [...ictl.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===sel);b.setAttribute('aria-selected',i===sel)});
-  const cb=ictl.children[sel];if(ictl.scrollWidth>ictl.clientWidth)ictl.scrollTo({left:cb.offsetLeft-(ictl.clientWidth-cb.offsetWidth)/2,behavior:anim?'smooth':'auto'});
-  pcard.innerHTML=cardBody(x);
-  if(anim){pcard.style.animation='none';void pcard.offsetWidth;pcard.style.animation=''}
-  /* 모든 화면을 옆으로 이어 붙이고, 고른 화면으로 스르륵 이동 */
-  if(!frame.querySelector('.itrack')){frame.classList.add('track');frame.innerHTML=`<div class="itrack">${INFO.map((y,k)=>`<div class="islide is-${y.id}" aria-hidden="${k!==sel}">${screen(y)}</div>`).join('')}</div>`}
-  const tr=frame.querySelector('.itrack');if(!anim)tr.style.transition='none';
-  tr.style.transform=`translateX(${-sel*100}%)`;[...tr.children].forEach((c,k)=>c.setAttribute('aria-hidden',k!==sel));
-  if(!anim){void tr.offsetWidth;tr.style.transition=''}
+/* 회사 안내: 한 페이지 (왼쪽 지도 + 다른 곳 주소, 오른쪽 서울 사무실 정보 + 공식 채널) */
+const IC={
+  pin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+  tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4c-4.8 0-8.5 3-8.5 6.8 0 2.4 1.5 4.5 3.9 5.7l-.8 3.2 3.7-2.4c.6.1 1.1.1 1.7.1 4.8 0 8.5-3 8.5-6.6S16.8 4 12 4z"/></svg>',
+  way:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9.5 14v-2.5h5M12.5 9l2 2.5-2 2.5"/></svg>'
+};
+function renderInfoPage(){
+  const x=INFO[0];
+  const row=(ic,html,acts='')=>`<div class="ir"><span class="ir-i">${ic}</span><span class="ir-t">${html}</span>${acts?`<span class="ir-a">${acts}</span>`:''}</div>`;
+  const cp=v=>`<button type="button" class="wcp" data-copy="${esc(v)}" aria-label="복사">${I.copy}복사</button>`;
+  $('ipage').innerHTML=`
+  <div class="ip-l">
+    <div class="ip-map">${mapHtml(x)}</div>
+    <div class="wayx">${x.more.map(m=>`<div class="wr"><b>${esc(m.n)}</b><span>${esc(m.addr)}</span>${cp(m.addr)}</div>`).join('')}</div>
+  </div>
+  <div class="ip-r">
+    <p class="ip-k">서울 사무실</p>
+    <h3 class="ip-h">문의를 남겨주시면 담당자가 확인 후<br>빠른 시일 내에 연락드리겠습니다.</h3>
+    <div class="ip-rows">
+      ${row(IC.pin,esc(x.addr),cp(x.addr))}
+      ${row(IC.tel,`<a href="tel:${TELN}">${TEL}</a>`,cp(TEL))}
+      ${row(IC.mail,`<a href="mailto:${MAIL}">${MAIL}</a>`,cp(MAIL))}
+      ${row(IC.chat,`<a href="${KAKAO}" target="_blank" rel="noopener">카카오톡 채널로 채팅 상담</a>`)}
+      ${row(IC.way,`<a href="${gmap('다온 쏘잉 시스템 '+x.addr)}" target="_blank" rel="noopener">오시는 길 안내 (구글 지도에서 열기)</a>`)}
+    </div>
+    <div class="ip-line"></div>
+    <p class="ip-k">공식 채널</p>
+    <div class="ip-sns">${SNS.map(s=>s.qr?`<button type="button" class="qc-app" data-qr="${esc(s.qr)}" aria-label="${esc(s.n)} QR 코드 보기" title="${esc(s.n)}"><img src="img/sns/${s.k}.png" alt="${esc(s.n)}"></button>`:`<a class="qc-app" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.n)} 바로가기" title="${esc(s.n)}"><img src="img/sns/${s.k}.png" alt="${esc(s.n)}"></a>`).join('')}</div>
+  </div>`;
 }
-const pickInfo=i=>{i=(i+INFO.length)%INFO.length;if(i===sel)return;sel=i;renderInfo(true)};
-ictl.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pickInfo(+b.dataset.i)});
-/* 휴대폰: 손가락으로 좌우로 밀어서 넘기기 */
-{let sx=0,sy=0;frame.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
- frame.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)pickInfo(sel+(dx<0?1:-1))},{passive:true})}
-$('ibox').addEventListener('keydown',e=>{if(e.target.closest('a,button:not([data-i])'))return;if(e.key==='ArrowRight'){e.preventDefault();pickInfo(sel+1)}if(e.key==='ArrowLeft'){e.preventDefault();pickInfo(sel-1)}});
+renderInfoPage();
 $('info').addEventListener('click',e=>{
   const c=e.target.closest('[data-copy]');if(c)copy(c.dataset.copy);
   const n=e.target.closest('[data-nolink]');if(n){e.preventDefault();toast('링크가 아직 연결되지 않았어요')}
   const q=e.target.closest('[data-qr]');if(q)openQr(q.dataset.qr);
 });
-renderInfo();
 function openQr(src){const d=document.createElement('div');d.className='qrpop';d.setAttribute('role','dialog');d.setAttribute('aria-label','WhatsApp QR 코드');
   d.innerHTML=`<div class="qrbox"><h3>WhatsApp QR 코드</h3><img src="${src}" alt="WhatsApp QR 코드"><p>핸드폰 카메라로 QR 코드를 인식해 주세요</p><button type="button" class="btn">닫기</button></div>`;
   const close=()=>{d.remove();document.removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};
