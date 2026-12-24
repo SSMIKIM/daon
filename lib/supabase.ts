@@ -70,6 +70,30 @@ function saveSession(data: { access_token: string; refresh_token: string; expire
   return s
 }
 
+/* ───────── 간편 로그인 (구글·카카오·네이버) ───────── */
+export type SocialProvider = "google" | "kakao" | "custom:naver"
+
+/** 간편 로그인 화면으로 보내는 주소. 로그인이 끝나면 /factory/login 으로 돌아와 로그인 정보를 저장한 뒤 next 로 이동 */
+export function socialLoginUrl(provider: SocialProvider, next = "/factory") {
+  const back = `${window.location.origin}/factory/login?next=${encodeURIComponent(next)}`
+  const q = new URLSearchParams({ provider, redirect_to: back })
+  // 카카오: 사업자 등록 전에는 이메일을 받을 수 없어서 닉네임·사진만 요청
+  if (provider === "kakao") q.set("scopes", "profile_nickname profile_image")
+  return `${SUPABASE_URL}/auth/v1/authorize?${q}`
+}
+
+/** 간편 로그인에서 돌아왔을 때 주소에 붙은 오류 메시지 */
+export function oauthErrorFromUrl(): string {
+  if (typeof window === "undefined") return ""
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, "") || window.location.search.replace(/^\?/, ""))
+  const e = h.get("error_description") || h.get("error") || ""
+  return e ? decodeURIComponent(e.replace(/\+/g, " ")) : ""
+}
+
+/** 첫 로그인: 약관 동의 + 이름·연락처·회사 */
+export const agreeTerms = (p: { name: string; company: string; phone: string; marketing: boolean }) =>
+  rpc("agree_terms", { p_name: p.name, p_company: p.company, p_phone: p.phone, p_marketing: p.marketing })
+
 /** 가입 확인 메일 링크를 누르고 돌아오면 주소 뒤(#access_token=…)에 붙은 로그인 정보를 저장 */
 export function sessionFromUrl(): boolean {
   if (typeof window === "undefined") return false
@@ -294,6 +318,9 @@ export interface Profile {
   tokens: number
   marketing: boolean
   created_at: string
+  /** 약관 동의한 때 (간편 로그인은 첫 로그인 때 받음) */
+  agreed_at: string | null
+  provider: string
 }
 
 export interface TokenRequest {

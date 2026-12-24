@@ -19,6 +19,7 @@ import {
 import { CATEGORIES, OVERSEAS, sidoName } from "@/lib/factory-meta"
 import { FactoryMap } from "@/components/factory-map"
 import { PhotoSlider } from "@/components/photo-slider"
+import { AgreeModal } from "@/components/agree-modal"
 import { SiteTabBar, SiteTopBar } from "@/components/site-nav"
 
 const field = "mt-1 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-[#396fb7] focus:ring-2 focus:ring-[#396fb7]/20"
@@ -48,7 +49,7 @@ export default function FactoryPage() {
   }, [])
 
   useEffect(() => {
-    if (sessionFromUrl()) say("메일 확인이 끝났어요. 토큰 1개를 드렸어요")
+    if (sessionFromUrl()) say("로그인했어요")
     fetchFactories().then(setFactories).catch((e) => say((e as Error).message)).finally(() => setLoading(false))
     loadMe()
   }, [loadMe])
@@ -226,6 +227,9 @@ export default function FactoryPage() {
         </section>
       )}
 
+      {me && !me.agreed_at && (
+        <AgreeModal me={me} onDone={() => { say("가입을 마쳤어요. 토큰 1개를 드렸어요"); loadMe() }} onCancel={() => { signOut(); setMe(null); setContacts({}) }} />
+      )}
       {reqOpen && me && <RequestModal tokens={me.tokens} onClose={() => setReqOpen(false)} say={say} />}
       <SiteTabBar current="factory" />
       {toast && <div className="fixed bottom-24 min-[901px]:bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
