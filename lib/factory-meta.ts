@@ -57,6 +57,8 @@ export interface MapData {
   full?: string
   /** 동 경계 가는 선 (시도 지도에만) */
   lines?: string
+  /** 지도 1단위가 실제로 몇 m인지 (축척 막대용) */
+  mpu?: number
 }
 
 const cache: Record<string, Promise<MapData>> = {}

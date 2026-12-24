@@ -22,8 +22,6 @@ import {
 } from "@/lib/supabase"
 import { CATEGORIES, OVERSEAS, SIDO, sidoName } from "@/lib/factory-meta"
 
-/** 첫 화면에 바로 보여 줄 지역 (공장이 가장 많은 서울) */
-const SEOUL = "11"
 /** 한 페이지에 보여 줄 공장 수 */
 const PER_PAGE = 10
 import { FactoryMap } from "@/components/factory-map"
@@ -73,10 +71,8 @@ export default function FactoryPage() {
   useEffect(() => {
     const read = () => {
       const u = new URLSearchParams(window.location.search)
-      // 아무것도 고르지 않은 첫 화면은 공장이 가장 많은 서울 지도 (전국은 ?view=all)
-      const all = u.get("view") === "all"
-      const cat = u.get("cat") || ""
-      setNav({ sido: u.get("sido") || (!all && !cat ? SEOUL : ""), sgg: u.get("sgg") || "", cat })
+      // 첫 화면은 전국 지도
+      setNav({ sido: u.get("sido") || "", sgg: u.get("sgg") || "", cat: u.get("cat") || "" })
     }
     read()
     window.addEventListener("popstate", read)
@@ -89,18 +85,14 @@ export default function FactoryPage() {
     if (next.sido) u.set("sido", next.sido)
     if (next.sgg) u.set("sgg", next.sgg)
     if (next.cat) u.set("cat", next.cat)
-    // 서울만 고른 상태 = 첫 화면(/factory), 아무것도 안 고른 상태 = 전국(?view=all)
-    if (next.sido === SEOUL && !next.sgg && !next.cat) u.delete("sido")
-    else if (!next.sido && !next.sgg && !next.cat) u.set("view", "all")
     const qs = u.toString()
     // 화면은 그대로 두고 주소만 바꿈 (지도를 눌러도 위로 올라가지 않게)
     history.pushState(null, "", qs ? `/factory?${qs}` : "/factory")
   }
 
   const sidoNm = sidoName(nav.sido)
-  // 뒤로가기: 시군구 → 시도 지도 → 전국 / 업종 → 첫 화면(서울)
-  const back = () => (nav.sgg ? go({ sido: nav.sido }) : nav.cat ? go({ sido: SEOUL }) : go({}))
-  const isHome = nav.sido === SEOUL && !nav.sgg && !nav.cat
+  // 뒤로가기: 시군구 → 시도 지도 → 전국 / 업종 → 첫 화면
+  const back = () => (nav.sgg ? go({ sido: nav.sido }) : go({}))
   // 시도만 눌러도 그 시도의 공장 전체가 지도 아래에 나와요
   const showList = !!(nav.sido || nav.sgg || nav.cat)
   // 지도에 표시할 공장 수
