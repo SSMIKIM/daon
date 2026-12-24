@@ -10,6 +10,9 @@ import {
   FACTORY_BUCKET,
   createFactory,
   checkRequest,
+  fetchApplications,
+  markApplicationDone,
+  type FactoryApplication,
   decideRequest,
   deleteFactory,
   fetchAllProfiles,
@@ -41,14 +44,16 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
   const [items, setItems] = useState<Factory[]>([])
   const [contacts, setContacts] = useState<Record<number, FactoryContact>>({})
   const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState<{ id: number | null; data: FactoryInput; c: typeof EMPTY_C } | null>(null)
+  const [editing, setEditing] = useState<{ id: number | null; data: FactoryInput; c: typeof EMPTY_C; appId?: number } | null>(null)
+  const [apps, setApps] = useState<FactoryApplication[]>([])
   const { say, view } = useToast()
   const fail = (e: unknown) => { const m = (e as Error).message; say(m); if (/로그인/.test(m)) onLogout() }
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [fs, cs] = await Promise.all([fetchFactories(), fetchMyContacts()])
+      const [fs, cs, as] = await Promise.all([fetchFactories(), fetchMyContacts(), fetchApplications().catch(() => [] as FactoryApplication[])])
+      setApps(as)
       setItems(fs); setContacts(Object.fromEntries(cs.map((c) => [c.factory_id, c])))
     } catch (e) { say((e as Error).message) } finally { setLoading(false) }
   }, [say])
@@ -76,11 +81,46 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
       await updateFactory(id, clean)
     }
     await saveFactoryContact({ factory_id: fid!, ...c })
+    // 등록 신청에서 만든 공장이면 신청을 '처리 완료'로
+    if (editing?.appId) await markApplicationDone(editing.appId).catch(() => {})
     say(id === null ? "추가했어요" : "저장했어요"); setEditing(null); load()
+  }
+
+  const newApps = apps.filter((a) => a.status === "new")
+  const fromApp = (a: FactoryApplication) => setEditing({
+    id: null,
+    appId: a.id,
+    data: { ...EMPTY, name: a.name, sido: a.sido, sigungu: a.sigungu, items: a.items, min_qty: a.min_qty, career: a.career, clients: a.clients, description: a.description },
+    c: { manager: a.manager, phone: a.phone, email: a.email, address: a.address },
+  })
+  const closeApp = async (a: FactoryApplication) => {
+    if (!confirm(`'${a.name}' 신청을 공장으로 만들지 않고 처리 완료할까요?`)) return
+    try { await markApplicationDone(a.id); say("처리 완료했어요"); load() } catch (e) { fail(e) }
   }
 
   return (
     <>
+      {newApps.length > 0 && (
+        <>
+          <h2 className="mt-6 text-sm font-semibold text-neutral-300">공장 등록 신청 <span className="text-red-400">{newApps.length}</span> <span className="ml-1 text-xs font-normal text-neutral-500">확인 후 '공장으로 만들기'를 누르면 내용이 채워진 수정 창이 열려요</span></h2>
+          <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
+            {newApps.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-start gap-3 p-4">
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-semibold">{a.name} <span className="font-normal text-neutral-400">{a.sido} {a.sigungu}</span></p>
+                  <p className="mt-0.5 text-xs text-neutral-400">{a.manager} · <a href={`tel:${a.phone}`} className="text-[#6fa0e8]">{a.phone}</a>{a.email ? ` · ${a.email}` : ""} · {new Date(a.created_at).toLocaleString("ko-KR")}</p>
+                  <p className="mt-1.5 text-xs text-neutral-300">주력 {a.items}{a.min_qty ? ` · 최소 ${a.min_qty}` : ""}{a.career ? ` · 경력 ${a.career}` : ""}{a.clients ? ` · 거래처 ${a.clients}` : ""}</p>
+                  {a.description && <p className="mt-1.5 whitespace-pre-wrap rounded-lg bg-[#262626] px-3 py-2 text-xs text-neutral-300">{a.description}</p>}
+                </div>
+                <div className="flex gap-1.5">
+                  <button onClick={() => fromApp(a)} className="rounded-lg bg-[#396fb7] px-3 py-1.5 text-xs font-semibold hover:bg-[#2f5f9f]">공장으로 만들기</button>
+                  <button onClick={() => closeApp(a)} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">처리 완료</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <div className="mt-6 flex items-center justify-between">
         <p className="text-sm text-neutral-400">{loading ? "불러오는 중…" : `${items.length}곳 · 연락처는 토큰을 쓴 회원에게만 보여요`}</p>
         <button onClick={() => setEditing({ id: null, data: EMPTY, c: EMPTY_C })} className="rounded-lg bg-[#396fb7] px-4 py-2 text-sm font-semibold hover:bg-[#2f5f9f]">+ 공장 추가</button>

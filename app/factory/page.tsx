@@ -13,15 +13,18 @@ import {
   getMyProfile,
   getSession,
   requestTokens,
+  applyFactory,
   claimTokens,
   sessionFromUrl,
   signOut,
   unlockContact,
 } from "@/lib/supabase"
-import { CATEGORIES, OVERSEAS, sidoName } from "@/lib/factory-meta"
+import { CATEGORIES, OVERSEAS, SIDO, sidoName } from "@/lib/factory-meta"
 
 /** 첫 화면에 바로 보여 줄 지역 (공장이 가장 많은 서울) */
 const SEOUL = "11"
+/** 한 페이지에 보여 줄 공장 수 */
+const PER_PAGE = 10
 import { FactoryMap } from "@/components/factory-map"
 import { PhotoSlider } from "@/components/photo-slider"
 import { AgreeModal } from "@/components/agree-modal"
@@ -38,6 +41,9 @@ export default function FactoryPage() {
   const [nav, setNav] = useState<{ sido: string; sgg: string; cat: string }>({ sido: "", sgg: "", cat: "" })
   const [q, setQ] = useState("")
   const [reqOpen, setReqOpen] = useState(false)
+  const [applyOpen, setApplyOpen] = useState(false)
+  // 공장 목록은 한 페이지에 10곳씩
+  const [page, setPage] = useState(1)
   const [toast, setToast] = useState("")
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3000) }
 
@@ -116,6 +122,11 @@ export default function FactoryPage() {
     )
   }, [factories, nav, sidoNm, q])
 
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+  const pageNow = Math.min(page, pages)
+  // 지역·업종·검색어가 바뀌면 1페이지부터
+  useEffect(() => { setPage(1) }, [nav.sido, nav.sgg, nav.cat, q])
+
   const open = async (f: Factory) => {
     if (!me) { window.location.href = loginHref(); return }
     if (contacts[f.id]) return
@@ -180,10 +191,16 @@ export default function FactoryPage() {
           <div className="mx-auto flex h-10 max-w-3xl items-center justify-between gap-2">
             {/* 첫 화면(서울)·전국은 제목, 더 들어가면 뒤로가기 (높이가 같아 화면이 흔들리지 않음) */}
             {!nav.sgg ? <h2 className="text-xl font-bold">{nav.sido ? `${sidoNm} 지도` : "전국 지도"}</h2> : <BackButton onClick={back} />}
+            <div className="flex shrink-0 items-center gap-2">
+            <button onClick={() => (me ? setApplyOpen(true) : (window.location.href = loginHref()))}
+              className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 shadow-sm hover:bg-neutral-50">
+              공장 등록
+            </button>
             <button onClick={() => (me ? setReqOpen(true) : (window.location.href = loginHref()))}
               className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#396fb7]/30 bg-white px-4 py-2 text-sm font-semibold text-[#396fb7] shadow-sm hover:bg-[#396fb7]/5">
               토큰 신청
             </button>
+            </div>
           </div>
           {!isOverseas && <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm md:p-5">
             <FactoryMap
@@ -224,9 +241,12 @@ export default function FactoryPage() {
           {!loading && list.length === 0 ? (
             <p className="py-16 text-center text-neutral-500">조건에 맞는 공장이 없어요</p>
           ) : (
-            <div className="mt-4 space-y-3">
-              {list.map((f) => <FactoryRow key={f.id} f={f} c={contacts[f.id]} me={!!me} onOpen={() => open(f)} />)}
-            </div>
+            <>
+              <div id="factory-list" className="mt-4 scroll-mt-24 space-y-3">
+                {list.slice((pageNow - 1) * PER_PAGE, pageNow * PER_PAGE).map((f) => <FactoryRow key={f.id} f={f} c={contacts[f.id]} me={!!me} onOpen={() => open(f)} />)}
+              </div>
+              <Pager page={pageNow} pages={pages} onGo={(n) => { setPage(n); document.getElementById("factory-list")?.scrollIntoView({ behavior: "smooth", block: "start" }) }} />
+            </>
           )}
         </section>
       )}
@@ -234,6 +254,7 @@ export default function FactoryPage() {
       {me && !me.agreed_at && (
         <AgreeModal me={me} onDone={() => { say("가입을 마쳤어요. 토큰 1개를 드렸어요"); loadMe() }} onCancel={() => { signOut(); setMe(null); setContacts({}) }} />
       )}
+      {applyOpen && me && <ApplyModal me={me} onClose={() => setApplyOpen(false)} say={say} />}
       {reqOpen && me && <RequestModal me={me} onClose={() => setReqOpen(false)} say={say} onGranted={loadMe} />}
       <SiteTabBar current="factory" />
       {toast && <div className="fixed bottom-24 min-[901px]:bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-xl">{toast}</div>}
@@ -367,6 +388,89 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 /* ───────── 토큰 요청 ───────── */
+/** 페이지 번호 (1 2 3 … 다음) */
+function Pager({ page, pages, onGo }: { page: number; pages: number; onGo: (n: number) => void }) {
+  if (pages <= 1) return null
+  // 지금 페이지 주변 5개만 번호로
+  const start = Math.max(1, Math.min(page - 2, pages - 4))
+  const nums = Array.from({ length: Math.min(5, pages) }, (_, i) => start + i)
+  const btn = "flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm transition"
+  return (
+    <nav aria-label="페이지" className="mt-6 flex items-center justify-center gap-1">
+      <button disabled={page === 1} onClick={() => onGo(page - 1)} className={`${btn} text-neutral-500 hover:bg-white disabled:opacity-30`} aria-label="이전 페이지">‹ 이전</button>
+      {nums.map((n) => (
+        <button key={n} onClick={() => onGo(n)} aria-current={n === page ? "page" : undefined}
+          className={`${btn} ${n === page ? "bg-[#396fb7] font-semibold text-white" : "text-neutral-600 hover:bg-white"}`}>{n}</button>
+      ))}
+      <button disabled={page === pages} onClick={() => onGo(page + 1)} className={`${btn} text-neutral-500 hover:bg-white disabled:opacity-30`} aria-label="다음 페이지">다음 ›</button>
+    </nav>
+  )
+}
+
+/** 입력 칸 이름표 (컴포넌트 밖에 둬야 입력할 때 커서가 안 빠져요) */
+function L({ t, req, children }: { t: string; req?: boolean; children: React.ReactNode }) {
+  return <label className="block text-xs text-neutral-500">{t} {req && <span className="text-red-500">*</span>}{children}</label>
+}
+
+/** 공장 등록 신청: 공장 쪽에서 정보를 보내면 관리자가 확인하고 올려 줘요 */
+function ApplyModal({ me, onClose, say }: { me: Profile; onClose: () => void; say: (m: string) => void }) {
+  const [f, setF] = useState({ name: me.company || "", manager: me.name || "", phone: me.phone || "", email: me.email || "", sido: "", sigungu: "", address: "", items: "", min_qty: "", career: "", clients: "", description: "" })
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!f.name.trim() || !f.manager.trim() || f.phone.replace(/\D/g, "").length < 9 || !f.sido || !f.items.trim()) return say("필수 칸(*)을 모두 입력해 주세요")
+    setBusy(true)
+    try {
+      await applyFactory(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])) as typeof f)
+      setDone(true)
+    } catch (x) { say((x as Error).message) } finally { setBusy(false) }
+  }
+  return (
+    <Modal title="공장 등록 신청" onClose={onClose}>
+      {done ? (
+        <div className="py-8 text-center">
+          <p className="text-lg font-bold">신청을 받았어요 🙌</p>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-600">다온쏘잉시스템에서 내용을 확인한 뒤 홈페이지에 올려 드려요.<br />필요하면 남겨 주신 연락처로 연락드릴게요.</p>
+          <button onClick={onClose} className="mt-6 rounded-lg bg-[#396fb7] px-6 py-2.5 text-sm font-semibold text-white">닫기</button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="mt-3 space-y-3">
+          <p className="rounded-xl bg-neutral-50 px-4 py-3 text-[13px] leading-relaxed text-neutral-600">
+            공장 정보를 보내 주시면 확인 후 홈페이지에 무료로 올려 드려요. 대표자·연락처·상세 주소는 <b className="text-neutral-800">토큰을 사용한 회원에게만</b> 공개돼요. 공장 사진은 등록 뒤 연락드려 받을게요.
+          </p>
+          <L t="업체명" req><input value={f.name} onChange={set("name")} className={field} /></L>
+          <div className="grid grid-cols-2 gap-3">
+            <L t="대표자(담당자)" req><input value={f.manager} onChange={set("manager")} className={field} /></L>
+            <L t="연락처" req><input value={f.phone} onChange={set("phone")} inputMode="tel" placeholder="010-0000-0000" className={field} /></L>
+          </div>
+          <L t="이메일"><input type="email" value={f.email} onChange={set("email")} className={field} /></L>
+          <div className="grid grid-cols-2 gap-3">
+            <L t="시·도" req>
+              <select value={f.sido} onChange={set("sido")} className={field}>
+                <option value="">선택</option>
+                {SIDO.map((x) => <option key={x.code} value={x.name}>{x.name}</option>)}
+                <option value={OVERSEAS.name}>{OVERSEAS.name}</option>
+              </select>
+            </L>
+            <L t={f.sido === OVERSEAS.name ? "나라" : "시·군·구"}><input value={f.sigungu} onChange={set("sigungu")} placeholder={f.sido === OVERSEAS.name ? "예: 베트남" : "예: 중랑구"} className={field} /></L>
+          </div>
+          <L t="나머지 주소"><input value={f.address} onChange={set("address")} className={field} /></L>
+          <L t="주력 생산품" req><input value={f.items} onChange={set("items")} placeholder="예: 맨투맨, 후드티, 트레이닝복" className={field} /></L>
+          <div className="grid grid-cols-2 gap-3">
+            <L t="최소 수량"><input value={f.min_qty} onChange={set("min_qty")} placeholder="예: 200장" className={field} /></L>
+            <L t="경력"><input value={f.career} onChange={set("career")} placeholder="예: 20년" className={field} /></L>
+          </div>
+          <L t="주 거래처"><input value={f.clients} onChange={set("clients")} className={field} /></L>
+          <L t="공장 소개"><textarea rows={4} value={f.description} onChange={set("description")} placeholder="보유 설비, 강점, 작업 가능 품목 등" className={field} /></L>
+          <button disabled={busy} className="w-full rounded-lg bg-[#396fb7] py-3 text-sm font-semibold text-white hover:bg-[#2f5f9f] disabled:opacity-60">{busy ? "보내는 중…" : "등록 신청하기"}</button>
+        </form>
+      )}
+    </Modal>
+  )
+}
+
 function RequestModal({ me, onClose, say, onGranted }: { me: Profile; onClose: () => void; say: (m: string) => void; onGranted: () => void }) {
   const [amount, setAmount] = useState(3)
   const [f, setF] = useState({ manager: me.name || "", company: me.company || "", phone: me.phone || "" })

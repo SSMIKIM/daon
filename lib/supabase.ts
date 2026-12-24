@@ -401,6 +401,50 @@ export async function saveFactoryContact(c: FactoryContact) {
     body: JSON.stringify(c),
   })
 }
+/* ───────── 공장 등록 신청 ───────── */
+export interface FactoryApplication {
+  id: number
+  user_id: string
+  name: string
+  manager: string
+  phone: string
+  email: string
+  sido: string
+  sigungu: string
+  address: string
+  items: string
+  min_qty: string
+  career: string
+  clients: string
+  description: string
+  status: "new" | "done"
+  created_at: string
+}
+export type FactoryApplicationInput = Omit<FactoryApplication, "id" | "user_id" | "status" | "created_at">
+
+/** 공장 쪽에서 등록 신청 (로그인 필요) */
+export async function applyFactory(a: FactoryApplicationInput) {
+  try {
+    await adminFetch(`/rest/v1/factory_applications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ ...a, user_id: currentUserId() }),
+    })
+  } catch (e) {
+    if (/row-level security/i.test((e as Error).message)) throw new Error("신청이 너무 많아요. 내일 다시 신청해 주세요.")
+    throw e
+  }
+}
+/** 관리자: 등록 신청 목록 / 처리 완료 */
+export const fetchApplications = () => authGet<FactoryApplication[]>(`/rest/v1/factory_applications?select=*&order=created_at.desc&limit=200`)
+export async function markApplicationDone(id: number) {
+  await adminFetch(`/rest/v1/factory_applications?id=eq.${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ status: "done" }),
+  })
+}
+
 export const fetchAllProfiles = () => authGet<Profile[]>(`/rest/v1/profiles?select=*&order=created_at.desc`)
 export const fetchAllRequests = () => authGet<TokenRequest[]>(`/rest/v1/token_requests?select=*&order=created_at.desc&limit=200`)
 export const decideRequest = (id: number, approve: boolean, amount: number) =>

@@ -7,6 +7,7 @@ import {
   createProduct,
   deleteProduct,
   fetchAllRequests,
+  fetchApplications,
   fetchProducts,
   getSession,
   isAdmin,
@@ -56,9 +57,13 @@ function AdminHome({ email, onLogout }: { email: string; onLogout: () => void })
   const [tab, setTab] = useState<(typeof TABS)[number]>("제품")
   // 아직 확인하지 않은 토큰 신청·문의 수 (1분마다 확인해서 탭에 빨간 숫자로 표시)
   const [pending, setPending] = useState(0)
+  const [apps, setApps] = useState(0) // 새 공장 등록 신청 수
   useEffect(() => {
     if (!ok) return
-    const check = () => fetchAllRequests().then((rs) => setPending(rs.filter((r) => r.status === "pending" || (r.message && !r.checked)).length)).catch(() => {})
+    const check = () => Promise.all([fetchAllRequests(), fetchApplications().catch(() => [])]).then(([rs, as]) => {
+      setPending(rs.filter((r) => r.status === "pending" || (r.message && !r.checked)).length)
+      setApps(as.filter((x) => x.status === "new").length)
+    }).catch(() => {})
     check()
     const t = setInterval(check, 60000)
     return () => clearInterval(t)
@@ -92,6 +97,12 @@ function AdminHome({ email, onLogout }: { email: string; onLogout: () => void })
           <button onClick={onLogout} className="rounded-full bg-[#2a2a2a] px-3 py-1.5 text-neutral-200 hover:bg-[#333]">로그아웃</button>
         </div>
       </header>
+      {apps > 0 && tab !== "봉제 공장" && (
+        <button onClick={() => setTab("봉제 공장")} className="mt-5 flex w-full items-center justify-between rounded-xl bg-red-500/15 px-4 py-3 text-left text-sm text-red-200 hover:bg-red-500/20">
+          <span>🏭 새 공장 등록 신청이 <b className="text-white">{apps}건</b> 있어요</span>
+          <span className="text-xs">확인하기 →</span>
+        </button>
+      )}
       {pending > 0 && tab !== "회원 · 토큰" && (
         <button onClick={() => setTab("회원 · 토큰")} className="mt-5 flex w-full items-center justify-between rounded-xl bg-red-500/15 px-4 py-3 text-left text-sm text-red-200 hover:bg-red-500/20">
           <span>🔔 확인할 토큰 신청·문의가 <b className="text-white">{pending}건</b> 있어요</span>
@@ -102,6 +113,7 @@ function AdminHome({ email, onLogout }: { email: string; onLogout: () => void })
         {TABS.map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`relative flex-1 rounded-lg py-2 text-sm font-semibold transition ${t === tab ? "bg-[#396fb7] text-white" : "text-neutral-400 hover:text-white"}`}>
             {t}
+            {t === "봉제 공장" && apps > 0 && <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{apps}</span>}
             {t === "회원 · 토큰" && pending > 0 && <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{pending}</span>}
           </button>
         ))}
