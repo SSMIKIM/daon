@@ -557,6 +557,18 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-cta a svg{width:18px;height:18px}
 .pd-cta .c1{background:#fff;color:#2b5797}
 .pd-cta .c2{background:#fee500;color:#191919}
+/* 제품 상세: 회색 바탕 + 흰 카드 / 위쪽은 왼쪽 사진, 오른쪽 이름·모델·설명·유튜브 */
+#product{background:#eef1f5!important;color:#1d1d1f!important}
+.pd-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start;background:#fff;border:1px solid #e1e5eb;border-radius:24px;padding:32px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
+.pd-pic{aspect-ratio:1/1;border-radius:18px;background:#fff;border:1px solid #edf0f4;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pd-pic img{width:100%;height:100%;object-fit:contain;padding:6%}
+.pd-noimg{font-size:14px;font-weight:600;color:#9aa0aa}
+.pd-info{min-width:0;padding-top:4px}
+.pd-info .pd-desc{color:#55555a}
+.pd-info .pd-yt.top{margin:22px 0 0;border-color:#e1e5eb}
+.pd-det{background:#fff;border:1px solid #e1e5eb;border-radius:24px;overflow:hidden}
+@container site (max-width:1000px){.pd-top{gap:26px;padding:24px}}
+@container site (max-width:760px){.pd-top{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;border-radius:18px}.pd-pic{aspect-ratio:4/3;border-radius:12px}.pd .pd-info .pd-yt.top{margin:16px 0 0;border-radius:12px;border:1px solid #e1e5eb}.pd-det{border-radius:16px;margin:24px 0 0!important}}
 @container site (max-width:1000px){.pd-sheet{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;padding:6px 28px}.pd-sheet div.f2{border-top:1px solid #eef0f4}}
 @container site (max-width:760px){
   .pd .pd-yt.top{margin:20px -18px 0;border-radius:0;border-left:0;border-right:0}
@@ -946,10 +958,11 @@ function renderProduct(k){
   const rows=Math.ceil(sheet.length/2);
   const video=yid?`<div class="pd-yt top">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
       :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>`:'';
-  const head=`<h1>${esc(p.name)}</h1>
+  const pic=im?`<img src="${im}" alt="${esc(p.name)}">`:`<span class="pd-noimg">제품 사진 준비중</span>`;
+  const head=`<div class="pd-top"><div class="pd-pic">${pic}</div><div class="pd-info"><h1>${esc(p.name)}</h1>
     ${p.model?`<div class="pd-model">${esc(p.model)}</div>`:''}
     ${p.desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(p.desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}
-    ${video}`;
+    ${video}</div></div>`;
   if(soon){
     $('pdBody').innerHTML=head+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 오른쪽 아래 상담 버튼으로 문의해 주세요.</span></div>`;
     descFold();dev.scrollTo({top:0,behavior:'instant'});return}
@@ -957,7 +970,7 @@ function renderProduct(k){
     ${pre}${head}
     ${det.length?`<div class="pd-det">${det.map((x,i)=>`<img src="${x.src}" alt="${esc(p.name)} 상세 ${i+1}" loading="lazy">`).join('')}</div>`
       :DEMO?`${ex('예시 · 상세 이미지를 올리면 이 자리에 순서대로 나와요')}<div class="pd-det"><div class="pd-ph">상세 이미지 1</div><div class="pd-ph">상세 이미지 2</div></div>`
-      :im?`<div class="pd-img"><img src="${im}" alt="${esc(p.name)}"></div>`:''}
+      :''}
     ${dims.src||sheet.length||DEMO?`<section class="pd-sec"><div class="pd-sh"><span>SPECIFICATION</span><h2>제품 사양</h2></div>
       ${dims.src?`<figure class="pd-dim"><img src="${dims.src}" alt="${esc(p.name)} 외형 치수" loading="lazy"><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`
         :DEMO?`<figure class="pd-dim"><div class="pd-ph">외형 치수 이미지 (관리자 페이지에서 올리기)</div><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`:''}
