@@ -582,55 +582,31 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-hl span{font-size:13px;color:#8a8f99}
 .pd .pd-yt.top{margin:16px 0 0;border:1px solid #e1e5eb;border-radius:24px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
 /* 4) 제품 정보 갤러리: 검은 띠 + 옆으로 넘기는 큰 사진 카드 */
-.pd-gal{margin:64px 0 0;width:100cqw;margin-left:calc(50% - 50cqw);background:#000;color:#f5f5f7;padding:64px 0 48px}
-.pd-gal-in{max-width:1200px;margin:0 auto;padding:0 var(--gut,24px);position:relative}
+.pd-gal{margin:72px 0 0;color:#1d1d1f}
+.pd-gal-in{position:relative}
 .pd-gh{margin-bottom:26px}
-.pd-gh span{display:block;font-size:13px;font-weight:700;letter-spacing:.16em;color:#6f9ee0}
-.pd-gh h2{margin:6px 0 0;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#f5f5f7}
+.pd-gh span{display:block;font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--blue)}
+.pd-gh h2{margin:6px 0 0;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#1d1d1f}
 .pd-ex.dk{display:inline-block;margin-top:10px;font-style:normal}
-.pd-track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0;scrollbar-width:none;padding-bottom:4px;margin-right:calc(-1 * var(--gut,24px))}
+/* 외형 치수: 올린 이미지 파일 그대로 (틀 없이) / 미리보기에서는 빈 자리만 */
+.pd-dimg{margin:0}.pd-dimg img{display:block;width:100%;height:auto;border-radius:22px}
+.pd-dimg.empty{aspect-ratio:2/1;border-radius:22px;background:#e4e8ee}
+.pd-track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
 .pd-track::-webkit-scrollbar{display:none}
 .pd-card{flex:0 0 min(78%,860px);margin:0;scroll-snap-align:start}
-.pd-card:last-child{margin-right:var(--gut,24px)}
-.pd-cimg{aspect-ratio:16/10;border-radius:28px;overflow:hidden;background:#1c1c1e}
+.pd-cimg{aspect-ratio:16/10;border-radius:28px;overflow:hidden;background:#fff;border:1px solid #e1e5eb}
 .pd-cimg img{width:100%;height:100%;object-fit:cover;display:block}
-.pd-cimg.pdg-ph{display:flex;align-items:center;justify-content:center;color:#6e6e73;font-size:15px;font-weight:600;background:repeating-linear-gradient(135deg,#1c1c1e 0 16px,#232326 16px 32px)}
-.pd-card figcaption{margin:22px 0 0;padding:0 20px;max-width:640px;font-size:17px;line-height:1.6;color:#a1a1a6;word-break:keep-all}
-.pd-card figcaption b{color:#f5f5f7;font-weight:700}
+.pd-cimg.pdg-ph{display:flex;align-items:center;justify-content:center;color:#8a8f99;font-size:15px;font-weight:600;background:repeating-linear-gradient(135deg,#f4f6f9 0 16px,#eceff4 16px 32px)}
+.pd-card figcaption{margin:20px 0 0;padding:0 20px;max-width:640px;font-size:17px;line-height:1.6;color:#6e6e73;word-break:keep-all}
+.pd-card figcaption b{color:#1d1d1f;font-weight:700}
 .pd-nav{display:flex;justify-content:flex-end;gap:14px;margin-top:28px}
-.pd-nav button{width:44px;height:44px;border-radius:50%;border:0;background:#333336;color:#f5f5f7;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,opacity .2s}
-.pd-nav button:hover:not(:disabled){background:#48484a}.pd-nav button:disabled{opacity:.35;cursor:default}
+.pd-nav button{width:44px;height:44px;border-radius:50%;border:0;background:#dde2ea;color:#1d1d1f;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,opacity .2s}
+.pd-nav button:hover:not(:disabled){background:#cdd4de}.pd-nav button:disabled{opacity:.35;cursor:default}
 .pd-nav svg{width:20px;height:20px}
-/* 6) 이 제품 상담하기: 견적 요청서(티켓) 모양 */
-.pd-ask{margin-top:72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(20,40,80,.12);position:relative}
-.pd-ask-l{background:#1f3f6e;color:#fff;padding:40px 40px 34px;position:relative}
-.pd-ask-l::after{content:"";position:absolute;top:22px;bottom:22px;right:0;border-right:2px dashed rgba(255,255,255,.28)}
-.pd-ask::before,.pd-ask::after{content:"";position:absolute;left:calc(47.6% - 14px);width:28px;height:28px;border-radius:50%;background:#eef1f5;z-index:2}
-.pd-ask::before{top:-14px}.pd-ask::after{bottom:-14px}
-.pd-ask-k{font-size:12px;font-weight:700;letter-spacing:.18em;color:#9cc0f2}
-.pd-ask-l h2{margin:10px 0 0;font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
-.pd-ask-p{margin-top:22px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 14px 10px 10px}
-.pd-ask-p img{width:64px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;flex:none}
-.pd-ask-p b{display:block;font-size:15px}.pd-ask-p span{display:block;font-size:13px;color:#9cc0f2;margin-top:2px}
-.pd-step{list-style:none;margin:24px 0 0;padding:0;display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:#cfdcf0}
-.pd-step li{display:flex;align-items:center;gap:6px}.pd-step li+li::before{content:"";width:12px;height:1px;background:rgba(255,255,255,.35);margin-right:2px}
-.pd-step i{font-style:normal;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
-.pd-ask-r{background:#fff;padding:28px 32px;display:flex;flex-direction:column;justify-content:center;gap:10px}
-.pd-act{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #e6e9ef;border-radius:16px;text-decoration:none;color:#1d1d1f;transition:border-color .2s,transform .2s,box-shadow .2s}
-.pd-act:hover{border-color:#396fb7;transform:translateY(-1px);box-shadow:0 6px 16px rgba(57,111,183,.12)}
-.pd-act .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
-.pd-act .ic svg{width:21px;height:21px}
-.pd-act .ic.g{background:#e8f7ee;color:#1f9d55}.pd-act .ic.y{background:#fee500;color:#3c1e1e}.pd-act .ic.b{background:#e8f0fb;color:#396fb7}
-.pd-act .tx{flex:1;min-width:0}.pd-act .tx b{display:block;font-size:16px}.pd-act .tx em{display:block;font-style:normal;font-size:13px;color:#8a8f99;margin-top:2px}
-.pd-act .go{font-size:24px;color:#b8bec8;line-height:1}
-.pd-mcopy{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:#f3f5f8;border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;color:#6e6e73;cursor:pointer}
-.pd-mcopy svg{width:14px;height:14px}.pd-mcopy b{color:#1d1d1f}.pd-mcopy:hover{background:#e9edf3}
 @container site (max-width:1000px){
   .pd-top{gap:28px;padding:16px 28px 16px 16px}
   .pd-hl{grid-template-columns:repeat(3,minmax(0,1fr))}.pd-hl div:nth-child(3n+1){border-left:0}.pd-hl div:nth-child(n+4){border-top:1px solid #eef0f4}
   .pd-card{flex-basis:84%}
-  .pd-ask{grid-template-columns:minmax(0,1fr)}.pd-ask-l::after{top:auto;left:22px;right:22px;bottom:0;border-right:0;border-bottom:2px dashed rgba(255,255,255,.28)}
-  .pd-ask::before,.pd-ask::after{display:none}
 }
 @container site (max-width:760px){
   .pd-top{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px;border-radius:20px}.pd-pic{border-radius:14px}
@@ -640,14 +616,10 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   .pd-hl{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px}.pd-hl div{padding:18px 8px;border-left:0}.pd-hl div:nth-child(even){border-left:1px solid #eef0f4}.pd-hl div:nth-child(n+3){border-top:1px solid #eef0f4}.pd-hl div:nth-child(3n+1){border-left:0}.pd-hl div:nth-child(4),.pd-hl div:nth-child(6){border-left:1px solid #eef0f4}
   .pd-hl b{font-size:16.5px}.pd-hl span{font-size:12px}
   #product .pd .pd-yt.top{margin:14px 0 0;border-radius:16px;border:1px solid #e1e5eb}
-  .pd-step{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.pd-step li{flex-direction:column;gap:4px;text-align:center}.pd-step li+li::before{display:none}
-  .pd-mcopy{flex-wrap:wrap;line-height:1.5}
-  .pd-gal{margin-top:44px;padding:44px 0 32px}.pd-gh h2{font-size:23px}.pd-gh span{font-size:11.5px}
+  .pd-gal{margin-top:48px}.pd-gh h2{font-size:23px}.pd-gh span{font-size:11.5px}
   .pd-track{gap:12px}.pd-card{flex-basis:88%}.pd-cimg{border-radius:18px;aspect-ratio:4/3}
   .pd-card figcaption{font-size:15px;padding:0 4px;margin-top:14px}
   .pd-nav{margin-top:18px}.pd-nav button{width:38px;height:38px}
-  .pd-ask{margin-top:48px;border-radius:20px}.pd-ask-l{padding:28px 22px 24px}.pd-ask-l h2{font-size:22px}.pd-ask-r{padding:18px 14px}
-  .pd-act{padding:12px}.pd-act .ic{width:40px;height:40px}.pd-act .tx b{font-size:15px}
 }
 @container site (max-width:1000px){.pd-sheet{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;padding:6px 28px}.pd-sheet div.f2{border-top:1px solid #eef0f4}}
 @container site (max-width:760px){
@@ -1046,7 +1018,7 @@ function renderProduct(k){
       :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>`:'';
   const head=top+hls+video;
   if(soon){
-    $('pdBody').innerHTML=top+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 아래 상담 버튼으로 문의해 주세요.</span></div>`+askHtml(p,im);
+    $('pdBody').innerHTML=top+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 오른쪽 아래 상담 버튼으로 문의해 주세요.</span></div>`;
     descFold();dev.scrollTo({top:0,behavior:'instant'});return}
   /* 4) 제품 정보 갤러리 (애플 상세 페이지처럼 옆으로 넘기기) — 예전 상세 이미지만 있으면 사진만 */
   let gal=(Array.isArray(p.gallery)?p.gallery:[]).map(x=>({img:sz(x.img),title:x.title||'',text:x.text||''})).filter(x=>x.img);
@@ -1060,29 +1032,13 @@ function renderProduct(k){
   const sheet=Array.isArray(p.sheet)&&p.sheet.length?p.sheet:(DEMO?[{k:'모델명',v:p.model||'LE-3020G-CL'},...SAMPLE_SHEET]:[]);
   const dims=sz(p.dims);const rows=Math.ceil(sheet.length/2);
   const spec=dims||sheet.length||DEMO?`<section class="pd-sec"><div class="pd-sh"><span>SPECIFICATION</span><h2>제품 사양</h2></div>
-      ${dims?`<figure class="pd-dim"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`
-        :DEMO?`<figure class="pd-dim"><div class="pd-ph">외형 치수 이미지 (관리자 페이지에서 올리기)</div><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`:''}
+      ${dims?`<figure class="pd-dimg"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"></figure>`
+        :DEMO?`<figure class="pd-dimg empty" aria-hidden="true"></figure>`:''}
       ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
     </section>`:'';
-  $('pdBody').innerHTML=pre+head+gals+spec+askHtml(p,im);
+  $('pdBody').innerHTML=pre+head+gals+spec;
   descFold();galNav();dev.scrollTo({top:0,behavior:'instant'});
 }
-/* 6) 이 제품 상담하기: 견적 요청서 모양 카드 (제품명·모델명이 자동으로 들어감) */
-function askHtml(p,im){
-  const nm=p.name+(p.model?' '+p.model:'');
-  const sub=encodeURIComponent(`[견적 문의] ${nm}`);
-  const body=encodeURIComponent(`제품: ${nm}\n회사명: \n담당자: \n연락처: \n필요 수량: \n문의 내용: \n`);
-  return `<section class="pd-ask" aria-label="이 제품 상담하기"><div class="pd-ask-l">
-      <span class="pd-ask-k">QUOTE &amp; CONSULTING</span>
-      <h2>이 제품,<br>바로 상담받아 보세요</h2>
-      <div class="pd-ask-p">${im?`<img src="${im}" alt="">`:''}<div><b>${esc(p.name)}</b>${p.model?`<span>${esc(p.model)}</span>`:''}</div></div>
-      <ol class="pd-step"><li><i>1</i>상담</li><li><i>2</i>방문·시연</li><li><i>3</i>설치·교육</li><li><i>4</i>A/S</li></ol>
-    </div><div class="pd-ask-r">
-      <a class="pd-act" href="tel:${TELN}"><span class="ic g">${I.phone}</span><span class="tx"><b>전화 상담</b><em>${TEL}</em></span><span class="go">›</span></a>
-      <a class="pd-act" href="${KAKAO}" target="_blank" rel="noopener"><span class="ic y">${KAKAO_IC}</span><span class="tx"><b>카카오톡 상담</b><em>채팅으로 사진·영상 보내기</em></span><span class="go">›</span></a>
-      <a class="pd-act" href="mailto:${MAIL}?subject=${sub}&body=${body}"><span class="ic b">${I.mail}</span><span class="tx"><b>이메일 견적 요청</b><em>제품명이 자동으로 적혀요</em></span><span class="go">›</span></a>
-      <button type="button" class="pd-mcopy" data-copy="${esc(nm)}" aria-label="제품명 복사">${I.copy}<span>상담할 때 말씀해 주세요</span><b>${esc(nm)}</b></button>
-    </div></section>`}
 /* 갤러리 화살표 */
 function galNav(){const t=$('pdTrack'),pv=$('pdPrev'),nx=$('pdNext');if(!t||!pv)return;
   const step=()=>{const c=t.querySelector('.pd-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||'20'):t.clientWidth*.8};
