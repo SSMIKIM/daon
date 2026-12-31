@@ -31,7 +31,14 @@ export interface DbProduct {
   sheet: SheetRow[]
   /** 준비중이면 손님에게는 '준비중'으로만 보임 */
   preparing: boolean
+  /** 영문 제품명 (제품명 밑에 작은 회색 글씨) */
+  name_en: string
+  /** 간단 스펙 (최대 6개, 유튜브 위) */
+  highlights: SheetRow[]
+  /** 제품 정보 갤러리 (사진 + 제목 + 설명, 옆으로 넘기기) */
+  gallery: GalleryItem[]
 }
+export interface GalleryItem { img: string; title: string; text: string }
 export interface SpecItem { icon: string; label: string; value: string }
 export interface SheetRow { k: string; v: string }
 

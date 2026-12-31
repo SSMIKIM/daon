@@ -39,7 +39,7 @@ const SUB_CATEGORIES: Record<string, string[]> = {
   "컴퓨터 자수기": ["싱글 헤드", "멀티 헤드", "추가장치"],
 }
 
-const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0, specs: [], details: [], dims: "", sheet: [], preparing: true }
+const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0, specs: [], details: [], dims: "", sheet: [], preparing: true, name_en: "", highlights: [], gallery: [] }
 
 export default function AdminPage() {
   const [ready, setReady] = useState(false)
@@ -203,7 +203,10 @@ function Manager({ onLogout }: { onLogout: () => void }) {
     const clean = { ...data, cat2: SUB_CATEGORIES[data.cat1] ? data.cat2 : "", name: data.name.trim(), model: data.model.trim(), youtube: data.youtube.trim(), link: data.link.trim(),
       // 비어 있는 줄은 빼고 저장
       specs: (data.specs || []).map((x) => ({ ...x, label: x.label.trim(), value: x.value.trim() })).filter((x) => x.label || x.value),
-      sheet: (data.sheet || []).map((x) => ({ k: x.k.trim(), v: x.v.trim() })).filter((x) => x.k || x.v) }
+      sheet: (data.sheet || []).map((x) => ({ k: x.k.trim(), v: x.v.trim() })).filter((x) => x.k || x.v),
+      name_en: (data.name_en || "").trim(),
+      highlights: (data.highlights || []).map((x) => ({ k: x.k.trim(), v: x.v.trim() })).filter((x) => x.k || x.v).slice(0, 6),
+      gallery: (data.gallery || []).map((x) => ({ img: x.img, title: x.title.trim(), text: x.text.trim() })).filter((x) => x.img) }
     if (id === null) {
       // 같은 분류의 마지막 제품 바로 뒤에 넣고, 뒤 순서는 한 칸씩 밀기
       const after = clean.sort_order
@@ -271,7 +274,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
               <input type="checkbox" className="accent-amber-400" checked={p.preparing !== false} onChange={(e) => togglePrep(p, e.target.checked)} />
               {p.preparing !== false ? "준비중" : "공개"}
             </label>
-            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
+            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false, name_en: p.name_en || "", highlights: p.highlights || [], gallery: p.gallery || [] } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(p)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
           </li>
         ))}
@@ -333,6 +336,9 @@ function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; i
           </label>
           <label className="text-xs text-neutral-400">모델명
             <input value={d.model} onChange={(e) => set("model", e.target.value)} className={field} />
+          </label>
+          <label className="col-span-2 text-xs text-neutral-400">영문 제품명 <span className="text-neutral-500">(상세 페이지 제품명 밑에 작은 회색 글씨)</span>
+            <input value={d.name_en || ""} placeholder="예) Automatic Webbing Sewing Machine" onChange={(e) => setD((x) => ({ ...x, name_en: e.target.value }))} className={field} />
           </label>
         </div>
 

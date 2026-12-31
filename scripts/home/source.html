@@ -557,18 +557,98 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-cta a svg{width:18px;height:18px}
 .pd-cta .c1{background:#fff;color:#2b5797}
 .pd-cta .c2{background:#fee500;color:#191919}
-/* 제품 상세: 회색 바탕 + 흰 카드 / 위쪽은 왼쪽 사진, 오른쪽 이름·모델·설명·유튜브 */
+/* 제품 상세: 회색 바탕 + 흰 카드 */
 #product{background:#eef1f5!important;color:#1d1d1f!important}
-.pd-top{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:36px;align-items:stretch;background:#fff;border:1px solid #e1e5eb;border-radius:24px;padding:32px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
-.pd-pic{min-height:240px;height:100%;border-radius:18px;background:#fff;border:1px solid #edf0f4;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.pd-pic{position:relative}.pd-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5%}
+/* 1) 위 카드: 왼쪽 사진(모델명 탭) + 오른쪽 이름·영문명·설명 */
+.pd-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center;background:#fff;border:1px solid #e1e5eb;border-radius:28px;padding:20px 44px 20px 20px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
+.pd-pic{position:relative;aspect-ratio:4/3;border-radius:20px;background:#f3f5f8;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pd-pic img{width:100%;height:100%;object-fit:contain;padding:9% 7% 6%;mix-blend-mode:multiply}
 .pd-noimg{font-size:14px;font-weight:600;color:#9aa0aa}
-.pd-info{min-width:0;padding:8px 0;display:flex;flex-direction:column;justify-content:center}
-.pd-info .pd-desc{color:#55555a}
-.pd .pd-yt.top{margin:20px 0 0;border:1px solid #e1e5eb;border-radius:24px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
-.pd-det{background:#fff;border:1px solid #e1e5eb;border-radius:24px;overflow:hidden}
-@container site (max-width:1000px){.pd-top{gap:26px;padding:24px}}
-@container site (max-width:760px){.pd-top{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;border-radius:18px}.pd-pic{height:auto;min-height:0;aspect-ratio:4/3;border-radius:12px}.pd-info{padding:0}.pd .pd-yt.top{margin:16px 0 0;border-radius:16px;border:1px solid #e1e5eb}.pd-det{border-radius:16px;margin:24px 0 0!important}}
+/* 모델명: 사진 박스 왼쪽 위 모서리를 파낸 '탭' (카드와 한 몸처럼) */
+.pd-tag{position:absolute;top:0;left:0;z-index:2;display:flex;flex-direction:column;gap:1px;background:#fff;padding:10px 18px 12px 14px;border-bottom-right-radius:18px}
+.pd-tag::before,.pd-tag::after{content:"";position:absolute;width:18px;height:18px;background:radial-gradient(circle at 100% 100%,transparent 17.5px,#fff 18px)}
+.pd-tag::before{top:0;right:-18px}.pd-tag::after{left:0;bottom:-18px}
+.pd-tag small{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#9aa0aa}
+.pd-tag b{font-size:15px;font-weight:700;color:var(--blue);letter-spacing:.01em}
+.pd-info{min-width:0;padding:16px 0}
+.pd-en{margin:6px 0 0;font-size:15px;font-weight:500;color:#8a8f99;letter-spacing:.01em}
+.pd-info .pd-desc{margin-top:18px;color:#55555a;font-size:16.5px;line-height:1.7}
+.pd-desc.fold{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+/* 2) 간단 스펙 */
+.pd-hl{margin-top:16px;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));background:#fff;border:1px solid #e1e5eb;border-radius:22px;overflow:hidden}
+.pd-hl div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px 10px;text-align:center;border-left:1px solid #eef0f4}
+.pd-hl div:first-child{border-left:0}
+.pd-hl b{font-size:19px;font-weight:700;color:#1d1d1f;letter-spacing:-.01em;word-break:keep-all}
+.pd-hl span{font-size:13px;color:#8a8f99}
+.pd .pd-yt.top{margin:16px 0 0;border:1px solid #e1e5eb;border-radius:24px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
+/* 4) 제품 정보 갤러리: 검은 띠 + 옆으로 넘기는 큰 사진 카드 */
+.pd-gal{margin:64px 0 0;width:100cqw;margin-left:calc(50% - 50cqw);background:#000;color:#f5f5f7;padding:64px 0 48px}
+.pd-gal-in{max-width:1200px;margin:0 auto;padding:0 var(--gut,24px);position:relative}
+.pd-gh{margin-bottom:26px}
+.pd-gh span{display:block;font-size:13px;font-weight:700;letter-spacing:.16em;color:#6f9ee0}
+.pd-gh h2{margin:6px 0 0;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#f5f5f7}
+.pd-ex.dk{display:inline-block;margin-top:10px;font-style:normal}
+.pd-track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0;scrollbar-width:none;padding-bottom:4px;margin-right:calc(-1 * var(--gut,24px))}
+.pd-track::-webkit-scrollbar{display:none}
+.pd-card{flex:0 0 min(78%,860px);margin:0;scroll-snap-align:start}
+.pd-card:last-child{margin-right:var(--gut,24px)}
+.pd-cimg{aspect-ratio:16/10;border-radius:28px;overflow:hidden;background:#1c1c1e}
+.pd-cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pd-cimg.pdg-ph{display:flex;align-items:center;justify-content:center;color:#6e6e73;font-size:15px;font-weight:600;background:repeating-linear-gradient(135deg,#1c1c1e 0 16px,#232326 16px 32px)}
+.pd-card figcaption{margin:22px 0 0;padding:0 20px;max-width:640px;font-size:17px;line-height:1.6;color:#a1a1a6;word-break:keep-all}
+.pd-card figcaption b{color:#f5f5f7;font-weight:700}
+.pd-nav{display:flex;justify-content:flex-end;gap:14px;margin-top:28px}
+.pd-nav button{width:44px;height:44px;border-radius:50%;border:0;background:#333336;color:#f5f5f7;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,opacity .2s}
+.pd-nav button:hover:not(:disabled){background:#48484a}.pd-nav button:disabled{opacity:.35;cursor:default}
+.pd-nav svg{width:20px;height:20px}
+/* 6) 이 제품 상담하기: 견적 요청서(티켓) 모양 */
+.pd-ask{margin-top:72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(20,40,80,.12);position:relative}
+.pd-ask-l{background:#1f3f6e;color:#fff;padding:40px 40px 34px;position:relative}
+.pd-ask-l::after{content:"";position:absolute;top:22px;bottom:22px;right:0;border-right:2px dashed rgba(255,255,255,.28)}
+.pd-ask::before,.pd-ask::after{content:"";position:absolute;left:calc(47.6% - 14px);width:28px;height:28px;border-radius:50%;background:#eef1f5;z-index:2}
+.pd-ask::before{top:-14px}.pd-ask::after{bottom:-14px}
+.pd-ask-k{font-size:12px;font-weight:700;letter-spacing:.18em;color:#9cc0f2}
+.pd-ask-l h2{margin:10px 0 0;font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.pd-ask-p{margin-top:22px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 14px 10px 10px}
+.pd-ask-p img{width:64px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;flex:none}
+.pd-ask-p b{display:block;font-size:15px}.pd-ask-p span{display:block;font-size:13px;color:#9cc0f2;margin-top:2px}
+.pd-step{list-style:none;margin:24px 0 0;padding:0;display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:#cfdcf0}
+.pd-step li{display:flex;align-items:center;gap:6px}.pd-step li+li::before{content:"";width:12px;height:1px;background:rgba(255,255,255,.35);margin-right:2px}
+.pd-step i{font-style:normal;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.pd-ask-r{background:#fff;padding:28px 32px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.pd-act{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #e6e9ef;border-radius:16px;text-decoration:none;color:#1d1d1f;transition:border-color .2s,transform .2s,box-shadow .2s}
+.pd-act:hover{border-color:#396fb7;transform:translateY(-1px);box-shadow:0 6px 16px rgba(57,111,183,.12)}
+.pd-act .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.pd-act .ic svg{width:21px;height:21px}
+.pd-act .ic.g{background:#e8f7ee;color:#1f9d55}.pd-act .ic.y{background:#fee500;color:#3c1e1e}.pd-act .ic.b{background:#e8f0fb;color:#396fb7}
+.pd-act .tx{flex:1;min-width:0}.pd-act .tx b{display:block;font-size:16px}.pd-act .tx em{display:block;font-style:normal;font-size:13px;color:#8a8f99;margin-top:2px}
+.pd-act .go{font-size:24px;color:#b8bec8;line-height:1}
+.pd-mcopy{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:#f3f5f8;border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;color:#6e6e73;cursor:pointer}
+.pd-mcopy svg{width:14px;height:14px}.pd-mcopy b{color:#1d1d1f}.pd-mcopy:hover{background:#e9edf3}
+@container site (max-width:1000px){
+  .pd-top{gap:28px;padding:16px 28px 16px 16px}
+  .pd-hl{grid-template-columns:repeat(3,minmax(0,1fr))}.pd-hl div:nth-child(3n+1){border-left:0}.pd-hl div:nth-child(n+4){border-top:1px solid #eef0f4}
+  .pd-card{flex-basis:84%}
+  .pd-ask{grid-template-columns:minmax(0,1fr)}.pd-ask-l::after{top:auto;left:22px;right:22px;bottom:0;border-right:0;border-bottom:2px dashed rgba(255,255,255,.28)}
+  .pd-ask::before,.pd-ask::after{display:none}
+}
+@container site (max-width:760px){
+  .pd-top{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px;border-radius:20px}.pd-pic{border-radius:14px}
+  .pd-tag{padding:8px 14px 9px 10px;border-bottom-right-radius:14px}.pd-tag b{font-size:13.5px}
+  .pd-tag::before,.pd-tag::after{width:14px;height:14px;background:radial-gradient(circle at 100% 100%,transparent 13.5px,#fff 14px)}.pd-tag::before{right:-14px}.pd-tag::after{bottom:-14px}
+  .pd-info{padding:12px 6px 6px}.pd-en{font-size:13.5px}.pd-info .pd-desc{font-size:15px;margin-top:12px}
+  .pd-hl{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px}.pd-hl div{padding:18px 8px;border-left:0}.pd-hl div:nth-child(even){border-left:1px solid #eef0f4}.pd-hl div:nth-child(n+3){border-top:1px solid #eef0f4}.pd-hl div:nth-child(3n+1){border-left:0}.pd-hl div:nth-child(4),.pd-hl div:nth-child(6){border-left:1px solid #eef0f4}
+  .pd-hl b{font-size:16.5px}.pd-hl span{font-size:12px}
+  #product .pd .pd-yt.top{margin:14px 0 0;border-radius:16px;border:1px solid #e1e5eb}
+  .pd-step{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.pd-step li{flex-direction:column;gap:4px;text-align:center}.pd-step li+li::before{display:none}
+  .pd-mcopy{flex-wrap:wrap;line-height:1.5}
+  .pd-gal{margin-top:44px;padding:44px 0 32px}.pd-gh h2{font-size:23px}.pd-gh span{font-size:11.5px}
+  .pd-track{gap:12px}.pd-card{flex-basis:88%}.pd-cimg{border-radius:18px;aspect-ratio:4/3}
+  .pd-card figcaption{font-size:15px;padding:0 4px;margin-top:14px}
+  .pd-nav{margin-top:18px}.pd-nav button{width:38px;height:38px}
+  .pd-ask{margin-top:48px;border-radius:20px}.pd-ask-l{padding:28px 22px 24px}.pd-ask-l h2{font-size:22px}.pd-ask-r{padding:18px 14px}
+  .pd-act{padding:12px}.pd-act .ic{width:40px;height:40px}.pd-act .tx b{font-size:15px}
+}
 @container site (max-width:1000px){.pd-sheet{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;padding:6px 28px}.pd-sheet div.f2{border-top:1px solid #eef0f4}}
 @container site (max-width:760px){
   .pd .pd-yt.top{margin:20px -18px 0;border-radius:0;border-left:0;border-right:0}
@@ -940,7 +1020,7 @@ function openProduct(k){const p=PRODUCTS[k];if(p&&p.cat1==='일반 재봉기'){w
 function renderProduct(k){
   const p=PRODUCTS[k];
   if(!p){$('pdBody').innerHTML='<h1>제품을 찾을 수 없어요</h1><p class="pd-desc">주소가 바뀌었거나 삭제된 제품이에요.</p>';return}
-  const im=safeImg(p.img),link=safeUrl(p.link),yid=ytId(p.youtube);
+  const im=safeImg(p.img),yid=ytId(p.youtube);
   document.title=`${p.name}${p.model?' '+p.model:''} | 다온쏘잉시스템`;
   try{const tp='/제품/'+p.name+(p.model?' '+p.model:'');window.daonTrack?daonTrack(tp):(window.__dq=window.__dq||[]).push(tp)}catch(_){}
   /* 미리보기 주소에서만: 아직 입력 안 한 칸을 예시로 채워서 모양 확인 (실제 주소에서는 숨김) */
@@ -949,45 +1029,88 @@ function renderProduct(k){
   let ADMIN=false;try{ADMIN=localStorage.getItem('daon_admin')==='1'}catch(_){}
   const soon=p.preparing&&!DEMO&&!ADMIN;
   const pre=p.preparing?`<div class="pd-pre">🔒 준비중인 제품이에요 · 손님에게는 '준비중'으로만 보여요. 관리자 페이지에서 '준비중' 체크를 풀면 공개돼요.</div>`:'';
-  const sheet=Array.isArray(p.sheet)&&p.sheet.length?p.sheet:(DEMO?[{k:'모델명',v:p.model||'LE-3020G-CL'},...SAMPLE_SHEET]:[]);
-  /* 예전에 저장된 크기 표시(#w=..)는 무시하고 항상 꽉 차게 */
-  const sz=u=>{const m=String(u||'').match(/^(.*?)(?:#w=(\d+))?$/);return {src:safeImg(m?m[1]:'')}};
-  const det=(Array.isArray(p.details)?p.details:[]).map(sz).filter(x=>x.src);
-  const dims=sz(p.dims);
   const ex=t=>DEMO?`<span class="pd-ex">${t}</span>`:'';
-  const rows=Math.ceil(sheet.length/2);
+  const sz=u=>{const m=String(u||'').match(/^(.*?)(?:#w=(\d+))?$/);return safeImg(m?m[1]:'')};
+  /* 1) 위 카드: 왼쪽 사진(모델명 탭) + 오른쪽 제품명·영문명·설명 */
+  const nameEn=p.name_en||(DEMO?'Automatic Sewing Machine':'');
+  const desc=p.desc||(DEMO?'제품 설명이 여기에 들어가요. 관리자 페이지의 \'간략한 설명\'에 적은 내용이 나오고, 칸보다 길어질 때만 아래 화살표가 생겨요.':'');
+  const tag=p.model?`<span class="pd-tag"><small>MODEL</small><b>${esc(p.model)}</b></span>`:'';
+  const top=`<div class="pd-top" id="pdTop"><div class="pd-pic" id="pdPic">${tag}${im?`<img src="${im}" alt="${esc(p.name)}">`:`<span class="pd-noimg">제품 사진 준비중</span>`}</div>
+    <div class="pd-info" id="pdInfo"><h1>${esc(p.name)}</h1>${nameEn?`<p class="pd-en">${esc(nameEn)}</p>`:''}
+    ${desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}</div></div>`;
+  /* 2) 간단 스펙 (최대 6개) */
+  const hl=(Array.isArray(p.highlights)&&p.highlights.length?p.highlights:(DEMO?SAMPLE_HL:[])).filter(x=>x&&(x.k||x.v)).slice(0,6);
+  const hls=hl.length?`${Array.isArray(p.highlights)&&p.highlights.length?'':ex('예시 · 관리자 페이지 \'간단 스펙\'에 6개까지 넣을 수 있어요')}<div class="pd-hl" style="--n:${hl.length}">${hl.map(x=>`<div><b>${esc(x.v||'')}</b><span>${esc(x.k||'')}</span></div>`).join('')}</div>`:'';
+  /* 3) 유튜브 */
   const video=yid?`<div class="pd-yt top">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
       :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>`:'';
-  const pic=im?`<img src="${im}" alt="${esc(p.name)}">`:`<span class="pd-noimg">제품 사진 준비중</span>`;
-  const head=`<div class="pd-top"><div class="pd-pic">${pic}</div><div class="pd-info"><h1>${esc(p.name)}</h1>
-    ${p.model?`<div class="pd-model">${esc(p.model)}</div>`:''}
-    ${p.desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(p.desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}
-    </div></div>${video}`;
+  const head=top+hls+video;
   if(soon){
-    $('pdBody').innerHTML=head+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 오른쪽 아래 상담 버튼으로 문의해 주세요.</span></div>`;
+    $('pdBody').innerHTML=top+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 아래 상담 버튼으로 문의해 주세요.</span></div>`+askHtml(p,im);
     descFold();dev.scrollTo({top:0,behavior:'instant'});return}
-  $('pdBody').innerHTML=`
-    ${pre}${head}
-    ${det.length?`<div class="pd-det">${det.map((x,i)=>`<img src="${x.src}" alt="${esc(p.name)} 상세 ${i+1}" loading="lazy">`).join('')}</div>`
-      :DEMO?`${ex('예시 · 상세 이미지를 올리면 이 자리에 순서대로 나와요')}<div class="pd-det"><div class="pd-ph">상세 이미지 1</div><div class="pd-ph">상세 이미지 2</div></div>`
-      :''}
-    ${dims.src||sheet.length||DEMO?`<section class="pd-sec"><div class="pd-sh"><span>SPECIFICATION</span><h2>제품 사양</h2></div>
-      ${dims.src?`<figure class="pd-dim"><img src="${dims.src}" alt="${esc(p.name)} 외형 치수" loading="lazy"><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`
+  /* 4) 제품 정보 갤러리 (애플 상세 페이지처럼 옆으로 넘기기) — 예전 상세 이미지만 있으면 사진만 */
+  let gal=(Array.isArray(p.gallery)?p.gallery:[]).map(x=>({img:sz(x.img),title:x.title||'',text:x.text||''})).filter(x=>x.img);
+  if(!gal.length)gal=(Array.isArray(p.details)?p.details:[]).map(u=>({img:sz(u),title:'',text:''})).filter(x=>x.img);
+  const galDemo=!gal.length&&DEMO;
+  if(galDemo)gal=SAMPLE_GAL;
+  const gals=gal.length?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><span>PRODUCT DETAILS</span><h2>제품 정보</h2>${galDemo?'<em class="pd-ex dk">예시 · 관리자 페이지 \'제품 정보\'에 사진·제목·설명을 넣으면 이렇게 보여요</em>':''}</div>
+      <div class="pd-track" id="pdTrack">${gal.map((x,i)=>`<figure class="pd-card">${x.img==='demo'?`<div class="pd-cimg pdg-ph">사진 ${i+1}</div>`:`<div class="pd-cimg"><img src="${x.img}" alt="${esc(x.title||p.name+' 사진 '+(i+1))}" loading="lazy"></div>`}${x.title||x.text?`<figcaption><b>${esc(x.title)}</b>${x.title&&x.text?' ':''}${esc(x.text)}</figcaption>`:''}</figure>`).join('')}</div>
+      ${gal.length>1?`<div class="pd-nav"><button type="button" id="pdPrev" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="pdNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}</div></section>`:'';
+  /* 5) 제품 사양: 외형 치수 사진 → 운영 정보 표 */
+  const sheet=Array.isArray(p.sheet)&&p.sheet.length?p.sheet:(DEMO?[{k:'모델명',v:p.model||'LE-3020G-CL'},...SAMPLE_SHEET]:[]);
+  const dims=sz(p.dims);const rows=Math.ceil(sheet.length/2);
+  const spec=dims||sheet.length||DEMO?`<section class="pd-sec"><div class="pd-sh"><span>SPECIFICATION</span><h2>제품 사양</h2></div>
+      ${dims?`<figure class="pd-dim"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`
         :DEMO?`<figure class="pd-dim"><div class="pd-ph">외형 치수 이미지 (관리자 페이지에서 올리기)</div><figcaption>※ 단위(mm) · 가로·세로 길이는 장치를 포함한 길이입니다</figcaption></figure>`:''}
       ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
-    </section>`:''}`;
-  descFold();dev.scrollTo({top:0,behavior:'instant'});
+    </section>`:'';
+  $('pdBody').innerHTML=pre+head+gals+spec+askHtml(p,im);
+  descFold();galNav();dev.scrollTo({top:0,behavior:'instant'});
 }
+/* 6) 이 제품 상담하기: 견적 요청서 모양 카드 (제품명·모델명이 자동으로 들어감) */
+function askHtml(p,im){
+  const nm=p.name+(p.model?' '+p.model:'');
+  const sub=encodeURIComponent(`[견적 문의] ${nm}`);
+  const body=encodeURIComponent(`제품: ${nm}\n회사명: \n담당자: \n연락처: \n필요 수량: \n문의 내용: \n`);
+  return `<section class="pd-ask" aria-label="이 제품 상담하기"><div class="pd-ask-l">
+      <span class="pd-ask-k">QUOTE &amp; CONSULTING</span>
+      <h2>이 제품,<br>바로 상담받아 보세요</h2>
+      <div class="pd-ask-p">${im?`<img src="${im}" alt="">`:''}<div><b>${esc(p.name)}</b>${p.model?`<span>${esc(p.model)}</span>`:''}</div></div>
+      <ol class="pd-step"><li><i>1</i>상담</li><li><i>2</i>방문·시연</li><li><i>3</i>설치·교육</li><li><i>4</i>A/S</li></ol>
+    </div><div class="pd-ask-r">
+      <a class="pd-act" href="tel:${TELN}"><span class="ic g">${I.phone}</span><span class="tx"><b>전화 상담</b><em>${TEL}</em></span><span class="go">›</span></a>
+      <a class="pd-act" href="${KAKAO}" target="_blank" rel="noopener"><span class="ic y">${KAKAO_IC}</span><span class="tx"><b>카카오톡 상담</b><em>채팅으로 사진·영상 보내기</em></span><span class="go">›</span></a>
+      <a class="pd-act" href="mailto:${MAIL}?subject=${sub}&body=${body}"><span class="ic b">${I.mail}</span><span class="tx"><b>이메일 견적 요청</b><em>제품명이 자동으로 적혀요</em></span><span class="go">›</span></a>
+      <button type="button" class="pd-mcopy" data-copy="${esc(nm)}" aria-label="제품명 복사">${I.copy}<span>상담할 때 말씀해 주세요</span><b>${esc(nm)}</b></button>
+    </div></section>`}
+/* 갤러리 화살표 */
+function galNav(){const t=$('pdTrack'),pv=$('pdPrev'),nx=$('pdNext');if(!t||!pv)return;
+  const step=()=>{const c=t.querySelector('.pd-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||'20'):t.clientWidth*.8};
+  const upd=()=>{pv.disabled=t.scrollLeft<4;nx.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};
+  pv.onclick=()=>t.scrollBy({left:-step(),behavior:'smooth'});nx.onclick=()=>t.scrollBy({left:step(),behavior:'smooth'});
+  t.addEventListener('scroll',upd,{passive:true});upd()}
 /* 제품 설명: 두 줄 넘으면 접어 두고 ∨ 버튼으로 펼치기 */
 function descFold(){const d=$('pdDesc'),b=$('pdMore');if(!d||!b)return;
-  requestAnimationFrame(()=>{d.classList.add('fold');b.hidden=d.scrollHeight<=d.clientHeight+2;if(b.hidden)d.classList.remove('fold')});
+  const fit=()=>{if(b.getAttribute('aria-expanded')==='true')return;
+    const top=$('pdTop'),pic=$('pdPic'),info=$('pdInfo');
+    d.style.webkitLineClamp='';d.classList.remove('fold');b.hidden=true;
+    const lh=parseFloat(getComputedStyle(d).lineHeight)||26;
+    const two=top&&pic&&getComputedStyle(top).gridTemplateColumns.split(' ').length>1;
+    /* 넓은 화면: 사진 높이 안에 들어가는 줄 수까지, 좁은 화면: 5줄까지 보여 주고 넘칠 때만 화살표 */
+    let lines=5;
+    if(two){const other=info.scrollHeight-d.offsetHeight;lines=Math.max(2,Math.floor((pic.offsetHeight-other-44)/lh))}
+    if(d.scrollHeight>lines*lh+2){d.classList.add('fold');d.style.webkitLineClamp=String(lines);b.hidden=false}};
+  requestAnimationFrame(fit);const img=$('pdPic')?.querySelector('img');if(img&&!img.complete)img.addEventListener('load',fit,{once:true});
   b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';d.classList.toggle('fold',!o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'설명 접기':'설명 펼치기')}}
 /* 화면 크기가 바뀌면(휴대폰 회전 등) 접을지 다시 확인 */
 let dfT;addEventListener('resize',()=>{clearTimeout(dfT);dfT=setTimeout(()=>{const b=$('pdMore');if(b&&b.getAttribute('aria-expanded')!=='true'&&document.body.classList.contains('prod'))descFold()},150)});
+const SAMPLE_HL=[{k:'최대 속도',v:'2,200 SPM'},{k:'작업 반경',v:'300 × 200 mm'},{k:'전압',v:'220V'},{k:'에어',v:'2.5마력'},{k:'패널',v:'7인치 터치'},{k:'무게',v:'400 kg'}];
+const SAMPLE_GAL=[{img:'demo',title:'자동 공급 장치.',text:'원단을 올려 두기만 하면 정해진 위치로 자동으로 공급해 작업자 한 명이 여러 대를 맡을 수 있습니다.'},{img:'demo',title:'정밀한 패턴 봉제.',text:'입력한 패턴을 그대로 따라 박음질해 숙련도와 상관없이 같은 품질을 냅니다.'},{img:'demo',title:'쉬운 터치 패널.',text:'7인치 터치 화면에서 속도·패턴·작업 수량을 바로 바꿀 수 있어요.'}];
 const SAMPLE_SHEET=[{k:'전압',v:'110V / 220V'},{k:'최대속도',v:'2,200 SPM'},{k:'주파수',v:'50Hz ~ 60Hz'},{k:'에어',v:'2.5마력 / 250CU 이상'},{k:'커튼 모양',v:'더블핀치 스타일'},{k:'봉제 작업 반경',v:'300mm x 200mm'},{k:'무게',v:'N.W 400KG / G.W 450KG'},{k:'패널',v:'7인치 터치 스크린'}];
 const KAKAO_IC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .7.1 1.1.1 5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg>';
 $('product').addEventListener('click',e=>{
   if(e.target.closest('#pdCopy')){copy(location.href);return}
+  const cp=e.target.closest('[data-copy]');if(cp){copy(cp.dataset.copy);return}
   if(e.target.closest('#pdBack')){e.preventDefault();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}route(true);return}
   const n=e.target.closest('[data-nolink]');if(n){e.preventDefault();toast('링크가 아직 연결되지 않았어요')}
   const q=e.target.closest('[data-qr]');if(q)openQr(q.dataset.qr);
