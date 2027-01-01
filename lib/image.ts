@@ -18,3 +18,45 @@ export async function shrink(file: File, max = 1600): Promise<File> {
   }
 }
 
+
+/* 외형 치수용: 사진 가장자리의 빈 배경을 잘라 기계만 남김 (치수선이 기계 끝에 딱 맞도록)
+   - 테두리 색(배경색)을 재서, 그 색과 다른 부분만 남기고 잘라 냄
+   - 배경색(#rrggbb)도 같이 돌려줘서 홈페이지 그림 바탕을 사진과 같은 색으로 맞춤 */
+export async function trimToObject(file: File, max = 1600): Promise<{ file: File; bg: string }> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url })
+    const k = Math.min(1, max / Math.max(img.width, img.height))
+    const W = Math.round(img.width * k), H = Math.round(img.height * k)
+    const c = document.createElement("canvas")
+    c.width = W; c.height = H
+    const g = c.getContext("2d", { willReadFrequently: true })!
+    g.drawImage(img, 0, 0, W, H)
+    const px = g.getImageData(0, 0, W, H).data
+    // 배경색: 테두리 3px 의 중앙값
+    const rs: number[] = [], gs: number[] = [], bs: number[] = []
+    const take = (x: number, y: number) => { const i = (y * W + x) * 4; rs.push(px[i]); gs.push(px[i + 1]); bs.push(px[i + 2]) }
+    for (let x = 0; x < W; x += 2) for (let t = 0; t < 3; t++) { take(x, t); take(x, H - 1 - t) }
+    for (let y = 0; y < H; y += 2) for (let t = 0; t < 3; t++) { take(t, y); take(W - 1 - t, y) }
+    const med = (a: number[]) => a.sort((p, q) => p - q)[a.length >> 1]
+    const br = med(rs), bgc = med(gs), bb = med(bs)
+    // 배경과 다른 칸 세기
+    const rowN = new Array(H).fill(0), colN = new Array(W).fill(0)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4
+      if (Math.abs(px[i] - br) + Math.abs(px[i + 1] - bgc) + Math.abs(px[i + 2] - bb) > 40) { rowN[y]++; colN[x]++ }
+    }
+    const rMin = W * 0.004, cMin = H * 0.004
+    let y0 = rowN.findIndex((n) => n > rMin), y1 = H - 1 - [...rowN].reverse().findIndex((n) => n > rMin)
+    let x0 = colN.findIndex((n) => n > cMin), x1 = W - 1 - [...colN].reverse().findIndex((n) => n > cMin)
+    if (y0 < 0 || x0 < 0 || x1 <= x0 || y1 <= y0) { y0 = 0; x0 = 0; x1 = W - 1; y1 = H - 1 }
+    const o = document.createElement("canvas")
+    o.width = x1 - x0 + 1; o.height = y1 - y0 + 1
+    o.getContext("2d")!.drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height)
+    const blob = await new Promise<Blob | null>((ok) => o.toBlob(ok, "image/jpeg", 0.9))
+    const hex = "#" + [br, bgc, bb].map((v) => v.toString(16).padStart(2, "0")).join("")
+    return { file: blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file, bg: hex }
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}

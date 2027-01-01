@@ -2,8 +2,8 @@
 
 import type React from "react"
 import { useState } from "react"
-import { type GalleryItem, type ProductInput, type SheetRow, uploadImage } from "@/lib/supabase"
-import { shrink } from "@/lib/image"
+import { type DimFig, type GalleryItem, type ProductInput, type SheetRow, uploadImage } from "@/lib/supabase"
+import { shrink, trimToObject } from "@/lib/image"
 
 /* 제품 상세 페이지에 나오는 칸들 (관리자 제품 수정 창 아래쪽) */
 
@@ -42,6 +42,20 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
   const details = d.details || []
   const setSheet = (f: (a: SheetRow[]) => SheetRow[]) => setD((x) => ({ ...x, sheet: f(x.sheet || []) }))
   const hl = d.highlights || []
+  const df: DimFig = d.dimfig || {}
+  const setDf = (patch: Partial<DimFig>) => setD((x) => ({ ...x, dimfig: { ...(x.dimfig || {}), ...patch } }))
+  const upDimPhoto = async (which: "front" | "side", f?: File) => {
+    if (!f) return
+    setMsg(which === "front" ? "정면 사진 맞추는 중…" : "측면 사진 맞추는 중…")
+    try {
+      const t = await trimToObject(f)
+      const url = await uploadImage(t.file)
+      setDf(which === "front" || !df.bg ? { [which]: url, bg: t.bg } : { [which]: url })
+      setMsg("")
+    } catch (e) {
+      setMsg((e as Error).message)
+    }
+  }
   const gallery = d.gallery || []
   const setHl = (f: (a: SheetRow[]) => SheetRow[]) => setD((x) => ({ ...x, highlights: f(x.highlights || []).slice(0, 6) }))
   const setGal = (f: (a: GalleryItem[]) => GalleryItem[]) => setD((x) => ({ ...x, gallery: f(x.gallery || []) }))
@@ -87,7 +101,7 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
   return (
     <>
       <p className="mt-8 border-t border-[#2a2a2a] pt-5 text-sm font-bold text-[#6f9ee0]">상세 페이지</p>
-      <p className="mt-1 text-xs text-neutral-500">화면 순서: 사진(모델명)·제품명·영문명·설명 → ① 간단 스펙 → 유튜브 → ② 제품 정보 → ③ 외형 치수 → ④ 사양 표 → 상담하기</p>
+      <p className="mt-1 text-xs text-neutral-500">지금 홈페이지에 보이는 것: 사진(모델명)·제품명·영문명·설명 → 유튜브 → ③ 외형 치수 그림. (①·②·④는 저장만 되고 지금은 숨겨 둠)</p>
       {msg && <p className="mt-2 text-xs text-amber-300">{msg}</p>}
 
       {/* ① 간단 스펙 */}
@@ -145,18 +159,43 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
         </div>
       </Section>
 
-      {/* ③ 외형 치수 */}
-      <Section title="③ 외형 치수 이미지" hint="정면·측면 사진에 치수(mm)를 표시한 이미지 1장. 흰 박스 가운데에 놓여요. 없으면 사양 표만 나와요.">
-        <div className="flex items-center gap-3">
-          <div className="h-20 w-36 shrink-0 overflow-hidden rounded-lg bg-white">
-            {d.dims ? <img src={parseSz(d.dims).src} alt="" className="h-full w-full object-contain" /> : <p className="mt-7 text-center text-[11px] text-neutral-400">없음</p>}
-          </div>
-          <label className="cursor-pointer rounded-lg bg-[#396fb7] px-3 py-2 text-xs font-semibold hover:bg-[#2f5f9f]">
-            {d.dims ? "바꾸기" : "올리기"}
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => { upDims(e.target.files?.[0]); e.target.value = "" }} />
-          </label>
-          {d.dims && <button type="button" onClick={() => setD((x) => ({ ...x, dims: "" }))} className="rounded-lg px-2 py-2 text-xs text-neutral-400 hover:bg-[#2a2a2a]">빼기</button>}
+      {/* ③ 외형 치수 그림 (자동) */}
+      <Section title="③ 외형 치수 그림" hint="정면·측면 사진을 올리고 치수(mm)만 적으면 치수선이 자동으로 그려져요. 사진 가장자리의 빈 배경은 올릴 때 자동으로 잘라요. 어떤 제품이든 같은 크기 틀 안에 나와요.">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(["front", "side"] as const).map((w) => (
+            <div key={w} className="flex items-center gap-3 rounded-lg bg-[#232323] p-2">
+              <div className="h-20 w-24 shrink-0 overflow-hidden rounded-md bg-white">
+                {df[w] ? <img src={df[w]} alt="" className="h-full w-full object-contain" /> : <p className="mt-7 text-center text-[11px] text-neutral-400">없음</p>}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold">{w === "front" ? "정면 사진" : "측면 사진"}</p>
+                <div className="mt-1.5 flex gap-1.5">
+                  <label className="cursor-pointer rounded-lg bg-[#396fb7] px-3 py-1.5 text-xs font-semibold hover:bg-[#2f5f9f]">
+                    {df[w] ? "바꾸기" : "올리기"}
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => { upDimPhoto(w, e.target.files?.[0]); e.target.value = "" }} />
+                  </label>
+                  {df[w] && <button type="button" onClick={() => setDf({ [w]: "" })} className="rounded-lg px-2 py-1.5 text-xs text-neutral-400 hover:bg-[#2a2a2a]">빼기</button>}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {([["w", "정면 가로 (mm)", "1000"], ["d", "측면 가로 (mm)", "900"], ["h", "높이 (mm)", "1250"]] as const).map(([k, label, ph]) => (
+            <label key={k} className="text-xs text-neutral-400">{label}
+              <input inputMode="numeric" placeholder={`예) ${ph}`} value={df[k] || ""} onChange={(e) => setDf({ [k]: e.target.value })} className="mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-[#396fb7]" />
+            </label>
+          ))}
+        </div>
+        <label className="mt-2 block text-xs text-neutral-400">오른쪽 아래 안내 문구 <span className="text-neutral-500">(비워 두면 기본 문구)</span>
+          <input placeholder={DIM_NOTE} value={df.note || ""} onChange={(e) => setDf({ note: e.target.value })} className="mt-1 w-full rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-[#396fb7]" />
+        </label>
+        {(df.front || df.side) && (
+          <>
+            <p className="mt-4 text-xs text-neutral-400">미리보기 (홈페이지에 이렇게 나와요)</p>
+            <DimPreview f={df} />
+          </>
+        )}
       </Section>
 
       {/* 4. 사양 표 */}
@@ -181,5 +220,39 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
         </div>
       </Section>
     </>
+  )
+}
+
+const DIM_NOTE = "※ 단위(mm), 가로 길이는 테이블 기준임"
+const DIM_CSS = `.dfig{margin:0;border-radius:16px;padding:6% 5% 2.6%;container-type:inline-size;color:#2a2a2d}
+.dfig-st{display:flex;justify-content:center;align-items:flex-end;gap:9cqi;height:44cqi}
+.dfig-c{display:flex;flex-direction:column;width:fit-content;min-width:0}.dfig-c.side{margin-right:6cqi}
+.dfig-im{line-height:0;position:relative}.dfig-im img{display:block;height:36cqi;width:auto;max-width:36cqi;object-fit:contain}
+.dfig-hl{margin-top:2.4cqi;text-align:center}.dfig-hl i{display:block;height:1.6cqi;border:1.5px solid #2a2a2d;border-top:0}
+.dfig-hl span{display:block;margin-top:1.4cqi;min-height:1.2em;font-size:max(10px,2.1cqi);font-weight:500}
+.dfig-vl{position:absolute;top:0;bottom:0;left:100%;display:flex;align-items:center;margin-left:3.2cqi;font-size:max(10px,2.1cqi)}
+.dfig-vl i{display:block;width:1.6cqi;height:100%;border:1.5px solid #2a2a2d;border-left:0}
+.dfig-vl span{writing-mode:vertical-rl;transform:rotate(180deg);margin-left:.65em;font-weight:500}
+.dfig figcaption{margin-top:3cqi;text-align:right;font-size:max(9px,1.7cqi);color:#3a3a3c;font-weight:500}`
+
+/** 외형 치수 그림 미리보기 (홈페이지와 같은 모양) */
+function DimPreview({ f }: { f: DimFig }) {
+  const hl = (v?: string) => <div className="dfig-hl"><i /><span>{v}</span></div>
+  return (
+    <div className="mt-2 max-w-xl">
+      <style>{DIM_CSS}</style>
+      <figure className="dfig" style={{ background: /^#[0-9a-f]{6}$/i.test(f.bg || "") ? f.bg : "#f4f4f6" }}>
+        <div className="dfig-st">
+          {f.front && <div className="dfig-c"><div className="dfig-im"><img src={f.front} alt="" /></div>{hl(f.w)}</div>}
+          {f.side && (
+            <div className="dfig-c side">
+              <div className="dfig-im"><img src={f.side} alt="" /><div className="dfig-vl"><i /><span>{f.h}</span></div></div>
+              {hl(f.d)}
+            </div>
+          )}
+        </div>
+        <figcaption>{f.note || DIM_NOTE}</figcaption>
+      </figure>
+    </div>
   )
 }

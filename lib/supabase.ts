@@ -37,7 +37,10 @@ export interface DbProduct {
   highlights: SheetRow[]
   /** 제품 정보 갤러리 (사진 + 제목 + 설명, 옆으로 넘기기) */
   gallery: GalleryItem[]
+  /** 외형 치수 그림: 정면·측면 사진 + 가로(w)·깊이(d)·높이(h) mm + 안내 문구 */
+  dimfig: DimFig
 }
+export interface DimFig { front?: string; side?: string; w?: string; d?: string; h?: string; note?: string; bg?: string }
 export interface GalleryItem { img: string; title: string; text: string }
 export interface SpecItem { icon: string; label: string; value: string }
 export interface SheetRow { k: string; v: string }
