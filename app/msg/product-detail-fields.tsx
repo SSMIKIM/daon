@@ -307,7 +307,25 @@ function DimEditor({ f, onLay, tplLabels }: { f: DimFig; onLay: (l: DimLay) => v
   // 자석 안내선 (일러스트레이터처럼): 다른 사진·글자의 가장자리/가운데에 가까우면 딱 붙고 분홍 선이 보임
   const [guides, setGuides] = useState<{ v: number[]; h: number[]; eq: boolean }>({ v: [], h: [], eq: false })
   const ready = (!f.front || ratio.front) && (!f.side || ratio.side)
-  const lay: DimLay = f.lay && (f.lay.front || f.lay.side) ? f.lay : ready ? defaultLay(f.front ? ratio.front : undefined, f.side ? ratio.side : undefined) : {}
+  const saved = f.lay && (f.lay.front || f.lay.side) ? f.lay : null
+  // 배치를 저장한 뒤에 사진을 하나 더 올린 경우: 빠진 사진 자리를 옆 사진과 같은 높이로 채움
+  const missing = !!saved && !!ready && ((!!f.front && !saved.front) || (!!f.side && !saved.side))
+  const fillMissing = (L: DimLay): DimLay => {
+    const d = defaultLay(f.front ? ratio.front : undefined, f.side ? ratio.side : undefined), n: DimLay = { ...L }
+    const ref = L.front || L.side
+    const put = (k: "front" | "side", r?: number) => {
+      if (!r) return
+      const h = ref ? ref.h : d[k]!.h, y = ref ? ref.y : d[k]!.y, w = h * r, cx = k === "front" ? 25 : 75
+      n[k] = { x: r2(cx - w / 2), y: r2(y), w: r2(w), h: r2(h) }
+      const lk = k === "front" ? "fl" : "sl"
+      if (!n[lk]) n[lk] = (tplLabels && tplLabels[lk]) ? { ...tplLabels[lk]! } : { x: cx, y: r2(y - 2.4) }
+    }
+    if (f.front && !L.front) put("front", ratio.front)
+    if (f.side && !L.side) put("side", ratio.side)
+    return n
+  }
+  const lay: DimLay = saved ? (missing ? fillMissing(saved) : saved) : ready ? defaultLay(f.front ? ratio.front : undefined, f.side ? ratio.side : undefined) : {}
+  useEffect(() => { if (missing) onLay(lay) }, [missing]) // eslint-disable-line react-hooks/exhaustive-deps
   const drag = useRef<{ kind: string; sx: number; sy: number; start: DimLay } | null>(null)
   // 배치가 없는 제품: 사진 비율을 알게 되면 기본 틀(DA-3020SCFS)의 정면·측면 글씨 위치를 한 번 넣어 줌
   const tplDone = useRef(false)

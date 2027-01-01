@@ -1144,7 +1144,8 @@ function dimFig(f,name){
   const img=(u,t)=>`<div class="dfig-im"><img src="${safeImg(u)}" alt="${esc(name)} ${t}" loading="lazy"></div>`;
   /* 관리자에서 직접 옮기고 크기를 바꾼 배치가 있으면 그대로 (화살표·숫자는 사진에 맞춰 자동) */
   const L=f.lay;
-  if(L&&(L.front||L.side)){
+  /* 직접 배치가 있어도, 배치 후 올린 사진이 빠져 있으면 자동 배치로 */
+  if(L&&(L.front||L.side)&&!(f.front&&!L.front)&&!(f.side&&!L.side)){
     /* 사진·글씨·화살표가 차지하는 위아래 범위만 남기고 빈 공간은 잘라냄 */
     const bx=[L.front&&f.front?L.front:null,L.side&&f.side?L.side:null].filter(Boolean);
     const lbs=[f.front&&L.fl,f.side&&L.sl].filter(Boolean);
