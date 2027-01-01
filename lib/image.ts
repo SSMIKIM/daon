@@ -1,16 +1,32 @@
-/* 큰 사진은 올리기 전에 가로 max(기본 1600px)로 줄여서 용량을 아낌 */
+/* 사진을 가볍게: WebP(투명 유지)로 바꾸고 가로·세로 중 긴 쪽을 max(기본 1600px) 이하로 줄여서 올림.
+   WebP를 못 만드는 브라우저(옛 사파리)는 투명하면 PNG, 아니면 JPG로 */
+export async function toBlobBest(c: HTMLCanvasElement, hasAlpha: boolean): Promise<{ blob: Blob; ext: string } | null> {
+  const webp = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.84))
+  if (webp && webp.type === "image/webp") return { blob: webp, ext: "webp" }
+  const type = hasAlpha ? "image/png" : "image/jpeg"
+  const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, type, 0.86))
+  return b ? { blob: b, ext: hasAlpha ? "png" : "jpg" } : null
+}
+function alphaIn(c: HTMLCanvasElement) {
+  const g = c.getContext("2d", { willReadFrequently: true })!
+  const d = g.getImageData(0, 0, c.width, c.height).data
+  for (let i = 3; i < d.length; i += 4 * 37) if (d[i] < 250) return true
+  return false
+}
 export async function shrink(file: File, max = 1600): Promise<File> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url })
-    if (img.width <= max && file.size < 1.5e6) return file
-    const k = Math.min(1, max / img.width)
+    const big = Math.max(img.width, img.height)
+    if (big <= max && file.size < 250e3) return file
+    const k = Math.min(1, max / big)
     const c = document.createElement("canvas")
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height)
-    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, file.type, 0.88))
-    return blob ? new File([blob], file.name, { type: file.type }) : file
+    const r = await toBlobBest(c, file.type !== "image/jpeg" && alphaIn(c))
+    if (!r || r.blob.size >= file.size) return file
+    return new File([r.blob], file.name.replace(/\.\w+$/, "") + "." + r.ext, { type: r.blob.type })
   } catch {
     return file
   } finally {
@@ -59,11 +75,10 @@ export async function trimToObject(file: File, max = 1600): Promise<{ file: File
     const o = document.createElement("canvas")
     o.width = x1 - x0 + 1; o.height = y1 - y0 + 1
     o.getContext("2d")!.drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height)
-    // 투명 사진은 PNG 그대로 (JPG로 바꾸면 투명한 부분이 검게 변함)
-    const type = transparent ? "image/png" : "image/jpeg"
-    const blob = await new Promise<Blob | null>((ok) => o.toBlob(ok, type, 0.9))
+    // WebP로 가볍게 (투명 유지). WebP가 안 되면 투명은 PNG, 아니면 JPG
+    const r = await toBlobBest(o, transparent)
     const hex = transparent ? "" : "#" + [br, bgc, bb].map((v) => v.toString(16).padStart(2, "0")).join("")
-    return { file: blob ? new File([blob], file.name.replace(/\.\w+$/, "") + (transparent ? ".png" : ".jpg"), { type }) : file, bg: hex }
+    return { file: r ? new File([r.blob], file.name.replace(/\.\w+$/, "") + "." + r.ext, { type: r.blob.type }) : file, bg: hex }
   } finally {
     URL.revokeObjectURL(url)
   }

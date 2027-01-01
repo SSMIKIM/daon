@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
-import { type DimBox, type DimFig, type DimLay, type GalleryItem, type ProductInput, type SheetRow, uploadImage } from "@/lib/supabase"
+import { type DimBox, type DimFig, type DimLay, type GalleryItem, type ProductInput, type QnaItem, type SheetRow, uploadImage } from "@/lib/supabase"
 import { shrink, trimToObject } from "@/lib/image"
 
 /* 제품 상세 페이지에 나오는 칸들 (관리자 제품 수정 창 아래쪽) */
@@ -60,6 +60,8 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
   }
   const gallery = d.gallery || []
   const [hlDraft, setHlDraft] = useState<Record<string, string>>({})
+  const qna: QnaItem[] = d.qna || []
+  const setQna = (f: (a: QnaItem[]) => QnaItem[]) => setD((x) => ({ ...x, qna: f(x.qna || []) }))
   const setHl = (f: (a: SheetRow[]) => SheetRow[]) => setD((x) => ({ ...x, highlights: f(x.highlights || []).slice(0, 6) }))
   const setGal = (f: (a: GalleryItem[]) => GalleryItem[]) => setD((x) => ({ ...x, gallery: f(x.gallery || []) }))
 
@@ -69,7 +71,7 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
     for (let i = 0; i < list.length; i++) {
       setMsg(`제품 정보 사진 올리는 중… (${i + 1}/${list.length})`)
       try {
-        const url = await uploadImage(await shrink(list[i], 2400))
+        const url = await uploadImage(await shrink(list[i], 1800))
         setGal((a) => [...a, { img: url, title: "", text: "" }])
       } catch (e) {
         setMsg((e as Error).message)
@@ -82,7 +84,7 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
     if (!f) return
     setMsg("사진 바꾸는 중…")
     try {
-      const url = await uploadImage(await shrink(f, 2400))
+      const url = await uploadImage(await shrink(f, 1800))
       setGal((a) => a.map((y, k) => (k === i ? { ...y, img: url } : y)))
       setMsg("")
     } catch (e) {
@@ -93,7 +95,7 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
     if (!f) return
     setMsg("외형 치수 이미지 올리는 중…")
     try {
-      const url = await uploadImage(await shrink(f, 2400))
+      const url = await uploadImage(await shrink(f, 1800))
       setD((x) => ({ ...x, dims: url }))
       setMsg("")
     } catch (e) {
@@ -104,7 +106,7 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
   return (
     <>
       <p className="mt-8 border-t border-[#2a2a2a] pt-5 text-sm font-bold text-[#6f9ee0]">상세 페이지</p>
-      <p className="mt-1 text-xs text-neutral-500">화면 순서: 사진(모델명)·제품명·영문명·설명 → ① 간단 스펙 → ② 제품 정보(영상 + 사진) → ③ 외형 치수 그림 → ④ 사양 표. 비공개 제품은 사진·제품명·설명·영상만 보여요.</p>
+      <p className="mt-1 text-xs text-neutral-500">화면 순서: 사진(모델명)·제품명·영문명·설명 → ① 간단 스펙 → ② 제품 정보(동영상 보기 + 사진) → ③ 외형 치수 그림 → ④ 사양 표 → ⑤ Q&A. 비공개 제품은 사진·제품명·설명·동영상 보기만 보여요.</p>
       {msg && <p className="mt-2 text-xs text-amber-300">{msg}</p>}
 
       {/* ① 간단 스펙 */}
@@ -153,12 +155,7 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
       </Section>
 
       {/* ② 제품 정보 갤러리 */}
-      <Section title="② 제품 정보 (영상 + 사진, 옆으로 넘기기)" hint="맨 앞 카드는 위의 유튜브 영상이에요. 그 뒤로 사진 카드가 이어져요. 가로 사진(16:10 정도)이 잘 맞아요. 제목은 굵게, 설명은 회색으로 이어서 나와요.">
-        <div className="mb-4 rounded-lg bg-[#232323] p-3">
-          <p className="text-xs font-semibold">맨 앞 카드: 유튜브 영상 <span className="font-normal text-neutral-500">(영상 주소는 위 '유튜브 링크' 칸)</span></p>
-          <input placeholder="제목 (예: 실제 작업 영상.)" value={d.yt_title || ""} onChange={(e) => setD((x) => ({ ...x, yt_title: e.target.value }))} className="mt-2 w-full rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
-          <textarea rows={2} placeholder="설명" value={d.yt_text || ""} onChange={(e) => setD((x) => ({ ...x, yt_text: e.target.value }))} className="mt-1.5 w-full rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
-        </div>
+      <Section title="② 제품 정보 (사진, 옆으로 넘기기)" hint="제목 아래에 빨간 '동영상 보기 ▶' 링크가 생겨요(위 '유튜브 링크' 칸에 주소를 넣으면). 가로 사진(16:10 정도)이 잘 맞아요. 제목은 굵게, 설명은 회색으로 이어서 나와요.">
         <div className="space-y-3">
           {gallery.map((x, i) => (
             <div key={x.img + i} className="flex gap-3 rounded-lg bg-[#232323] p-2">
@@ -252,6 +249,27 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
             <button type="button" onClick={() => setSheet(() => DEFAULT_SHEET.map((k) => ({ k, v: k === "모델명" ? d.model : "" })))} className="rounded-lg bg-[#396fb7] px-3 py-1.5 text-xs font-semibold hover:bg-[#2f5f9f]">기본 항목 넣기 (모델명·전압·최대속도 …)</button>
           )}
         </div>
+      </Section>
+
+      {/* ⑤ Q&A */}
+      <Section title="⑤ Q&A (자주 묻는 질문)" hint="제품 사양 아래에 나와요. 질문을 누르면 답변이 펼쳐져요. 4개 정도가 보기 좋아요.">
+        <div className="space-y-3">
+          {qna.map((x, i) => (
+            <div key={i} className="flex gap-2 rounded-lg bg-[#232323] p-2">
+              <span className="w-5 pt-2 text-center text-xs text-neutral-400">{i + 1}</span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <input placeholder="질문" value={x.q} onChange={(e) => setQna((a) => a.map((y, k) => (k === i ? { ...y, q: e.target.value } : y)))} className="w-full rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#396fb7]" />
+                <textarea rows={3} placeholder="답변" value={x.a} onChange={(e) => setQna((a) => a.map((y, k) => (k === i ? { ...y, a: e.target.value } : y)))} className="w-full rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <button type="button" className={small} disabled={i === 0} onClick={() => setQna((a) => move(a, i, -1))} aria-label="위로">▲</button>
+                <button type="button" className={small} disabled={i === qna.length - 1} onClick={() => setQna((a) => move(a, i, 1))} aria-label="아래로">▼</button>
+                <button type="button" className={`${small} text-red-400`} onClick={() => setQna((a) => a.filter((_, k) => k !== i))} aria-label="삭제">✕</button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <button type="button" onClick={() => setQna((a) => [...a, { q: "", a: "" }])} className="mt-3 rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">+ 질문 추가</button>
       </Section>
     </>
   )

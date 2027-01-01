@@ -42,7 +42,10 @@ export interface DbProduct {
   /** 제품 정보 맨 앞 유튜브 영상 카드의 제목·설명 */
   yt_title: string
   yt_text: string
+  /** 상세 페이지 Q&A (질문·답변) */
+  qna: QnaItem[]
 }
+export interface QnaItem { q: string; a: string }
 export interface DimFig { front?: string; side?: string; w?: string; d?: string; h?: string; note?: string; bg?: string; lay?: DimLay; /** 상세 페이지 첫 사진 크기(%) */ pic?: string }
 /** 외형 치수 그림 직접 배치 (단위: 그림 폭의 1/100. 가로 0~100, 세로 0~50) */
 export interface DimBox { x: number; y: number; w: number; h: number }

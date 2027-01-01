@@ -24,6 +24,8 @@ export default function RootLayout({
         {children}
         <Analytics />
         <Script src="/track.js" strategy="afterInteractive" />
+        {/* 우클릭·사진 끌어가기 막기 (관리자 페이지 /msg 는 제외, 글 입력 칸은 그대로) */}
+        <Script id="no-rclick" strategy="afterInteractive">{`if(!location.pathname.startsWith('/msg')){document.addEventListener('contextmenu',function(e){if(!e.target.closest('input,textarea,[contenteditable="true"]'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG')e.preventDefault()})}`}</Script>
       </body>
     </html>
   )
