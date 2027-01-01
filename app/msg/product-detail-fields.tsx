@@ -302,6 +302,28 @@ const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 
 .dfig-ab .dfig-hl{position:absolute;margin:0}
 .dfig-ab .dfig-vl{position:absolute;margin:0;bottom:auto;width:max(16px,3.6cqi)}
 .dfig-ab em{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-style:normal;font-size:max(10px,1.45cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em;line-height:1.2}
+
+/* 6) 치수선: CAD 도면처럼 (보조선 + 가는 선 + 좁은 채운 화살촉 + 선 위 숫자) / 사진 밑 그림자 */
+.dfig-hl{height:5.2cqi;margin-top:.4cqi}
+.dfig-hl i{top:2.6cqi;border-top:max(.6px,.09cqi) solid #396fb7}
+.dfig-hl::before,.dfig-hl::after{content:"";position:absolute;top:-.4cqi;height:3.9cqi;border-left:max(.6px,.09cqi) solid #396fb7}
+.dfig-hl::before{left:0}.dfig-hl::after{right:0}
+.dfig-hl i::before,.dfig-hl i::after{top:calc(-.32cqi - .5px);border-top:.32cqi solid transparent;border-bottom:.32cqi solid transparent}
+.dfig-hl i::before{left:0;border-right:1.25cqi solid #396fb7}.dfig-hl i::after{right:0;border-left:1.25cqi solid #396fb7}
+.dfig .dfig-hl span{top:auto!important;bottom:calc(100% - 2.6cqi + .35cqi);font-size:1.2cqi!important;font-weight:600;letter-spacing:.03em}
+.dfig-vl,.dfig-ab .dfig-vl{width:4.2cqi;margin-left:.4cqi}
+.dfig-vl i{border-left:max(.6px,.09cqi) solid #396fb7;right:1.2cqi}
+.dfig-vl::before,.dfig-vl::after{content:"";position:absolute;left:-.4cqi;right:.3cqi;border-top:max(.6px,.09cqi) solid #396fb7}
+.dfig-vl::before{top:0}.dfig-vl::after{bottom:0}
+.dfig-vl i::before,.dfig-vl i::after{left:calc(-.32cqi - .5px);border-left:.32cqi solid transparent;border-right:.32cqi solid transparent}
+.dfig-vl i::before{top:0;border-bottom:1.25cqi solid #396fb7}.dfig-vl i::after{bottom:0;border-top:1.25cqi solid #396fb7}
+.dfig-vl,.dfig-ab .dfig-vl{font-size:1.2cqi}
+.dfig .dfig-vl span{left:auto!important;right:calc(1.2cqi + .35cqi);font-size:inherit!important;font-weight:600;letter-spacing:.03em}
+.dfig-im{position:relative}
+.dfig-im img{position:relative;z-index:1}
+.dfig-im::after,.dfig-sh{content:"";position:absolute;left:6%;right:6%;bottom:-1.1cqi;height:2.2cqi;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.18),rgba(0,0,0,0) 70%);z-index:0;pointer-events:none}
+.dfig-sh{display:block;right:auto;bottom:auto}
+.dfig-ab img{z-index:1}
 `
 
 /* 자동 배치: 두 사진 같은 높이, 반으로 나눈 칸 가운데 (홈페이지 자동 배치와 비슷하게) */
