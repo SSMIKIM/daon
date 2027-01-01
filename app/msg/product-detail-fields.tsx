@@ -7,7 +7,9 @@ import { shrink, trimToObject } from "@/lib/image"
 
 /* 제품 상세 페이지에 나오는 칸들 (관리자 제품 수정 창 아래쪽) */
 
-const DEFAULT_HL = ["최대 속도", "작업 반경", "전압", "에어", "패널", "무게"]
+/** 간단 스펙에 쓸 수 있는 항목 (이 중 6개를 골라요) */
+export const HL_OPTIONS = ["최대 속도", "작업 반경", "바늘 크기", "가마", "이송 방식", "사절 여부", "급유 방식"]
+const HL_ICON: Record<string, string> = { "바늘 크기": "needle", "가마": "hook", "이송 방식": "feed", "사절 여부": "cut", "급유 방식": "oil" }
 const DEFAULT_SHEET = ["모델명", "전압", "최대속도", "주파수", "에어", "커튼 모양", "봉제 작업 반경", "무게", "패널"]
 
 /** 예전에 붙인 크기 표시(#w=..)를 떼고 사진 주소만 */
@@ -57,6 +59,7 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
     }
   }
   const gallery = d.gallery || []
+  const [hlDraft, setHlDraft] = useState<Record<string, string>>({})
   const setHl = (f: (a: SheetRow[]) => SheetRow[]) => setD((x) => ({ ...x, highlights: f(x.highlights || []).slice(0, 6) }))
   const setGal = (f: (a: GalleryItem[]) => GalleryItem[]) => setD((x) => ({ ...x, gallery: f(x.gallery || []) }))
 
@@ -105,25 +108,48 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
       {msg && <p className="mt-2 text-xs text-amber-300">{msg}</p>}
 
       {/* ① 간단 스펙 */}
-      <Section title="① 간단 스펙 (최대 6개)" hint="유튜브 영상 바로 위에 큰 숫자로 보여요. 예) 내용: 2,200 SPM / 항목: 최대 속도">
-        <div className="space-y-2">
-          {hl.map((x, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <input placeholder="항목 (예: 최대 속도)" value={x.k} onChange={(e) => setHl((a) => a.map((y, k) => (k === i ? { ...y, k: e.target.value } : y)))} className="w-40 shrink-0 rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
-              <span className="text-neutral-500">:</span>
-              <input placeholder="내용 (예: 2,200 SPM)" value={x.v} onChange={(e) => setHl((a) => a.map((y, k) => (k === i ? { ...y, v: e.target.value } : y)))} className="min-w-0 flex-1 rounded-lg bg-[#2a2a2a] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
-              <button type="button" className={small} disabled={i === 0} onClick={() => setHl((a) => move(a, i, -1))} aria-label="위로">▲</button>
-              <button type="button" className={small} disabled={i === hl.length - 1} onClick={() => setHl((a) => move(a, i, 1))} aria-label="아래로">▼</button>
-              <button type="button" className={`${small} text-red-400`} onClick={() => setHl((a) => a.filter((_, k) => k !== i))} aria-label="빼기">✕</button>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {hl.length < 6 && <button type="button" onClick={() => setHl((a) => [...a, { k: "", v: "" }])} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">+ 한 줄 추가 ({hl.length}/6)</button>}
-          {hl.length === 0 && (
-            <button type="button" onClick={() => setHl(() => DEFAULT_HL.map((k) => ({ k, v: "" })))} className="rounded-lg bg-[#396fb7] px-3 py-1.5 text-xs font-semibold hover:bg-[#2f5f9f]">기본 6개 항목 넣기</button>
-          )}
-        </div>
+      <Section title="① 간단 스펙 (7개 중 6개 고르기)" hint="제품명 아래 6칸에 아이콘과 함께 나와요. 쓸 항목에 체크하고 내용을 적어 주세요.">
+        {(() => {
+          // 고른 항목(순서대로) + 안 고른 항목
+          const chosen = hl.map((x) => x.k)
+          const rows = [...chosen.filter((k) => HL_OPTIONS.includes(k)), ...HL_OPTIONS.filter((k) => !chosen.includes(k))]
+          const old = hl.filter((x) => !HL_OPTIONS.includes(x.k))
+          const toggle = (k: string) => setHl((a) => (a.some((x) => x.k === k) ? a.filter((x) => x.k !== k) : a.length >= 6 ? a : [...a, { k, v: hlDraft[k] || "" }]))
+          return (
+            <>
+              <p className={`mb-2 text-xs font-semibold ${hl.length === 6 ? "text-emerald-400" : "text-amber-300"}`}>
+                {hl.length}/6 선택 {hl.length === 6 ? "· 완료" : `· ${6 - hl.length}개 더 골라 주세요`}
+              </p>
+              <div className="space-y-2">
+                {rows.map((k) => {
+                  const idx = hl.findIndex((x) => x.k === k), on = idx >= 0
+                  const val = on ? hl[idx].v : hlDraft[k] || ""
+                  return (
+                    <div key={k} className={`flex items-center gap-2 rounded-lg px-2 py-1 ${on ? "bg-[#232a35]" : "opacity-60"}`}>
+                      <input type="checkbox" checked={on} disabled={!on && hl.length >= 6} onChange={() => toggle(k)} className="h-4 w-4 shrink-0 accent-[#396fb7]" />
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white">
+                        {HL_ICON[k] ? <img src={`/home/img/hl/${HL_ICON[k]}.png`} alt="" className="h-6 w-6" /> : <span className="text-[10px] font-bold text-neutral-700">{k === "최대 속도" ? "속도" : "반경"}</span>}
+                      </span>
+                      <span className="w-20 shrink-0 text-sm">{k}</span>
+                      <input placeholder={k === "사절 여부" ? "O 또는 X" : "내용"} value={val}
+                        onChange={(e) => { const v = e.target.value; setHlDraft((m) => ({ ...m, [k]: v })); if (on) setHl((a) => a.map((y) => (y.k === k ? { ...y, v } : y))) }}
+                        className="min-w-0 flex-1 rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
+                      <button type="button" className={small} disabled={!on || idx === 0} onClick={() => setHl((a) => move(a, idx, -1))} aria-label="앞으로">▲</button>
+                      <button type="button" className={small} disabled={!on || idx === hl.length - 1} onClick={() => setHl((a) => move(a, idx, 1))} aria-label="뒤로">▼</button>
+                    </div>
+                  )
+                })}
+              </div>
+              {old.length > 0 && (
+                <div className="mt-3 rounded-lg bg-[#2a2320] p-2 text-xs text-amber-200">
+                  예전에 넣은 항목: {old.map((x) => `${x.k}(${x.v})`).join(", ")}
+                  <button type="button" onClick={() => setHl((a) => a.filter((x) => HL_OPTIONS.includes(x.k)))} className="ml-2 rounded bg-[#3a2f28] px-2 py-0.5 hover:bg-[#4a3a30]">지우기</button>
+                </div>
+              )}
+              <p className="mt-2 text-xs text-neutral-500">체크한 6개가 ▲▼ 순서대로 홈페이지에 나와요.</p>
+            </>
+          )
+        })()}
       </Section>
 
       {/* ② 제품 정보 갤러리 */}

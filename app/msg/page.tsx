@@ -202,6 +202,8 @@ function Manager({ onLogout }: { onLogout: () => void }) {
     setEditing({ id: null, data: { ...EMPTY, cat1: cat, cat2: sub || subs[0] || "", sort_order: last ? last.sort_order : Math.max(0, ...items.map((x) => x.sort_order)) } })
   }
   const save = async (id: number | null, data: ProductInput) => {
+    const hlN = (data.highlights || []).length
+    if (hlN > 0 && hlN !== 6) { alert(`① 간단 스펙은 6개를 골라야 해요. 지금 ${hlN}개예요.`); return }
     const clean = { ...data, cat2: SUB_CATEGORIES[data.cat1] ? data.cat2 : "", name: data.name.trim(), model: data.model.trim(), youtube: data.youtube.trim(), link: data.link.trim(),
       // 비어 있는 줄은 빼고 저장
       specs: (data.specs || []).map((x) => ({ ...x, label: x.label.trim(), value: x.value.trim() })).filter((x) => x.label || x.value),

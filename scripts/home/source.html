@@ -581,14 +581,14 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-hl{margin-top:16px;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));background:#fff;border:1px solid #e1e5eb;border-radius:22px;overflow:hidden}
 .pd-hl div{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;padding:16px 10px 18px;text-align:center;border-left:1px solid #eef0f4}
 .pd-hl .hl-t,.pd-hl .hl-v{margin:0;display:flex;flex-direction:column;align-items:center;width:100%}
-.pd-hl .hl-t{justify-content:flex-end;gap:7px;padding-bottom:10px}.pd-hl .hl-v{justify-content:flex-start;padding-top:10px}
+.pd-hl .hl-t{justify-content:flex-end;gap:3px;padding-bottom:10px}.pd-hl .hl-v{justify-content:flex-start;padding-top:10px}
 .pd-hl div:first-child{border-left:0}
-.pd-hl span,.pd-hl b{font-size:14px;line-height:1.4;word-break:keep-all}
-.pd-hl span{color:#8a8f99;font-weight:500}
+.pd-hl span,.pd-hl b{line-height:1.35;word-break:keep-all}
+.pd-hl span{font-size:10.5px}.pd-hl b{font-size:13.5px}
+.pd-hl span{color:#3a3a3c;font-weight:500}
 .pd-hl b{color:#1d1d1f;font-weight:700}
 .pd-hl i{display:block;width:82%;height:1px;background:#dde1e8;margin:0}
-.pd-hl .hl-ic{display:flex;color:var(--blue);font-style:normal}.pd-hl .hl-ic svg{width:24px;height:24px}
-.pd-hl span{font-size:12.5px!important}
+.pd-hl .hl-ic{display:flex;color:#1d1d1f;font-style:normal;width:32px;height:32px}.pd-hl .hl-ic svg,.pd-hl .hl-ic img{width:100%;height:100%;display:block}
 .pd .pd-yt.top{margin:16px 0 0;border:1px solid #e1e5eb;border-radius:24px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
 /* 4) 제품 정보 갤러리: 검은 띠 + 옆으로 넘기는 큰 사진 카드 */
 .pd-gal{margin:var(--sg) 0 0;color:#1d1d1f}
@@ -663,7 +663,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-nav svg{width:20px;height:20px}
 @container site (max-width:1000px){
   .pd-top{gap:28px;padding:16px 28px 16px 16px}
-  .pd-hl div{padding:14px 6px 16px}.pd-hl span,.pd-hl b{font-size:12px!important}.pd-hl .hl-ic svg{width:21px;height:21px}
+  .pd-hl div{padding:14px 6px 16px}.pd-hl span{font-size:10px}.pd-hl b{font-size:12.5px}.pd-hl .hl-ic{width:29px;height:29px}
   .pd-card{flex-basis:84%}
 }
 @container site (max-width:760px){
@@ -672,7 +672,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   .pd-tag::before,.pd-tag::after{width:14px;height:14px;background:radial-gradient(circle at 100% 100%,transparent 13.5px,#fff 14px)}.pd-tag::before{right:-14px}.pd-tag::after{bottom:-14px}
   .pd-info{padding:12px 6px 6px}.pd-en{font-size:13.5px}.pd-info .pd-desc{font-size:15px;margin-top:12px}
   .pd-hl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:16px}.pd-hl::-webkit-scrollbar{display:none}
-  .pd-hl div{flex:0 0 28.5%;scroll-snap-align:start;padding:13px 4px 14px}.pd-hl span,.pd-hl b{font-size:11.5px!important;line-height:1.35}.pd-hl .hl-ic svg{width:19px;height:19px}.pd-hl .hl-t{gap:5px;padding-bottom:8px}.pd-hl .hl-v{padding-top:8px}.pd-hl i{width:78%}
+  .pd-hl div{flex:0 0 28.5%;scroll-snap-align:start;padding:13px 4px 14px}.pd-hl span{font-size:9.5px}.pd-hl b{font-size:12px}.pd-hl .hl-ic{width:28px;height:28px}.pd-hl .hl-t{gap:3px;padding-bottom:8px}.pd-hl .hl-v{padding-top:8px}.pd-hl i{width:78%}
   #product .pd .pd-yt.top{margin:14px 0 0;border-radius:16px;border:1px solid #e1e5eb}
   .pd{--sg:44px}.pd-gh h2{font-size:23px}.pd-gh span{font-size:11.5px}
   .pd-track{gap:12px}.pd-card{flex-basis:88%}.pd-cimg{border-radius:18px;aspect-ratio:4/3}
@@ -1119,6 +1119,9 @@ function renderProduct(k){
 }
 /* 간단 스펙 아이콘: 항목 이름에 맞는 그림 (없으면 기본 그림) */
 function hlIcon(k){k=String(k||'');
+  /* 직접 만든 일러스트 아이콘 (바늘 크기·가마·이송 방식·사절 여부·급유 방식) */
+  const IMG=/바늘|니들/.test(k)?'needle':/가마|후크|훅/.test(k)?'hook':/이송|피드/.test(k)?'feed':/사절|커터|컷/.test(k)?'cut':/급유|오일|주유/.test(k)?'oil':'';
+  if(IMG)return `<img src="/home/img/hl/${IMG}.png" alt="">`;
   const P={speed:'<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-4"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/>',
     area:'<rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h3M8 10v3M16 14h-3M16 14v-3"/>',
     needle:'<path d="M12 3v14"/><path d="M12 17l-1.2 4h2.4z" fill="currentColor"/><ellipse cx="12" cy="6" rx="1.2" ry="2"/>',
@@ -1129,8 +1132,9 @@ function hlIcon(k){k=String(k||'');
     weight:'<path d="M7 9h10l2 11H5z"/><circle cx="12" cy="6" r="2"/>',
     size:'<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>',
     info:'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>'};
-  const key=/속도|rpm|spm/i.test(k)?'speed':/반경|영역|작업/.test(k)?'area':/바늘|니들/.test(k)?'needle':/에어|공기|압/.test(k)?'air':/패널|화면|모니터|터치/.test(k)?'panel':/패턴|저장|메모리/.test(k)?'memory':/전압|전원|전력|볼트/.test(k)?'volt':/무게|중량/.test(k)?'weight':/크기|사이즈|치수/.test(k)?'size':'info';
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[key]}</svg>`}
+  const key=/속도|rpm|spm/i.test(k)?'speed':/반경|영역|작업/.test(k)?'area':/에어|공기|압/.test(k)?'air':/패널|화면|모니터|터치/.test(k)?'panel':/패턴|저장|메모리/.test(k)?'memory':/전압|전원|전력|볼트/.test(k)?'volt':/무게|중량/.test(k)?'weight':/크기|치수|사이즈/.test(k)?'size':'info';
+  /* 같은 느낌으로: 둥근 네모 테두리 안에 검은 선 그림 */
+  return `<svg viewBox="0 0 44 44" fill="none" stroke="#2c2c2e" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="39" height="39" rx="7" stroke-width="1.8"/><g transform="translate(8.4 8.4) scale(1.15)" stroke-width="1.35">${P[key]}</g></svg>`}
 /* 외형 치수 그림: 정면·측면 사진 + 치수선(mm) — 모든 제품이 같은 크기 틀 안에 나옴 */
 const DIM_NOTE='※ 단위(mm), 가로 길이는 테이블 기준임';
 function dimFig(f,name){
@@ -1200,7 +1204,7 @@ function descFold(){const d=$('pdDesc'),b=$('pdMore');if(!d||!b)return;
     d.classList.toggle('fold',!o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'설명 접기':'설명 펼치기');if(!o)fit()}}
 /* 화면 크기가 바뀌면(휴대폰 회전 등) 접을지 다시 확인 */
 let dfT;addEventListener('resize',()=>{clearTimeout(dfT);dfT=setTimeout(()=>{const b=$('pdMore');if(b&&b.getAttribute('aria-expanded')!=='true'&&document.body.classList.contains('prod'))descFold()},150)});
-const SAMPLE_HL=[{k:'최대 속도',v:'2,200 SPM'},{k:'작업 반경',v:'300 × 200 mm'},{k:'전압',v:'220V'},{k:'에어',v:'2.5마력'},{k:'패널',v:'7인치 터치'},{k:'무게',v:'400 kg'}];
+const SAMPLE_HL=[{k:'최대 속도',v:'2,200 SPM'},{k:'작업 반경',v:'300 × 200 mm'},{k:'바늘 크기',v:'9번 ~ 16번'},{k:'가마',v:'“소” 가마'},{k:'이송 방식',v:'하단 톱니 이송'},{k:'급유 방식',v:'세미 드라이'}];
 const SAMPLE_GAL=[{img:'demo',title:'자동 공급 장치.',text:'원단을 올려 두기만 하면 정해진 위치로 자동으로 공급해 작업자 한 명이 여러 대를 맡을 수 있습니다.'},{img:'demo',title:'정밀한 패턴 봉제.',text:'입력한 패턴을 그대로 따라 박음질해 숙련도와 상관없이 같은 품질을 냅니다.'},{img:'demo',title:'쉬운 터치 패널.',text:'7인치 터치 화면에서 속도·패턴·작업 수량을 바로 바꿀 수 있어요.'}];
 const SAMPLE_SHEET=[{k:'전압',v:'110V / 220V'},{k:'최대속도',v:'2,200 SPM'},{k:'주파수',v:'50Hz ~ 60Hz'},{k:'에어',v:'2.5마력 / 250CU 이상'},{k:'커튼 모양',v:'더블핀치 스타일'},{k:'봉제 작업 반경',v:'300mm x 200mm'},{k:'무게',v:'N.W 400KG / G.W 450KG'},{k:'패널',v:'7인치 터치 스크린'}];
 const KAKAO_IC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-.9 3.4c-.1.3.3.6.6.4l4-2.7c.4 0 .7.1 1.1.1 5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg>';
