@@ -974,6 +974,14 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   .pd-tagw .pd-cp{margin-left:-13px;padding:6px 22px 7px 20px;clip-path:polygon(13px 0,100% 0,calc(100% - 13px) 100%,0 100%);font-size:12px}
   .pd-tagw .pd-cp svg{width:12px;height:12px}
 }
+
+/* ===== 수정 (2027-01-01 밤 7차) ===== */
+/* 제품 정보·제품 사양·Q&A 제목을 아래 내용에 더 가깝게 */
+.pd-gh{margin-bottom:8px!important}
+.pd-sh{margin-bottom:8px!important}
+/* 사진 설명: 사진 왼쪽 줄에 딱 맞춤 */
+.pd-card figcaption{padding:0!important;max-width:none}
+@container site (max-width:760px){.pd-gh,.pd-sh{margin-bottom:6px!important}}
 </style>
 <main id="product" aria-live="polite">
   <div class="pd">
