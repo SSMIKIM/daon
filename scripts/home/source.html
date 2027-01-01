@@ -982,6 +982,20 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 /* 사진 설명: 사진 왼쪽 줄에 딱 맞춤 */
 .pd-card figcaption{padding:0!important;max-width:none}
 @container site (max-width:760px){.pd-gh,.pd-sh{margin-bottom:6px!important}}
+
+/* ===== 수정 (2027-01-01 밤 8차) ===== */
+/* 섹션 사이 간격 2배 */
+.pd{--sg:128px}
+.pd-notice{margin-top:48px}
+@container site (max-width:760px){
+  .pd{--sg:88px}
+  .pd-notice{margin-top:40px}
+  /* 모바일 정면·측면(위아래): 위·아래·사이 여백 */
+  .dfig-two>.v-stk{padding-top:8cqi;padding-bottom:3cqi}
+  .v-stk .dfig-ab+.dfig-ab{margin-top:8cqi}
+  .dfig-stk .dfig-st .dfig-h+.dfig-h{padding-top:8cqi}
+  .v-stk figcaption{margin-top:4cqi}
+}
 </style>
 <main id="product" aria-live="polite">
   <div class="pd">
