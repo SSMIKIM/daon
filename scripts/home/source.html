@@ -904,6 +904,29 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   .pd-specbox .pd-sheet.in div.f2{border-top:1px solid var(--line2)}
   .pd-specbox .dfig figcaption{padding:0 16px 10px}
 }
+
+/* ===== 수정 (2027-01-01 밤 4차) ===== */
+/* 3) 정면·측면 한 장씩 위아래로 */
+.dfig-st{grid-template-columns:1fr!important;height:auto!important}
+.dfig-st .dfig-h{padding:3cqi 3cqi 2cqi}
+.dfig-st .dfig-h+.dfig-h{padding-top:1cqi}
+/* 6) 화살표 배경: 홈페이지 색 */
+.pd-arr{background:var(--blue);box-shadow:0 4px 14px rgba(57,111,183,.38)}
+.pd-arr:hover{background:var(--blue2)}
+/* 4) Q&A: 강조색 없이 */
+.pd-qna .qa>button{font-weight:500;color:#1d1d1f}
+.pd-qna .qa.open .pl{background:none;border-color:currentColor;color:#1d1d1f}
+@container site (max-width:900px){
+  /* 5) 맨 아래 회사 정보가 하단 메뉴에 가려지지 않게 */
+  .ft{padding-bottom:30px}
+}
+@container site (max-width:760px){
+  /* 1) 6칸: 아이콘 밑 글씨는 아이콘 폭 안에서 (길면 두 줄) */
+  .pd-hl .hl-t{width:28px;flex:none}
+  .pd-hl span{white-space:normal;word-break:keep-all;text-align:center;line-height:1.2;width:28px;display:block}
+  /* 2) 점 표시 위 간격 줄이기 */
+  .pd-dots{margin-top:6px}
+}
 </style>
 <main id="product" aria-live="polite">
   <div class="pd">
@@ -1358,10 +1381,18 @@ function dimFig(f,name){
     const hx=(b,v)=>b?`<div class="dfig-hl" style="left:${u(b.x)};top:calc(${uy(b.y+b.h)} + .6cqi);width:${u(b.w)}"><i></i><span>${n(v)}</span></div>`:'';
     const vx=(b,v)=>b?`<div class="dfig-vl" style="left:calc(${u(b.x+b.w)} + .6cqi);top:${uy(b.y)};height:${u(b.h)}"><i></i><span>${n(v)}</span></div>`:'';
     const lb=(l,t)=>l?`<em style="left:${u(l.x)};top:${uy(l.y)}">&lt;${t}&gt;</em>`:'';
-    return `<figure class="dfig"><div class="dfig-ab" style="height:${(isFinite(H)?H:50).toFixed(2)}cqi">
-      ${f.front?ph(L.front,f.front,'정면')+hx(L.front,f.w)+lb(L.fl,'정면'):''}
-      ${f.side?ph(L.side,f.side,'측면')+hx(L.side,f.d)+vx(L.side,f.h)+lb(L.sl,'측면'):''}
-    </div><figcaption>${esc(f.note||DIM_NOTE)}</figcaption></figure>`}
+    /* 정면·측면을 한 장씩 위아래로: 각자 가운데에, 두 사진의 크기 비율은 그대로 두고 조금 크게 */
+    const mh=Math.max(...bx.map(b=>+b.h)),mw=Math.max(...bx.map(b=>+b.w));
+    const k=Math.max(1,Math.min(34/mh,78/mw));
+    const one=(b,l,src,t,wv,hv)=>{if(!b||!src)return '';
+      const w=b.w*k,h=b.h*k,x=50-w/2-(hv?2:0);
+      const lx=l?x+(l.x-b.x)*k:x+w/2,ly=l?(l.y-b.y)*k:-2.4;
+      const t0=Math.min(0,ly-1.6),P=2.2,y=P-t0,HH=y+h+5.6+P;
+      return `<div class="dfig-ab" style="height:${HH.toFixed(2)}cqi"><i class="dfig-sh" style="left:${u(x+w*.06)};top:calc(${u(y+h)} - 1.1cqi);width:${u(w*.88)}"></i><img src="${safeImg(src)}" alt="${esc(name)} ${t}" loading="lazy" style="left:${u(x)};top:${u(y)};width:${u(w)};height:${u(h)}">`+
+        `<div class="dfig-hl" style="left:${u(x)};top:calc(${u(y+h)} + .6cqi);width:${u(w)}"><i></i><span>${n(wv)}</span></div>`+
+        (hv!==undefined?`<div class="dfig-vl" style="left:calc(${u(x+w)} + .6cqi);top:${u(y)};height:${u(h)}"><i></i><span>${n(hv)}</span></div>`:'')+
+        `<em style="left:${u(lx)};top:${u(y+ly)}">&lt;${t}&gt;</em></div>`};
+    return `<figure class="dfig dfig-stk">${f.front?one(L.front,L.fl,f.front,'정면',f.w):''}${f.side?one(L.side,L.sl,f.side,'측면',f.d,f.h):''}<figcaption>${esc(f.note||DIM_NOTE)}</figcaption></figure>`}
   return `<figure class="dfig"><div class="dfig-st">
     ${f.front?`<div class="dfig-h"><div class="dfig-c"><em>&lt;정면&gt;</em>${img(f.front,'정면')}${hl(f.w)}</div></div>`:''}
     ${f.side?`<div class="dfig-h"><div class="dfig-c side"><em>&lt;측면&gt;</em><div class="dfig-im">${img(f.side,'측면').replace(/^<div class="dfig-im">|<\/div>$/g,'')}<div class="dfig-vl"><i></i><span>${n(f.h)}</span></div></div>${hl(f.d)}</div></div>`:''}
@@ -1369,17 +1400,17 @@ function dimFig(f,name){
 /* 외형 치수: 정면·측면 사진을 같은 높이로 (둘 다 틀 안에 들어가는 가장 큰 높이) */
 function dimFit(){const st=document.querySelector('#pdBody .dfig-st');if(!st)return;const ims=[...st.querySelectorAll('.dfig-im img')];
   /* 반씩 나눈 칸 안에 두 사진이 같은 높이로 들어가는 가장 큰 높이 */
-  const go=()=>{if(!ims.every(i=>i.naturalWidth))return;st.style.height='';const halves=[...st.querySelectorAll('.dfig-h')];
+  const go=()=>{if(!ims.every(i=>i.naturalWidth))return;st.style.height='';const halves=[...st.querySelectorAll('.dfig-h')];const stack=getComputedStyle(st).gridTemplateColumns.split(' ').length<2;
     let h=Infinity;halves.forEach(hf=>{const im=hf.querySelector('img');if(!im)return;const cs=getComputedStyle(hf);
       const side=hf.querySelector('.dfig-c.side'),mr=side?(parseFloat(getComputedStyle(side).marginRight)||0)*2:0;
       const aw=hf.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-mr;
       const em=hf.querySelector('.dfig-c em'),emh=em?em.offsetHeight+parseFloat(getComputedStyle(em).marginBottom):0;
-      const ah=hf.clientHeight-parseFloat(cs.paddingTop)-(hf.querySelector('.dfig-hl')?.offsetHeight||0)-emh-8;
+      const ah=stack?st.clientWidth*.34:hf.clientHeight-parseFloat(cs.paddingTop)-(hf.querySelector('.dfig-hl')?.offsetHeight||0)-emh-8;
       h=Math.min(h,ah,aw*im.naturalHeight/im.naturalWidth)});
     if(!isFinite(h))return;ims.forEach(i=>{i.style.height=h+'px';i.style.width=(h*i.naturalWidth/i.naturalHeight)+'px'});
     /* 위아래 빈 공간 없애기: 내용 높이 + 아래 여백만큼으로 */
     let need=0;halves.forEach(hf=>{const c=hf.querySelector('.dfig-c');if(c)need=Math.max(need,parseFloat(getComputedStyle(hf).paddingTop)+c.offsetHeight)});
-    if(need)st.style.height=(need+st.clientWidth*.02)+'px'};
+    if(need&&!stack)st.style.height=(need+st.clientWidth*.02)+'px'};
   ims.forEach(i=>{if(!i.complete)i.addEventListener('load',go,{once:true})});go();
   if(!window.__dimFitR){window.__dimFitR=1;addEventListener('resize',()=>dimFit())}}
 /* 제품 정보: 맨 앞 유튜브 영상 카드 + 사진 카드들 (옆으로 넘기기) */
