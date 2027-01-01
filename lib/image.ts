@@ -83,3 +83,20 @@ export async function trimToObject(file: File, max = 1600): Promise<{ file: File
     URL.revokeObjectURL(url)
   }
 }
+
+
+/* 이미 올려 둔 무거운 사진(PNG·JPG)을 WebP로 바꿔서 다시 올릴 파일을 만들어 줌.
+   200KB 미만이거나 줄어들지 않으면 null */
+export async function slimRemote(url: string, max: number): Promise<File | null> {
+  const base = url.split("#")[0]
+  const b = await fetch(base).then((r) => r.blob())
+  if (b.size < 200e3) return null
+  const bm = await createImageBitmap(b)
+  const k = Math.min(1, max / Math.max(bm.width, bm.height))
+  const c = document.createElement("canvas")
+  c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k)
+  c.getContext("2d")!.drawImage(bm, 0, 0, c.width, c.height)
+  const w = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.84))
+  if (!w || w.type !== "image/webp" || w.size >= b.size * 0.9) return null
+  return new File([w], "slim.webp", { type: "image/webp" })
+}
