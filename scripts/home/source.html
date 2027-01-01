@@ -2,27 +2,21 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>다온쏘잉시스템</title>
 <meta name="claude:search" content="봉제 자동화 장비 회사 다온쏘잉시스템의 반응형 홈페이지 시안입니다. 상단의 모바일·태블릿·웹 버튼으로 화면 크기를 바꿔 보며, 회사소개와 제품 정보 슬라이드, 자동화 시스템 Q&A, 알약 모양 버튼을 누르면 펼쳐지는 회사 안내를 한 페이지에서 확인합니다. 밝은 회색 바탕에 흰 카드, 로고의 파란색을 포인트로 쓴 애플 제품 페이지 같은 느낌입니다.">
-<link rel="preload" href="/fonts/S-CoreDream-4Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/S-CoreDream-6Bold.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-/* 에스코어 드림 (눈누 · 무료 상업용) — 굵기별 파일 */
-@font-face{font-family:"SCoreDream";src:url(/fonts/S-CoreDream-3Light.woff2) format("woff2");font-weight:100 300;font-display:swap}
-@font-face{font-family:"SCoreDream";src:url(/fonts/S-CoreDream-4Regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"SCoreDream";src:url(/fonts/S-CoreDream-5Medium.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"SCoreDream";src:url(/fonts/S-CoreDream-6Bold.woff2) format("woff2");font-weight:600 700;font-display:swap}
-@font-face{font-family:"SCoreDream";src:url(/fonts/S-CoreDream-7ExtraBold.woff2) format("woff2");font-weight:800 900;font-display:swap}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simple-icons-font@16.38.1/font/simple-icons.min.css">
 <style>
-:root{color-scheme:light dark;--blue:#396fb7;--blue2:#2d5c9e;--soft:light-dark(#eaf1fb,#16243b);--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--pill:light-dark(#e8e8ed,#2c2c2e);--pill2:light-dark(#dcdce1,#3a3a3c);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);--bezel:#1d1d1f}
+:root{color-scheme:light;--blue:#396fb7;--blue2:#2d5c9e;--soft:#eaf1fb;--bg:#f5f5f7;--card:#fff;--pill:#e8e8ed;--pill2:#dcdce1;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--bezel:#1d1d1f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:light-dark(#d9dbe0,#111);color:var(--ink);font:17px/1.6 "SCoreDream",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#d9dbe0;color:var(--ink);font:17px/1.6 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 img{-webkit-user-drag:none;-webkit-touch-callout:none}
@@ -32,10 +26,12 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 </style>
 </head>
 <body>
+<!-- 오래된 브라우저(컨테이너 쿼리 미지원: iOS 15 이하 등)용 보조 스크립트 -->
+<script>/* cq */if(!('container' in document.documentElement.style)){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/container-query-polyfill@1/dist/container-query-polyfill.modern.js';document.head.appendChild(s)}</script>
 
 <!-- ───── 미리보기 도구 (실제 배포 시 제거) ───── -->
 <style>
-.pv{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;background:light-dark(#fbfbfd,#1c1c1e);border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative}
+.pv{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;background:#fbfbfd;border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative}
 .pv b{position:absolute;left:16px;font-size:14px;font-weight:600;color:var(--mute)}
 .pv-btns{display:flex;gap:4px;background:var(--pill);padding:4px;border-radius:999px}
 .pv-btns button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--mute);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;min-height:40px}
@@ -65,7 +61,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 
 <!-- ───── 헤더 ───── -->
 <style>
-.hd{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.hd{position:sticky;top:0;z-index:30;background:rgba(245,245,247,0.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(210,210,215,0.6)}
 .hd-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 20px;height:60px}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.02em;justify-self:start}
 .brand img{width:36px;height:36px;border-radius:8px;background:#fff}
@@ -118,7 +114,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .slide p{font-size:19px;color:#a1a1a6;max-width:40ch;margin:14px auto 0}
 .mark{display:inline-flex;flex-direction:column;align-items:flex-end;width:min(460px,70%)}
 .mark img{width:100%;height:auto;display:block}
-.mark span{font-family:"Russo One","SCoreDream",sans-serif;color:var(--blue);font-size:clamp(15px,2.9cqi,27px);line-height:1;margin-top:6px;letter-spacing:.01em}
+.mark span{font-family:"Russo One","Noto Sans KR",sans-serif;color:var(--blue);font-size:clamp(15px,2.9cqi,27px);line-height:1;margin-top:6px;letter-spacing:.01em}
 .slide .intro{max-width:66ch;margin-top:clamp(48px,9cqi,110px);font-size:19px;line-height:1.85;color:#d2d2d7}
 .intro em{font-style:normal;color:#5b8fd6}
 .segbox.dk.hk{--sb:#1c1c1e;margin:0}
@@ -140,7 +136,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
   .ix.open .ix-more svg{transform:rotate(180deg)}
 }
 /* 소개·교육·A/S: 글을 사진 폭에 맞추고 양쪽 끝을 가지런히 */
-.ix .intro{width:100%;max-width:none;text-align:justify;text-justify:inter-character;word-break:keep-all;overflow-wrap:break-word;text-align-last:left}
+.ix .intro{width:100%;max-width:none;text-align:left;word-break:keep-all;overflow-wrap:break-word}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .slide .art{margin-top:36px;width:min(560px,92%);aspect-ratio:16/8;display:flex;align-items:center;justify-content:center;color:#5b8fd6}
 .slide .art svg{width:62%;height:auto}
@@ -153,14 +149,14 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .sa.l{left:0;justify-content:flex-start;padding-left:14px;background:linear-gradient(90deg,var(--sb) 50%,transparent)}
 .sa.r{right:0;justify-content:flex-end;padding-right:14px;background:linear-gradient(270deg,var(--sb) 50%,transparent)}
 .sa.on{opacity:1;pointer-events:auto}
-.seg .ind{position:absolute;left:0;top:4px;height:40px;width:0;border-radius:999px;background:var(--blue);pointer-events:none;box-shadow:0 2px 8px color-mix(in srgb,var(--blue) 35%,transparent)}
+.seg .ind{position:absolute;left:0;top:4px;height:40px;width:0;border-radius:999px;background:var(--blue);pointer-events:none;box-shadow:0 2px 8px rgba(57,111,183,0.35)}
 .seg button{flex:none;position:relative;z-index:1;border:0;background:transparent;color:var(--ink);border-radius:999px;font-size:15px;font-weight:400;padding:6px 20px;min-height:36px;white-space:nowrap;transition:color .35s ease}
 .seg button[aria-current=true],.seg button[aria-selected=true]{color:#fff;font-weight:600}
-.ov{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:52px;height:52px;border-radius:50%;border:0;background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease,background .2s;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.ov{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,0.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease,background .2s;box-shadow:0 2px 12px rgba(0,0,0,.1)}
 .ov svg{width:20px;height:20px}
 .ov.l{left:16px}.ov.r{right:16px}
 .ov:focus-visible{opacity:1}
-@media (hover:hover){.hov:hover .ov{opacity:.7}.hov .ov:hover{opacity:1;background:color-mix(in srgb,var(--card) 80%,transparent)}}
+@media (hover:hover){.hov:hover .ov{opacity:.7}.hov .ov:hover{opacity:1;background:rgba(255,255,255,0.8)}}
 @media (hover:none){.ov{display:none}}
 .arw{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--pill);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .arw:hover{background:var(--pill2)}
@@ -298,7 +294,7 @@ h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.025em}
 .frame{width:100%;max-width:640px;aspect-ratio:4/3;border:14px solid var(--bezel);border-radius:44px;background:var(--bg);overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.12),inset 0 0 0 1px #000}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .mapfb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--mute);font-size:15px;background:radial-gradient(circle at 50% 45%,var(--soft),var(--bg) 70%)}
-.mapfb .pin{width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--blue) 18%,transparent)}
+.mapfb .pin{width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(57,111,183,0.18)}
 .mapfb .pin svg{width:24px;height:24px}
 .mapfb strong{color:var(--ink);font-size:17px;max-width:30ch}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
@@ -1036,6 +1032,22 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 /* 큰 모니터(1600px 이상)에서 상세 페이지가 좁아지던 문제: 제품 목록용 여백 값(--gut)을 물려받지 않게 고정 */
 #product .pd{padding-left:24px;padding-right:24px}
 @container site (max-width:760px){#product .pd{padding-left:18px;padding-right:18px}}
+
+/* ===== 2027-01-02: 가운데 정렬 기준 통일 · 호환성 ===== */
+/* 1) 웹: 모든 화면의 내용 폭을 제품 정보 4칸(1200px)에 맞춰 가운데로 */
+#product .pd{max-width:1248px}
+@container site (min-width:1001px){
+  .cards{margin-inline:var(--gut);padding-inline:0;scroll-padding-inline:0}
+}
+/* 아이폰 하단 홈바에 메뉴가 가려지지 않게 */
+.tb{padding-bottom:env(safe-area-inset-bottom)}
+/* 5) 모바일 제품 크기: <정면>·<측면>은 주의사항 글씨 크기(10px), ※ 안내는 더 크게·조금 아래로 */
+@container site (max-width:760px){
+  .dfig-two .dfig-c em,.dfig-two .dfig-ab em{font-size:10px!important}
+  .dfig-two .v-stk figcaption{font-size:11px!important;margin-top:7cqi!important}
+  .dfig-two .dfig .dfig-hl span{font-size:10px!important}.dfig-two .dfig-vl{font-size:10px!important}.dfig-two .dfig .dfig-hl span{bottom:calc(100% - 2.6cqi + 2px)}
+  .dfig-two .dfig .dfig-vl span{right:auto!important;left:calc(100% - 1.2cqi + 3px)!important}
+}
 </style>
 <main id="product" aria-live="polite">
   <div class="pd">
@@ -1053,7 +1065,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .ft b{color:var(--ink);font-size:6.5px;display:inline-flex;align-items:center;gap:3px;margin-bottom:2px}
 .ft img{width:10px;height:10px;border-radius:2.5px;background:#fff}
 .ft p{margin:0}
-.toast{position:sticky;bottom:24px;margin:-48px auto 0;width:max-content;max-width:90%;background:color-mix(in srgb,var(--ink) 88%,transparent);color:var(--bg);backdrop-filter:blur(10px);padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
+.toast{position:sticky;bottom:24px;margin:-48px auto 0;width:max-content;max-width:90%;background:rgba(29,29,31,0.88);color:var(--bg);backdrop-filter:blur(10px);padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
 .toast.on{opacity:1;transform:none}
 </style>
 <footer class="ft">
@@ -1189,7 +1201,7 @@ body.fac #factory{flex:1 0 auto}
   .sec{scroll-margin-top:0}
   .toast{bottom:92px}
 }
-.tb{display:none;order:99;flex:none;position:sticky;bottom:0;z-index:40;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+.tb{display:none;order:99;flex:none;position:sticky;bottom:0;z-index:40;background:rgba(255,255,255,0.92);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(210,210,215,0.5);padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
 .tb-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
 .tb a,.tb button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;min-height:48px;color:var(--ink);text-decoration:none;font-size:10px;font-weight:500;line-height:1.2}
 .tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:transform .2s}
@@ -1742,7 +1754,7 @@ function openQr(src){const d=document.createElement('div');d.className='qrpop';d
 <!-- ───── 상단 메뉴: 지금 홈페이지(daonsewing.com)와 같은 모양 ───── -->
 <style>
 .hd{display:block!important;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:0}
-.hd-in{max-width:1400px;height:64px!important;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #e5e7eb;box-sizing:content-box}
+.hd-in{max-width:1200px;height:64px!important;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #e5e7eb;box-sizing:content-box}
 .hd .brand{display:flex!important;align-items:center}
 .hd .brand img.lgo{width:auto;height:40px;border-radius:0;background:none}
 .hd .nav{display:flex;gap:32px;justify-content:flex-end;position:static;flex-direction:row;background:none;border:0;padding:0}
