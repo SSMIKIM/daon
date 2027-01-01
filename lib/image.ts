@@ -40,11 +40,17 @@ export async function trimToObject(file: File, max = 1600): Promise<{ file: File
     for (let y = 0; y < H; y += 2) for (let t = 0; t < 3; t++) { take(t, y); take(W - 1 - t, y) }
     const med = (a: number[]) => a.sort((p, q) => p - q)[a.length >> 1]
     const br = med(rs), bgc = med(gs), bb = med(bs)
+    // 배경을 지운(투명) 사진인지: 테두리가 대부분 투명하면 투명한 부분을 배경으로 봄
+    let clear = 0, tot = 0
+    for (let x = 0; x < W; x += 2) { tot += 2; if (px[(0 * W + x) * 4 + 3] < 16) clear++; if (px[((H - 1) * W + x) * 4 + 3] < 16) clear++ }
+    for (let y = 0; y < H; y += 2) { tot += 2; if (px[(y * W) * 4 + 3] < 16) clear++; if (px[(y * W + W - 1) * 4 + 3] < 16) clear++ }
+    const transparent = clear > tot * 0.5
     // 배경과 다른 칸 세기
     const rowN = new Array(H).fill(0), colN = new Array(W).fill(0)
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4
-      if (Math.abs(px[i] - br) + Math.abs(px[i + 1] - bgc) + Math.abs(px[i + 2] - bb) > 40) { rowN[y]++; colN[x]++ }
+      const on = transparent ? px[i + 3] > 40 : Math.abs(px[i] - br) + Math.abs(px[i + 1] - bgc) + Math.abs(px[i + 2] - bb) > 40
+      if (on) { rowN[y]++; colN[x]++ }
     }
     const rMin = W * 0.004, cMin = H * 0.004
     let y0 = rowN.findIndex((n) => n > rMin), y1 = H - 1 - [...rowN].reverse().findIndex((n) => n > rMin)
@@ -53,9 +59,11 @@ export async function trimToObject(file: File, max = 1600): Promise<{ file: File
     const o = document.createElement("canvas")
     o.width = x1 - x0 + 1; o.height = y1 - y0 + 1
     o.getContext("2d")!.drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height)
-    const blob = await new Promise<Blob | null>((ok) => o.toBlob(ok, "image/jpeg", 0.9))
-    const hex = "#" + [br, bgc, bb].map((v) => v.toString(16).padStart(2, "0")).join("")
-    return { file: blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file, bg: hex }
+    // 투명 사진은 PNG 그대로 (JPG로 바꾸면 투명한 부분이 검게 변함)
+    const type = transparent ? "image/png" : "image/jpeg"
+    const blob = await new Promise<Blob | null>((ok) => o.toBlob(ok, type, 0.9))
+    const hex = transparent ? "" : "#" + [br, bgc, bb].map((v) => v.toString(16).padStart(2, "0")).join("")
+    return { file: blob ? new File([blob], file.name.replace(/\.\w+$/, "") + (transparent ? ".png" : ".jpg"), { type }) : file, bg: hex }
   } finally {
     URL.revokeObjectURL(url)
   }
