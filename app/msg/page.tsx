@@ -39,7 +39,7 @@ const SUB_CATEGORIES: Record<string, string[]> = {
   "컴퓨터 자수기": ["싱글 헤드", "멀티 헤드", "추가장치"],
 }
 
-const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0, specs: [], details: [], dims: "", sheet: [], preparing: true, name_en: "", highlights: [], gallery: [], dimfig: {} }
+const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0, specs: [], details: [], dims: "", sheet: [], preparing: true, name_en: "", highlights: [], gallery: [], dimfig: {}, yt_title: "", yt_text: "" }
 
 export default function AdminPage() {
   const [ready, setReady] = useState(false)
@@ -207,6 +207,8 @@ function Manager({ onLogout }: { onLogout: () => void }) {
       name_en: (data.name_en || "").trim(),
       highlights: (data.highlights || []).map((x) => ({ k: x.k.trim(), v: x.v.trim() })).filter((x) => x.k || x.v).slice(0, 6),
       gallery: (data.gallery || []).map((x) => ({ img: x.img, title: x.title.trim(), text: x.text.trim() })).filter((x) => x.img),
+      yt_title: (data.yt_title || "").trim(),
+      yt_text: (data.yt_text || "").trim(),
       dimfig: Object.fromEntries(Object.entries(data.dimfig || {}).map(([k, v]) => [k, String(v ?? "").trim()]).filter(([, v]) => v)) }
     if (id === null) {
       // 같은 분류의 마지막 제품 바로 뒤에 넣고, 뒤 순서는 한 칸씩 밀기
@@ -275,7 +277,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
               <input type="checkbox" className="accent-amber-400" checked={p.preparing !== false} onChange={(e) => togglePrep(p, e.target.checked)} />
               {p.preparing !== false ? "비공개" : "공개"}
             </label>
-            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false, name_en: p.name_en || "", highlights: p.highlights || [], gallery: p.gallery || [], dimfig: p.dimfig || {} } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
+            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false, name_en: p.name_en || "", highlights: p.highlights || [], gallery: p.gallery || [], dimfig: p.dimfig || {}, yt_title: p.yt_title || "", yt_text: p.yt_text || "" } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(p)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
           </li>
         ))}

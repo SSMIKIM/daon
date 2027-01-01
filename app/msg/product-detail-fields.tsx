@@ -101,7 +101,7 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
   return (
     <>
       <p className="mt-8 border-t border-[#2a2a2a] pt-5 text-sm font-bold text-[#6f9ee0]">상세 페이지</p>
-      <p className="mt-1 text-xs text-neutral-500">지금 홈페이지에 보이는 것: 사진(모델명)·제품명·영문명·설명 → 유튜브 → ③ 외형 치수 그림. (①·②·④는 저장만 되고 지금은 숨겨 둠)</p>
+      <p className="mt-1 text-xs text-neutral-500">화면 순서: 사진(모델명)·제품명·영문명·설명 → ① 간단 스펙 → ② 제품 정보(영상 + 사진) → ③ 외형 치수 그림 → ④ 사양 표. 비공개 제품은 사진·제품명·설명·영상만 보여요.</p>
       {msg && <p className="mt-2 text-xs text-amber-300">{msg}</p>}
 
       {/* ① 간단 스펙 */}
@@ -127,7 +127,12 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
       </Section>
 
       {/* ② 제품 정보 갤러리 */}
-      <Section title="② 제품 정보 (사진 + 제목 + 설명)" hint="유튜브 아래 검은 바탕에서 옆으로 넘겨 보는 큰 사진이에요. 가로 사진(16:10 정도)이 잘 맞아요. 제목은 굵게, 설명은 회색으로 이어서 나와요.">
+      <Section title="② 제품 정보 (영상 + 사진, 옆으로 넘기기)" hint="맨 앞 카드는 위의 유튜브 영상이에요. 그 뒤로 사진 카드가 이어져요. 가로 사진(16:10 정도)이 잘 맞아요. 제목은 굵게, 설명은 회색으로 이어서 나와요.">
+        <div className="mb-4 rounded-lg bg-[#232323] p-3">
+          <p className="text-xs font-semibold">맨 앞 카드: 유튜브 영상 <span className="font-normal text-neutral-500">(영상 주소는 위 '유튜브 링크' 칸)</span></p>
+          <input placeholder="제목 (예: 실제 작업 영상.)" value={d.yt_title || ""} onChange={(e) => setD((x) => ({ ...x, yt_title: e.target.value }))} className="mt-2 w-full rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
+          <textarea rows={2} placeholder="설명" value={d.yt_text || ""} onChange={(e) => setD((x) => ({ ...x, yt_text: e.target.value }))} className="mt-1.5 w-full rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#396fb7]" />
+        </div>
         <div className="space-y-3">
           {gallery.map((x, i) => (
             <div key={x.img + i} className="flex gap-3 rounded-lg bg-[#232323] p-2">
@@ -226,13 +231,13 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
 const DIM_NOTE = "※ 단위(mm), 가로 길이는 테이블 기준임"
 const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 0 2.4%;container-type:inline-size;color:#3a3a3c}
 .dfig-st{display:grid;grid-template-columns:1fr 1fr;height:50cqi}
-.dfig-h{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:7cqi 3cqi 0}
-.dfig-h+.dfig-h{border-left:1px solid #e1e4ea}
-.dfig-h em{position:absolute;top:2.4cqi;left:2.8cqi;font-style:normal;font-size:max(10px,1.5cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em}
+.dfig-h{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:4cqi 3cqi 0}
+.dfig-h+.dfig-h::before{content:"";position:absolute;left:0;top:16%;bottom:14%;border-left:1px solid #dcdfe5}
+.dfig-c em{display:block;text-align:center;margin-bottom:max(8px,1.6cqi);font-style:normal;font-size:max(10px,1.45cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em;line-height:1.2}
 .dfig-c{display:flex;flex-direction:column;align-items:stretch;width:fit-content;min-width:0}
 .dfig-im{line-height:0;position:relative}
 .dfig-c.side{margin-right:max(34px,7cqi)}
-.dfig-im img{display:block;height:30cqi;width:auto;max-width:38cqi;object-fit:contain;mix-blend-mode:multiply}
+.dfig-im img{display:block;height:28cqi;width:auto;max-width:36cqi;object-fit:contain;mix-blend-mode:multiply}
 .dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi}
 .dfig-hl i{position:absolute;left:0;right:0;bottom:max(5px,1.3cqi);height:0;border-top:.8px solid #3a3a3c}
 .dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.5px solid transparent;border-bottom:2.5px solid transparent}
@@ -243,7 +248,7 @@ const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 
 .dfig-vl i::before,.dfig-vl i::after{content:"";position:absolute;left:-3px;border-left:2.5px solid transparent;border-right:2.5px solid transparent}
 .dfig-vl i::before{top:0;border-bottom:7px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:7px solid #3a3a3c}
 .dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
-.dfig figcaption{margin-top:2.6cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
+.dfig figcaption{margin-top:2.6cqi;padding:0 2.8cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
 `
 
 /** 외형 치수 그림 미리보기 (홈페이지와 같은 모양) */
@@ -254,10 +259,10 @@ function DimPreview({ f }: { f: DimFig }) {
       <style>{DIM_CSS}</style>
       <figure className="dfig">
         <div className="dfig-st">
-          {f.front && <div className="dfig-h"><em>정면</em><div className="dfig-c"><div className="dfig-im"><img src={f.front} alt="" /></div>{hl(f.w)}</div></div>}
+          {f.front && <div className="dfig-h"><div className="dfig-c"><em>&lt;정면&gt;</em><div className="dfig-im"><img src={f.front} alt="" /></div>{hl(f.w)}</div></div>}
           {f.side && (
-            <div className="dfig-h"><em>측면</em>
-              <div className="dfig-c side">
+            <div className="dfig-h">
+              <div className="dfig-c side"><em>&lt;측면&gt;</em>
                 <div className="dfig-im"><img src={f.side} alt="" /><div className="dfig-vl"><i /><span>{f.h}</span></div></div>
                 {hl(f.d)}
               </div>

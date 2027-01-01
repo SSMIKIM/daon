@@ -39,6 +39,9 @@ export interface DbProduct {
   gallery: GalleryItem[]
   /** 외형 치수 그림: 정면·측면 사진 + 가로(w)·깊이(d)·높이(h) mm + 안내 문구 */
   dimfig: DimFig
+  /** 제품 정보 맨 앞 유튜브 영상 카드의 제목·설명 */
+  yt_title: string
+  yt_text: string
 }
 export interface DimFig { front?: string; side?: string; w?: string; d?: string; h?: string; note?: string; bg?: string }
 export interface GalleryItem { img: string; title: string; text: string }

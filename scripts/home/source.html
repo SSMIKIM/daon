@@ -489,6 +489,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
 .pd-back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:#6f9ee0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:6px 8px 6px 0;text-decoration:none}
 .pd-back svg{width:18px;height:18px}
+.pd-pic .pd-cp{position:absolute;top:14px;right:14px;z-index:3}
 .pd-cp{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#1c1c1e;color:#f5f5f7;font:inherit;font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer;transition:background .2s}
 .pd-cp:hover{background:#2c2c2e}
 .pd-cp svg{width:15px;height:15px}
@@ -603,9 +604,9 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 /* 외형 치수 그림 (자동): 틀 크기는 항상 같고 사진은 같은 높이 / CAD 도면처럼 얇은 선 + 양쪽 화살표 */
 .dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 0 2.4%;container-type:inline-size;color:#3a3a3c}
 .dfig-st{display:grid;grid-template-columns:1fr 1fr;height:50cqi}
-.dfig-h{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:7cqi 3cqi 0}
-.dfig-h+.dfig-h{border-left:1px solid #e1e4ea}
-.dfig-h em{position:absolute;top:2.4cqi;left:2.8cqi;font-style:normal;font-size:max(10px,1.5cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em}
+.dfig-h{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:4cqi 3cqi 0}
+.dfig-h+.dfig-h::before{content:"";position:absolute;left:0;top:16%;bottom:14%;border-left:1px solid #dcdfe5}
+.dfig-c em{display:block;text-align:center;margin-bottom:max(8px,1.6cqi);font-style:normal;font-size:max(10px,1.45cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em;line-height:1.2}
 .dfig-c{display:flex;flex-direction:column;align-items:stretch;width:fit-content;min-width:0}
 .dfig-im{line-height:0;position:relative}
 .dfig-c.side{margin-right:max(34px,7cqi)}
@@ -624,14 +625,14 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
 .dfig figcaption{margin-top:2.6cqi;padding:0 2.8cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
 /* 운영 정보 표: 작은 글씨로 촘촘하게 */
-.pd-spec .pd-sheet{margin:0;background:#f5f5f7;border:0;border-radius:18px;padding:10px 44px;column-gap:56px}
+.pd-spec .pd-sheet{margin:0;background:#f5f5f7;border:0;border-radius:18px;padding:10px 9%;column-gap:8%}
 .pd-spec .pd-sheet div{grid-template-columns:112px 1fr;gap:12px;padding:4px 0;min-height:26px;border-top:1px solid #e6e8ec;align-items:center}
 .pd-spec .pd-sheet div.f{border-top:0}
 .pd-spec .pd-sheet dt{font-size:12px;gap:6px}.pd-spec .pd-sheet dt::before{width:4px;height:4px}
 .pd-spec .pd-sheet dd{font-size:12.8px;line-height:1.35}
 .pd-spec .pd-sheet dt{line-height:1.35}
 /* 맨 아래 안내 문구 */
-.pd-notice{margin-top:var(--sg);background:#fff;border:1px solid #e1e5eb;border-radius:22px;padding:20px 28px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
+.pd-notice{margin-top:24px;background:#fff;border:1px solid #e1e5eb;border-radius:22px;padding:20px 28px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
 .pd-notice-in{background:none;padding:0}
 .pd-notice p{margin:0;font-size:13px;line-height:1.85;color:#3a3a3c;word-break:keep-all}
 /* 외형 치수: 올린 이미지 파일 그대로 (틀 없이) / 미리보기에서는 빈 자리만 */
@@ -640,6 +641,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
 .pd-track::-webkit-scrollbar{display:none}
 .pd-card{flex:0 0 min(78%,860px);margin:0;scroll-snap-align:start}
+.pd-cimg.vid{background:#000;position:relative}.pd-cimg.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.pd-cimg.vid .pd-ytfb{position:absolute;inset:0}
 .pd-cimg{aspect-ratio:16/10;border-radius:28px;overflow:hidden;background:#fff;border:1px solid #e1e5eb;box-shadow:0 14px 30px -10px rgba(20,35,60,.22),0 3px 8px rgba(20,35,60,.06)}
 .pd-track{padding-bottom:26px!important}
 .pd-cimg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -690,7 +692,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   <div class="pd">
     <div class="pd-bar">
       <a class="pd-back" href="#products" id="pdBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>제품 정보</a>
-      <button class="pd-cp" id="pdCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>링크 복사</button>
+
     </div>
     <article id="pdBody"></article>
   </div>
@@ -1065,28 +1067,26 @@ function renderProduct(k){
   const nameEn=p.name_en||(DEMO?'Automatic Sewing Machine':'');
   const desc=p.desc||(DEMO?'제품 설명이 여기에 들어가요. 관리자 페이지의 \'간략한 설명\'에 적은 내용이 나오고, 칸보다 길어질 때만 아래 화살표가 생겨요.':'');
   const tag=p.model?`<span class="pd-tag"><small>MODEL</small><b>${esc(p.model)}</b></span>`:'';
-  const top=`<div class="pd-top" id="pdTop"><div class="pd-pic" id="pdPic">${tag}${im?`<img src="${im}" alt="${esc(p.name)}">`:`<span class="pd-noimg">제품 사진 준비중</span>`}</div>
+  const top=`<div class="pd-top" id="pdTop"><div class="pd-pic" id="pdPic">${tag}<button class="pd-cp" id="pdCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>링크 복사</button>${im?`<img src="${im}" alt="${esc(p.name)}">`:`<span class="pd-noimg">제품 사진 준비중</span>`}</div>
     <div class="pd-info" id="pdInfo"><h1>${esc(p.name)}</h1>${nameEn?`<p class="pd-en">${esc(nameEn)}</p>`:''}
     ${desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}</div></div>`;
   /* 2) 간단 스펙 (최대 6개) */
   const hl=(Array.isArray(p.highlights)&&p.highlights.length?p.highlights:(DEMO?SAMPLE_HL:[])).filter(x=>x&&(x.k||x.v)).slice(0,6);
   const hls=hl.length?`${Array.isArray(p.highlights)&&p.highlights.length?'':ex('예시 · 관리자 페이지 \'간단 스펙\'에 6개까지 넣을 수 있어요')}<div class="pd-hl" style="--n:${hl.length}">${hl.map(x=>`<div><em class="hl-ic" aria-hidden="true">${hlIcon(x.k)}</em><span>${esc(x.k||'')}</span><i></i><b>${esc(x.v||'')}</b></div>`).join('')}</div>`:'';
   /* 3) 유튜브 */
-  const video=yid?`<div class="pd-sh sm"><h2>제품 영상<small>Product video</small></h2></div><div class="pd-yt top">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
-      :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>`:'';
-  const head=top+hls+video;
+  const vcard=yid?`<figure class="pd-card"><div class="pd-cimg vid">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+      :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>${p.yt_title||p.yt_text?`<figcaption><b>${esc(p.yt_title||'')}</b>${p.yt_title&&p.yt_text?' ':''}${esc(p.yt_text||'')}</figcaption>`:''}</figure>`:'';
+  const head=top+hls;
   const PD_NOTICE=`<div class="pd-notice"><div class="pd-notice-in"><p>※ 당사 홈페이지의 모든 콘텐츠(이미지, 영상)를 무단으로 사용할 경우 저작권법 위반으로 형사처분 받을 수 있습니다.</p><p>※ 모니터 해상도, 컬러 설정에 따라 제품의 색상이 다르게 보일 수 있습니다.</p><p>※ 사이즈, 무게, 속도 등의 제원은 측정 방식에 따라 약간의 오차가 있을 수 있습니다.</p><p>※ 공급 불가, 신제품 출시와 같은 이유로 위 이미지와 실제 제품이 다를 수 있습니다.</p></div></div>`;
   if(soon){
-    $('pdBody').innerHTML=top+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 오른쪽 아래 상담 버튼으로 문의해 주세요.</span></div>`;
+    $('pdBody').innerHTML=top+galHtml([],vcard,false,p)+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 오른쪽 아래 상담 버튼으로 문의해 주세요.</span></div>`;
     descFold();dev.scrollTo({top:0,behavior:'instant'});return}
   /* 4) 제품 정보 갤러리 (애플 상세 페이지처럼 옆으로 넘기기) — 예전 상세 이미지만 있으면 사진만 */
   let gal=(Array.isArray(p.gallery)?p.gallery:[]).map(x=>({img:sz(x.img),title:x.title||'',text:x.text||''})).filter(x=>x.img);
   if(!gal.length)gal=(Array.isArray(p.details)?p.details:[]).map(u=>({img:sz(u),title:'',text:''})).filter(x=>x.img);
-  const galDemo=!gal.length&&DEMO;
+  const galDemo=!gal.length&&DEMO&&!vcard;
   if(galDemo)gal=SAMPLE_GAL;
-  const gals=gal.length?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><h2>제품 정보<small>Product details</small></h2>${gal.length>1?`<div class="pd-nav"><button type="button" id="pdPrev" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="pdNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}${galDemo?'<em class="pd-ex dk">예시 · 관리자 페이지 \'제품 정보\'에 사진·제목·설명을 넣으면 이렇게 보여요</em>':''}</div>
-      <div class="pd-track" id="pdTrack">${gal.map((x,i)=>`<figure class="pd-card">${x.img==='demo'?`<div class="pd-cimg pdg-ph">사진 ${i+1}</div>`:`<div class="pd-cimg"><img src="${x.img}" alt="${esc(x.title||p.name+' 사진 '+(i+1))}" loading="lazy"></div>`}${x.title||x.text?`<figcaption><b>${esc(x.title)}</b>${x.title&&x.text?' ':''}${esc(x.text)}</figcaption>`:''}</figure>`).join('')}</div>
-      </div></section>`:'';
+  const gals=galHtml(gal,vcard,galDemo,p);
   /* 5) 제품 사양: 외형 치수 사진 → 운영 정보 표 */
   const sheet=Array.isArray(p.sheet)&&p.sheet.length?p.sheet:(DEMO?[{k:'모델명',v:p.model||'LE-3020G-CL'},...SAMPLE_SHEET]:[]);
   const rows=Math.ceil(sheet.length/2);
@@ -1098,7 +1098,7 @@ function renderProduct(k){
         :dims?`<figure class="pd-dimg"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"></figure>`:''}
       ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
     </div></section>`:'';
-  $('pdBody').innerHTML=(MORE?pre+head+gals+spec:top+video)+PD_NOTICE;
+  $('pdBody').innerHTML=(MORE?pre+head+gals+spec:top+galHtml([],vcard,false,p))+PD_NOTICE;
   descFold();galNav();dimFit();dev.scrollTo({top:0,behavior:'instant'});
 }
 /* 간단 스펙 아이콘: 항목 이름에 맞는 그림 (없으면 기본 그림) */
@@ -1123,8 +1123,8 @@ function dimFig(f,name){
   const hl=v=>`<div class="dfig-hl"><i></i><span>${n(v)}</span></div>`;/* 양쪽 화살표 치수선 + 보조선 (CAD 도면처럼) */
   const img=(u,t)=>`<div class="dfig-im"><img src="${safeImg(u)}" alt="${esc(name)} ${t}" loading="lazy"></div>`;
   return `<figure class="dfig"><div class="dfig-st">
-    ${f.front?`<div class="dfig-h"><em>정면</em><div class="dfig-c">${img(f.front,'정면')}${hl(f.w)}</div></div>`:''}
-    ${f.side?`<div class="dfig-h"><em>측면</em><div class="dfig-c side"><div class="dfig-im">${img(f.side,'측면').replace(/^<div class="dfig-im">|<\/div>$/g,'')}<div class="dfig-vl"><i></i><span>${n(f.h)}</span></div></div>${hl(f.d)}</div></div>`:''}
+    ${f.front?`<div class="dfig-h"><div class="dfig-c"><em>&lt;정면&gt;</em>${img(f.front,'정면')}${hl(f.w)}</div></div>`:''}
+    ${f.side?`<div class="dfig-h"><div class="dfig-c side"><em>&lt;측면&gt;</em><div class="dfig-im">${img(f.side,'측면').replace(/^<div class="dfig-im">|<\/div>$/g,'')}<div class="dfig-vl"><i></i><span>${n(f.h)}</span></div></div>${hl(f.d)}</div></div>`:''}
   </div><figcaption>${esc(f.note||DIM_NOTE)}</figcaption></figure>`}
 /* 외형 치수: 정면·측면 사진을 같은 높이로 (둘 다 틀 안에 들어가는 가장 큰 높이) */
 function dimFit(){const st=document.querySelector('#pdBody .dfig-st');if(!st)return;const ims=[...st.querySelectorAll('.dfig-im img')];
@@ -1133,11 +1133,19 @@ function dimFit(){const st=document.querySelector('#pdBody .dfig-st');if(!st)ret
     let h=Infinity;halves.forEach(hf=>{const im=hf.querySelector('img');if(!im)return;const cs=getComputedStyle(hf);
       const side=hf.querySelector('.dfig-c.side'),mr=side?parseFloat(getComputedStyle(side).marginRight)||0:0;
       const aw=hf.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-mr;
-      const ah=hf.clientHeight-parseFloat(cs.paddingTop)-(hf.querySelector('.dfig-hl')?.offsetHeight||0)-8;
+      const em=hf.querySelector('.dfig-c em'),emh=em?em.offsetHeight+parseFloat(getComputedStyle(em).marginBottom):0;
+      const ah=hf.clientHeight-parseFloat(cs.paddingTop)-(hf.querySelector('.dfig-hl')?.offsetHeight||0)-emh-8;
       h=Math.min(h,ah,aw*im.naturalHeight/im.naturalWidth)});
     if(!isFinite(h))return;ims.forEach(i=>{i.style.height=h+'px';i.style.width=(h*i.naturalWidth/i.naturalHeight)+'px'})};
   ims.forEach(i=>{if(!i.complete)i.addEventListener('load',go,{once:true})});go();
   if(!window.__dimFitR){window.__dimFitR=1;addEventListener('resize',()=>dimFit())}}
+/* 제품 정보: 맨 앞 유튜브 영상 카드 + 사진 카드들 (옆으로 넘기기) */
+function galHtml(gal,vcard,galDemo,p){
+  const n=gal.length+(vcard?1:0);
+  return n?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><h2>제품 정보<small>Product details</small></h2>${n>1?`<div class="pd-nav"><button type="button" id="pdPrev" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="pdNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}${galDemo?'<em class="pd-ex dk">예시 · 관리자 페이지 \'제품 정보\'에 사진·제목·설명을 넣으면 이렇게 보여요</em>':''}</div>
+      <div class="pd-track" id="pdTrack">${vcard}${gal.map((x,i)=>`<figure class="pd-card">${x.img==='demo'?`<div class="pd-cimg pdg-ph">사진 ${i+1}</div>`:`<div class="pd-cimg"><img src="${x.img}" alt="${esc(x.title||p.name+' 사진 '+(i+1))}" loading="lazy"></div>`}${x.title||x.text?`<figcaption><b>${esc(x.title)}</b>${x.title&&x.text?' ':''}${esc(x.text)}</figcaption>`:''}</figure>`).join('')}</div>
+      </div></section>`:'';
+}
 /* 갤러리 화살표 */
 function galNav(){const t=$('pdTrack'),pv=$('pdPrev'),nx=$('pdNext');if(!t||!pv)return;
   const step=()=>{const c=t.querySelector('.pd-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||'20'):t.clientWidth*.8};

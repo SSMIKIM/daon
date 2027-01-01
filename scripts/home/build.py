@@ -41,7 +41,7 @@ s = s[:start] + '''/* ================= 제품 정보: Supabase에서 불러오�
     if(!r.ok)throw new Error('HTTP '+r.status);
     const rows=await r.json();
     if(rows.length){
-      PRODUCTS=rows.map(p=>({cat1:p.cat1,cat2:p.cat2||'',name:p.name,model:p.model||'',img:p.img||'',desc:p.description||'',link:p.link||'',youtube:p.youtube||'',specs:p.specs||[],details:p.details||[],dims:p.dims||'',sheet:p.sheet||[],name_en:p.name_en||'',highlights:p.highlights||[],gallery:p.gallery||[],dimfig:p.dimfig||{},preparing:p.preparing!==false}));
+      PRODUCTS=rows.map(p=>({cat1:p.cat1,cat2:p.cat2||'',name:p.name,model:p.model||'',img:p.img||'',desc:p.description||'',link:p.link||'',youtube:p.youtube||'',specs:p.specs||[],details:p.details||[],dims:p.dims||'',sheet:p.sheet||[],name_en:p.name_en||'',highlights:p.highlights||[],gallery:p.gallery||[],dimfig:p.dimfig||{},yt_title:p.yt_title||'',yt_text:p.yt_text||'',preparing:p.preparing!==false}));
       renderCards();$('pNote').textContent='';
       if(/^#product-\\d+$/.test(location.hash))route();
     }
