@@ -1,7 +1,7 @@
 /* 사진을 가볍게: WebP(투명 유지)로 바꾸고 가로·세로 중 긴 쪽을 max(기본 1600px) 이하로 줄여서 올림.
    WebP를 못 만드는 브라우저(옛 사파리)는 투명하면 PNG, 아니면 JPG로 */
-export async function toBlobBest(c: HTMLCanvasElement, hasAlpha: boolean): Promise<{ blob: Blob; ext: string } | null> {
-  const webp = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.84))
+export async function toBlobBest(c: HTMLCanvasElement, hasAlpha: boolean, q = 0.84): Promise<{ blob: Blob; ext: string } | null> {
+  const webp = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", q))
   if (webp && webp.type === "image/webp") return { blob: webp, ext: "webp" }
   const type = hasAlpha ? "image/png" : "image/jpeg"
   const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, type, 0.86))
@@ -13,7 +13,7 @@ function alphaIn(c: HTMLCanvasElement) {
   for (let i = 3; i < d.length; i += 4 * 37) if (d[i] < 250) return true
   return false
 }
-export async function shrink(file: File, max = 1600): Promise<File> {
+export async function shrink(file: File, max = 1600, q = 0.84): Promise<File> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file
   const url = URL.createObjectURL(file)
   try {
@@ -24,7 +24,7 @@ export async function shrink(file: File, max = 1600): Promise<File> {
     const c = document.createElement("canvas")
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height)
-    const r = await toBlobBest(c, file.type !== "image/jpeg" && alphaIn(c))
+    const r = await toBlobBest(c, file.type !== "image/jpeg" && alphaIn(c), q)
     if (!r || r.blob.size >= file.size) return file
     return new File([r.blob], file.name.replace(/\.\w+$/, "") + "." + r.ext, { type: r.blob.type })
   } catch {
@@ -87,7 +87,7 @@ export async function trimToObject(file: File, max = 1600): Promise<{ file: File
 
 /* 이미 올려 둔 무거운 사진(PNG·JPG)을 WebP로 바꿔서 다시 올릴 파일을 만들어 줌.
    200KB 미만이거나 줄어들지 않으면 null */
-export async function slimRemote(url: string, max: number): Promise<File | null> {
+export async function slimRemote(url: string, max: number, q = 0.84): Promise<File | null> {
   const base = url.split("#")[0]
   const b = await fetch(base).then((r) => r.blob())
   if (b.size < 200e3) return null
@@ -96,7 +96,7 @@ export async function slimRemote(url: string, max: number): Promise<File | null>
   const c = document.createElement("canvas")
   c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k)
   c.getContext("2d")!.drawImage(bm, 0, 0, c.width, c.height)
-  const w = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.84))
+  const w = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", q))
   if (!w || w.type !== "image/webp" || w.size >= b.size * 0.9) return null
   return new File([w], "slim.webp", { type: "image/webp" })
 }

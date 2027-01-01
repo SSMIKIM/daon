@@ -817,6 +817,44 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   .pd-hl span{font-size:4.5px}.pd-hl b{font-size:7.5px}
   .pd-gh h2 .pd-vlink{font-size:13.5px}.pd-gh h2 .pd-vlink svg{width:17px;height:17px}
 }
+
+/* ===== 수정 (2027-01-01 밤 2차) ===== */
+/* 3) 간단 스펙 내용: 아이콘 옆 남은 공간의 가운데 */
+.pd-hl .hl-v{align-items:center;text-align:center}.pd-hl b{text-align:center}
+/* 4) 사양 표: 항목·내용 같은 크기, 점·강조 없음 */
+.pd-spec .pd-sheet dt::before{display:none}
+.pd-spec .pd-sheet dt,.pd-spec .pd-sheet dd{font-size:14px;font-weight:400;color:#3a3a3c}
+/* 7) 제품 사양 제목을 그림 상자 안으로 */
+.pd-specbox{background:#f5f5f7;border-radius:var(--rd);overflow:hidden}
+.pd-specbox .pd-sh{margin:0!important;padding:22px 26px 0}
+.pd-specbox .dfig{border-radius:0}
+/* 6) 제품 정보 사진 넘기기: 애플식 점 (웹은 제목 오른쪽, 모바일은 아래) */
+.pd-gal-in{position:relative}
+.pd-dots{position:absolute;top:2px;right:0;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:#ececf0}
+.pd-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:#a9a9ae;cursor:pointer;transition:width .3s,background .3s}
+.pd-dots button[aria-selected=true]{width:28px;background:#1d1d1f}
+@container site (max-width:760px){
+  /* 1) 링크 복사: 제품 사진 오른쪽 위 */
+  .pd-info{position:static}.pd-info .pd-cp{top:12px;right:12px}.pd-info h1{padding-right:0}
+  /* 5) 모바일 글씨는 4가지 크기만: 23 / 14 / 12 / 10 */
+  .pd-back{font-size:14px}
+  .pd h1{font-size:23px}
+  .pd-en{font-size:12px}
+  .pd-info .pd-desc{font-size:14px}
+  .pd-cp{font-size:12px;padding:7px 12px}
+  .pd-tag b{font-size:12px}.pd-tag small{font-size:10px}
+  .pd-hl span{font-size:10px}.pd-hl b{font-size:12px;white-space:nowrap}.pd-hl div{flex:0 0 42%}
+  .pd-gh h2,.pd-sh h2{font-size:23px}.pd-gh h2 small,.pd-sh h2 small{font-size:12px}
+  .pd-gh h2 .pd-vlink{font-size:12px}
+  .pd-card figcaption{font-size:14px}
+  .pd-spec .pd-sheet dt,.pd-spec .pd-sheet dd{font-size:12px}
+  .pd-qna .qa>button{font-size:14px}.pd-qna .qa .ans p{font-size:12px}
+  .pd-notice p{font-size:10px}
+  .pd-ex,.pd-pre{font-size:12px}
+  .pd-specbox .pd-sh{padding:16px 16px 0}
+  .pd-dots{position:static;width:max-content;margin:16px auto 0;gap:8px;padding:9px 14px}
+  .pd-dots button{width:7px;height:7px}.pd-dots button[aria-selected=true]{width:24px}
+}
 </style>
 <main id="product" aria-live="polite">
   <div class="pd">
@@ -1221,8 +1259,9 @@ function renderProduct(k){
   let df=p.dimfig&&(p.dimfig.front||p.dimfig.side)?p.dimfig:null;
   const dfDemo=!df&&DEMO0;if(dfDemo)df={front:'img/demo/dim-front.jpg',side:'img/demo/dim-side.jpg',w:'1000',d:'900',h:'1250',bg:'#f5f5f7'};
   const dims=df?'':sz(p.dims);
-  const spec=df||dims||sheet.length||DEMO?`<section class="pd-sec"><div class="pd-sh"><h2>제품 사양<small>Specification</small></h2></div><div class="pd-spec">
-      ${df?(dfDemo?ex0('예시 · 관리자 페이지 ③에서 정면·측면 사진과 치수(mm)를 넣으면 이렇게 나와요'):'')+dimFig(df,p.name)
+  const SH=`<div class="pd-sh"><h2>제품 사양<small>Specification</small></h2></div>`;
+  const spec=df||dims||sheet.length||DEMO?`<section class="pd-sec">${df?'':SH}<div class="pd-spec">
+      ${df?(dfDemo?ex0('예시 · 관리자 페이지 ③에서 정면·측면 사진과 치수(mm)를 넣으면 이렇게 나와요'):'')+`<div class="pd-specbox">${SH}${dimFig(df,p.name)}</div>`
         :dims?`<figure class="pd-dimg"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"></figure>`:''}
       ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
     </div></section>`:'';
@@ -1297,15 +1336,18 @@ function dimFit(){const st=document.querySelector('#pdBody .dfig-st');if(!st)ret
 /* 제품 정보: 맨 앞 유튜브 영상 카드 + 사진 카드들 (옆으로 넘기기) */
 function galHtml(gal,vlink,galDemo,p){
   const n=gal.length;
-  return n||vlink?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><div class="pd-ght"><h2>제품 정보<small>Product details</small>${vlink||''}</h2></div>${n>1?`<div class="pd-nav"><button type="button" id="pdPrev" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="pdNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}${galDemo?'<em class="pd-ex dk">예시 · 관리자 페이지 \'제품 정보\'에 사진·제목·설명을 넣으면 이렇게 보여요</em>':''}</div>
-      ${n?`<div class="pd-track" id="pdTrack">${gal.map((x,i)=>`<figure class="pd-card">${x.img==='demo'?`<div class="pd-cimg pdg-ph">사진 ${i+1}</div>`:`<div class="pd-cimg"><img src="${x.img}" alt="${esc(x.title||p.name+' 사진 '+(i+1))}" ${i<2?'decoding="async"':'loading="lazy" decoding="async"'}></div>`}${x.title||x.text?`<figcaption><b>${esc(x.title)}</b>${x.title&&x.text?' ':''}${esc(x.text)}</figcaption>`:''}</figure>`).join('')}</div>`:''}
+  return n||vlink?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><div class="pd-ght"><h2>제품 정보<small>Product details</small>${vlink||''}</h2></div>${galDemo?'<em class="pd-ex dk">예시 · 관리자 페이지 \'제품 정보\'에 사진·제목·설명을 넣으면 이렇게 보여요</em>':''}</div>
+      ${n?`<div class="pd-track" id="pdTrack">${gal.map((x,i)=>`<figure class="pd-card">${x.img==='demo'?`<div class="pd-cimg pdg-ph">사진 ${i+1}</div>`:`<div class="pd-cimg"><img src="${x.img}" alt="${esc(x.title||p.name+' 사진 '+(i+1))}" ${i<2?'decoding="async"':'loading="lazy" decoding="async"'}></div>`}${x.title||x.text?`<figcaption><b>${esc(x.title)}</b>${x.title&&x.text?' ':''}${esc(x.text)}</figcaption>`:''}</figure>`).join('')}</div>${n>1?`<div class="pd-dots" id="pdDots" role="tablist" aria-label="사진 넘기기">${gal.map((_,i)=>`<button type="button" role="tab" aria-label="${i+1}번째 사진"${i?'':' aria-selected="true"'}></button>`).join('')}</div>`:''}`:''}
       </div></section>`:'';
 }
 /* 갤러리 화살표 */
-function galNav(){const t=$('pdTrack'),pv=$('pdPrev'),nx=$('pdNext');if(!t||!pv)return;
-  const step=()=>{const c=t.querySelector('.pd-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||'20'):t.clientWidth*.8};
-  const upd=()=>{pv.disabled=t.scrollLeft<4;nx.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};
-  pv.onclick=()=>t.scrollBy({left:-step(),behavior:'smooth'});nx.onclick=()=>t.scrollBy({left:step(),behavior:'smooth'});
+function galNav(){const t=$('pdTrack'),dots=$('pdDots');if(!t||!dots)return;
+  const bs=[...dots.children],cards=[...t.querySelectorAll('.pd-card')];
+  const go=k=>{const c=cards[k];if(c)t.scrollTo({left:c.offsetLeft-t.offsetLeft,behavior:'smooth'})};
+  bs.forEach((b,k)=>b.onclick=()=>go(k));
+  const upd=()=>{let k=0,best=1e9;cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft-t.offsetLeft-t.scrollLeft);if(d<best){best=d;k=i}});
+    if(t.scrollLeft+t.clientWidth>=t.scrollWidth-4)k=cards.length-1;
+    bs.forEach((b,i)=>b.setAttribute('aria-selected',i===k?'true':'false'))};
   t.addEventListener('scroll',upd,{passive:true});upd()}
 /* 제품 설명: 넓은 화면은 사진 높이까지, 모바일은 3줄까지 보여 주고 ∨ 버튼으로 펼치기 */
 function descFold(){const d=$('pdDesc'),b=$('pdMore');if(!d||!b)return;
