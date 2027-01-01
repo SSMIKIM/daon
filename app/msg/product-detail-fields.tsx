@@ -38,7 +38,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   )
 }
 
-export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatch<React.SetStateAction<ProductInput>> }) {
+export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: React.Dispatch<React.SetStateAction<ProductInput>>; tplLabels?: DimLay }) {
   const [msg, setMsg] = useState("")
   const sheet = d.sheet || []
   const details = d.details || []
@@ -227,7 +227,7 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
               <p className="text-xs text-neutral-400">미리보기 (홈페이지에 이렇게 나와요) · <b className="text-neutral-300">사진·글자를 끌어서 옮기고, 사진 오른쪽 아래 모서리를 끌어서 크기를 바꿀 수 있어요</b></p>
               {df.lay && <button type="button" onClick={() => setD((x) => { const n = { ...(x.dimfig || {}) }; delete n.lay; return { ...x, dimfig: n } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">자동 배치로 되돌리기</button>}
             </div>
-            <DimEditor f={df} onLay={(lay) => setDf({ lay })} />
+            <DimEditor f={df} onLay={(lay) => setDf({ lay })} tplLabels={tplLabels} />
           </>
         )}
       </Section>
@@ -300,7 +300,7 @@ function defaultLay(rF?: number, rS?: number): DimLay {
 const r2 = (v: number) => Math.round(v * 100) / 100
 
 /** 외형 치수 그림 편집기: 포토샵처럼 끌어서 옮기기·모서리로 크기 바꾸기 (비율 고정). 화살표·숫자는 자동 */
-function DimEditor({ f, onLay }: { f: DimFig; onLay: (l: DimLay) => void }) {
+function DimEditor({ f, onLay, tplLabels }: { f: DimFig; onLay: (l: DimLay) => void; tplLabels?: DimLay }) {
   const box = useRef<HTMLDivElement>(null)
   const [ratio, setRatio] = useState<{ front?: number; side?: number }>({})
   const [sel, setSel] = useState<string>("")
@@ -309,6 +309,16 @@ function DimEditor({ f, onLay }: { f: DimFig; onLay: (l: DimLay) => void }) {
   const ready = (!f.front || ratio.front) && (!f.side || ratio.side)
   const lay: DimLay = f.lay && (f.lay.front || f.lay.side) ? f.lay : ready ? defaultLay(f.front ? ratio.front : undefined, f.side ? ratio.side : undefined) : {}
   const drag = useRef<{ kind: string; sx: number; sy: number; start: DimLay } | null>(null)
+  // 배치가 없는 제품: 사진 비율을 알게 되면 기본 틀(DA-3020SCFS)의 정면·측면 글씨 위치를 한 번 넣어 줌
+  const tplDone = useRef(false)
+  useEffect(() => {
+    if (tplDone.current || !tplLabels || !ready || (f.lay && (f.lay.front || f.lay.side))) return
+    tplDone.current = true
+    const l: DimLay = { ...lay }
+    if (f.front && tplLabels.fl) l.fl = { ...tplLabels.fl }
+    if (f.side && tplLabels.sl) l.sl = { ...tplLabels.sl }
+    if (l.fl !== lay.fl || l.sl !== lay.sl) onLay(l)
+  }, [tplLabels, ready, f.lay, f.front, f.side]) // eslint-disable-line react-hooks/exhaustive-deps
   // 사진 비율(가로/세로) 알아내기
   useEffect(() => {
     let live = true

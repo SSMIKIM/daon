@@ -4,6 +4,7 @@ import { No, Pager, usePaged } from "./pager"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   type DbProduct,
+  type DimLay,
   type ProductInput,
   createProduct,
   deleteProduct,
@@ -40,6 +41,8 @@ const SUB_CATEGORIES: Record<string, string[]> = {
   "컴퓨터 자수기": ["싱글 헤드", "멀티 헤드", "추가장치"],
 }
 
+/** 다른 제품의 상세 내용 기본 틀로 쓰는 제품 */
+const TPL_MODEL = "DA-3020SCFS"
 const EMPTY: ProductInput = { cat1: CATEGORIES[0], cat2: "", name: "", model: "", description: "", img: "", link: "", youtube: "", sort_order: 0, specs: [], details: [], dims: "", sheet: [], preparing: true, name_en: "", highlights: [], gallery: [], dimfig: {}, yt_title: "", yt_text: "" }
 
 export default function AdminPage() {
@@ -164,6 +167,22 @@ function Manager({ onLogout }: { onLogout: () => void }) {
   const [cat, setCat] = useState(CATEGORIES[0])
   const [sub, setSub] = useState<string>("")
   const [editing, setEditing] = useState<{ id: number | null; data: ProductInput } | null>(null)
+  // 기본 틀: DA-3020SCFS의 ① 간단 스펙, ② 맨 앞 카드, ③ 안내 문구·정면/측면 글씨 위치, ④ 사양 표
+  const tpl = items.find((x) => (x.model || "").trim().toUpperCase() === TPL_MODEL)
+  const withTpl = (id: number | null, data: ProductInput): ProductInput => {
+    if (!tpl || tpl.id === id) return data
+    const df = { ...(data.dimfig || {}) }
+    if (!df.note && tpl.dimfig?.note) df.note = tpl.dimfig.note
+    return {
+      ...data,
+      highlights: data.highlights?.length ? data.highlights : (tpl.highlights || []).map((x) => ({ ...x })),
+      yt_title: data.yt_title || tpl.yt_title || "",
+      yt_text: data.yt_text || tpl.yt_text || "",
+      sheet: data.sheet?.length ? data.sheet : (tpl.sheet || []).map((x) => ({ ...x })),
+      dimfig: df,
+    }
+  }
+  const tplLabels = tpl?.dimfig?.lay && (tpl.dimfig.lay.fl || tpl.dimfig.lay.sl) ? { fl: tpl.dimfig.lay.fl, sl: tpl.dimfig.lay.sl } : undefined
   const [toast, setToast] = useState("")
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2500) }
 
@@ -199,7 +218,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
   }
   const openNew = () => {
     const last = list[list.length - 1]
-    setEditing({ id: null, data: { ...EMPTY, cat1: cat, cat2: sub || subs[0] || "", sort_order: last ? last.sort_order : Math.max(0, ...items.map((x) => x.sort_order)) } })
+    setEditing({ id: null, data: withTpl(null, { ...EMPTY, cat1: cat, cat2: sub || subs[0] || "", sort_order: last ? last.sort_order : Math.max(0, ...items.map((x) => x.sort_order)) }) })
   }
   const save = async (id: number | null, data: ProductInput) => {
     const hlN = (data.highlights || []).length
@@ -282,7 +301,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
               <input type="checkbox" className="accent-amber-400" checked={p.preparing !== false} onChange={(e) => togglePrep(p, e.target.checked)} />
               {p.preparing !== false ? "비공개" : "공개"}
             </label>
-            <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false, name_en: p.name_en || "", highlights: p.highlights || [], gallery: p.gallery || [], dimfig: p.dimfig || {}, yt_title: p.yt_title || "", yt_text: p.yt_text || "" } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
+            <button onClick={() => setEditing({ id: p.id, data: withTpl(p.id, { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false, name_en: p.name_en || "", highlights: p.highlights || [], gallery: p.gallery || [], dimfig: p.dimfig || {}, yt_title: p.yt_title || "", yt_text: p.yt_text || "" }) })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(p)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
           </li>
         ) })}
@@ -290,14 +309,14 @@ function Manager({ onLogout }: { onLogout: () => void }) {
       </ul>
       <Pager page={pg.page} pages={pg.pages} onPage={pg.setPage} />
 
-      {editing && <Editor initial={editing.data} isNew={editing.id === null} onCancel={() => setEditing(null)} onSave={(d) => save(editing.id, d).catch(fail)} />}
+      {editing && <Editor initial={editing.data} isNew={editing.id === null} tplLabels={editing.id === tpl?.id ? undefined : tplLabels} usesTpl={!!tpl && editing.id !== tpl.id} onCancel={() => setEditing(null)} onSave={(d) => save(editing.id, d).catch(fail)} />}
       {toast && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black shadow-xl">{toast}</div>}
     </>
   )
 }
 
 /* ───────── 추가·수정 창 ───────── */
-function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; isNew: boolean; onCancel: () => void; onSave: (d: ProductInput) => Promise<void> }) {
+function Editor({ initial, isNew, onCancel, onSave, tplLabels, usesTpl }: { initial: ProductInput; isNew: boolean; onCancel: () => void; onSave: (d: ProductInput) => Promise<void>; tplLabels?: DimLay; usesTpl?: boolean }) {
   const [d, setD] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [upMsg, setUpMsg] = useState("")
@@ -379,7 +398,8 @@ function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; i
         {yid && <img src={`https://i.ytimg.com/vi/${yid}/mqdefault.jpg`} alt="영상 미리보기" className="mt-2 w-40 rounded-lg" />}
         {d.youtube.trim() && !yid && <p className="mt-1 text-xs text-red-400">유튜브 주소 형식이 아니에요</p>}
 
-        <DetailFields d={d} setD={setD} />
+        {usesTpl && <p className="mt-6 rounded-lg bg-[#1d2633] px-3 py-2 text-xs text-[#9cc0ee]">비어 있던 ① 간단 스펙 · ② 맨 앞 카드 · ③ 안내 문구와 정면/측면 글씨 위치 · ④ 사양 표는 {TPL_MODEL} 내용으로 먼저 채워 뒀어요. 이 제품에 맞게 고쳐서 저장하세요.</p>}
+        <DetailFields d={d} setD={setD} tplLabels={tplLabels} />
 
         <div className="sticky bottom-0 -mx-6 -mb-6 mt-6 flex justify-end gap-2 border-t border-[#2a2a2a] bg-[#1e1e1e] px-6 py-4">
           <button type="button" onClick={onCancel} className="rounded-lg bg-[#2a2a2a] px-4 py-2 text-sm hover:bg-[#333]">취소</button>
