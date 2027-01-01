@@ -1541,12 +1541,15 @@ function galHtml(gal,vlink,galDemo,p){
 }
 /* 간단 스펙 넘기기: 한 화면에 안 들어가면 아래에 점 표시 (한 화면씩 넘김) */
 function hlNav(){const t=$('pdHl'),dw=$('pdHlDots');if(!t||!dw)return;
-  const build=()=>{const pages=Math.max(1,Math.round(t.scrollWidth/t.clientWidth+.45)-0);const n=t.scrollWidth>t.clientWidth+4?Math.ceil((t.scrollWidth-4)/t.clientWidth):1;
-    dw.hidden=n<2;dw.innerHTML=n<2?'':Array.from({length:n},(_,i)=>`<button type="button" role="tab" aria-label="${i+1}번째"></button>`).join('');
-    [...dw.children].forEach((b,i)=>b.onclick=()=>t.scrollTo({left:Math.min(i*t.clientWidth,t.scrollWidth-t.clientWidth),behavior:'smooth'}));upd()};
-  const pv=$('pdHlPrev'),nx=$('pdHlNext');if(pv){pv.onclick=()=>t.scrollBy({left:-t.clientWidth,behavior:'smooth'});nx.onclick=()=>t.scrollBy({left:t.clientWidth,behavior:'smooth'})}
+  /* 한 품목씩 넘기기: 칸 하나의 폭만큼 이동, 점은 멈출 수 있는 자리 수만큼 */
+  const cw=()=>{const c=t.querySelector('div');return c?c.getBoundingClientRect().width:t.clientWidth};
+  const pv=$('pdHlPrev'),nx=$('pdHlNext');
+  if(pv){pv.onclick=()=>t.scrollBy({left:-cw(),behavior:'smooth'});nx.onclick=()=>t.scrollBy({left:cw(),behavior:'smooth'})}
   const arr=()=>{if(!pv)return;pv.classList.toggle('off',t.scrollLeft<4);nx.classList.toggle('off',t.scrollLeft+t.clientWidth>=t.scrollWidth-4)};
-  const upd=()=>{arr();const bs=[...dw.children];if(!bs.length)return;let k=Math.round(t.scrollLeft/t.clientWidth);if(t.scrollLeft+t.clientWidth>=t.scrollWidth-4)k=bs.length-1;bs.forEach((b,i)=>b.setAttribute('aria-selected',i===k?'true':'false'))};
+  const upd=()=>{arr();const bs=[...dw.children];if(!bs.length)return;let k=Math.round(t.scrollLeft/cw());if(t.scrollLeft+t.clientWidth>=t.scrollWidth-4)k=bs.length-1;bs.forEach((b,i)=>b.setAttribute('aria-selected',i===k?'true':'false'))};
+  const build=()=>{const over=t.scrollWidth-t.clientWidth;const n=over>4?Math.round(over/cw())+1:1;
+    dw.hidden=n<2;dw.innerHTML=n<2?'':Array.from({length:n},(_,i)=>`<button type="button" role="tab" aria-label="${i+1}번째"></button>`).join('');
+    [...dw.children].forEach((b,i)=>b.onclick=()=>t.scrollTo({left:Math.min(i*cw(),t.scrollWidth-t.clientWidth),behavior:'smooth'}));upd()};
   t.addEventListener('scroll',upd,{passive:true});addEventListener('resize',build);build();setTimeout(build,400)}
 /* 갤러리 화살표 */
 function galNav(){const t=$('pdTrack'),dots=$('pdDots');if(!t||!dots)return;
