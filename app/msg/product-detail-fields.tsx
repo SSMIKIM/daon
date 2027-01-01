@@ -1,8 +1,8 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
-import { type DimFig, type GalleryItem, type ProductInput, type SheetRow, uploadImage } from "@/lib/supabase"
+import { useEffect, useRef, useState } from "react"
+import { type DimBox, type DimFig, type DimLay, type GalleryItem, type ProductInput, type SheetRow, uploadImage } from "@/lib/supabase"
 import { shrink, trimToObject } from "@/lib/image"
 
 /* 제품 상세 페이지에 나오는 칸들 (관리자 제품 수정 창 아래쪽) */
@@ -197,8 +197,11 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
         </label>
         {(df.front || df.side) && (
           <>
-            <p className="mt-4 text-xs text-neutral-400">미리보기 (홈페이지에 이렇게 나와요)</p>
-            <DimPreview f={df} />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-neutral-400">미리보기 (홈페이지에 이렇게 나와요) · <b className="text-neutral-300">사진·글자를 끌어서 옮기고, 사진 오른쪽 아래 모서리를 끌어서 크기를 바꿀 수 있어요</b></p>
+              {df.lay && <button type="button" onClick={() => setD((x) => { const n = { ...(x.dimfig || {}) }; delete n.lay; return { ...x, dimfig: n } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">자동 배치로 되돌리기</button>}
+            </div>
+            <DimEditor f={df} onLay={(lay) => setDf({ lay })} />
           </>
         )}
       </Section>
@@ -249,7 +252,113 @@ const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 
 .dfig-vl i::before{top:0;border-bottom:7px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:7px solid #3a3a3c}
 .dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
 .dfig figcaption{margin-top:2.6cqi;padding:0 2.8cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
+.dfig-ab{position:relative;height:50cqi}
+.dfig-ab::before{content:"";position:absolute;left:50%;top:16%;bottom:14%;border-left:1px solid #dcdfe5}
+.dfig-ab img{position:absolute;display:block;object-fit:contain;mix-blend-mode:multiply}
+.dfig-ab .dfig-hl{position:absolute;margin:0}
+.dfig-ab .dfig-vl{position:absolute;margin:0;bottom:auto;width:max(16px,3.6cqi)}
+.dfig-ab em{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-style:normal;font-size:max(10px,1.45cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em;line-height:1.2}
 `
+
+/* 자동 배치: 두 사진 같은 높이, 반으로 나눈 칸 가운데 (홈페이지 자동 배치와 비슷하게) */
+function defaultLay(rF?: number, rS?: number): DimLay {
+  const H = 50, line = 5.5, gap = 1.5
+  const h = Math.min(H - 4 - 3.5 - line - gap, rF ? 44 / rF : Infinity, rS ? 30 / rS : Infinity)
+  const y = H - line - gap - h
+  const lay: DimLay = {}
+  if (rF) { const w = h * rF; lay.front = { x: 25 - w / 2, y, w, h }; lay.fl = { x: 25, y: y - 2.4 } }
+  if (rS) { const w = h * rS; lay.side = { x: 75 - w / 2, y, w, h }; lay.sl = { x: 75, y: y - 2.4 } }
+  return lay
+}
+const r2 = (v: number) => Math.round(v * 100) / 100
+
+/** 외형 치수 그림 편집기: 포토샵처럼 끌어서 옮기기·모서리로 크기 바꾸기 (비율 고정). 화살표·숫자는 자동 */
+function DimEditor({ f, onLay }: { f: DimFig; onLay: (l: DimLay) => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [ratio, setRatio] = useState<{ front?: number; side?: number }>({})
+  const [sel, setSel] = useState<string>("")
+  const ready = (!f.front || ratio.front) && (!f.side || ratio.side)
+  const lay: DimLay = f.lay && (f.lay.front || f.lay.side) ? f.lay : ready ? defaultLay(f.front ? ratio.front : undefined, f.side ? ratio.side : undefined) : {}
+  const drag = useRef<{ kind: string; sx: number; sy: number; start: DimLay } | null>(null)
+  // 사진 비율(가로/세로) 알아내기
+  useEffect(() => {
+    let live = true
+    for (const k of ["front", "side"] as const) {
+      const src = f[k]
+      if (!src) continue
+      const i = new Image()
+      i.onload = () => { if (live && i.naturalHeight) setRatio((r) => ({ ...r, [k]: i.naturalWidth / i.naturalHeight })) }
+      i.src = src
+    }
+    return () => { live = false }
+  }, [f.front, f.side])
+
+  const unit = () => (box.current?.clientWidth || 100) / 100
+  const begin = (kind: string) => (e: React.PointerEvent) => {
+    e.preventDefault(); e.stopPropagation()
+    ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+    drag.current = { kind, sx: e.clientX, sy: e.clientY, start: JSON.parse(JSON.stringify(lay)) }
+    setSel(kind.replace(/-size$/, ""))
+  }
+  const move = (e: React.PointerEvent) => {
+    const g = drag.current
+    if (!g) return
+    const dx = (e.clientX - g.sx) / unit(), dy = (e.clientY - g.sy) / unit()
+    const n: DimLay = JSON.parse(JSON.stringify(g.start))
+    const clampBox = (b: DimBox) => ({ x: r2(Math.min(100 - b.w, Math.max(0, b.x))), y: r2(Math.min(50 - b.h, Math.max(0, b.y))), w: r2(b.w), h: r2(b.h) })
+    if (g.kind === "front" || g.kind === "side") {
+      const b = n[g.kind]!
+      n[g.kind] = clampBox({ ...b, x: b.x + dx, y: b.y + dy })
+    } else if (g.kind === "front-size" || g.kind === "side-size") {
+      const k = g.kind === "front-size" ? "front" : "side"
+      const b = n[k]!, r = b.w / b.h
+      const w = Math.max(6, Math.min(100 - b.x, b.w + dx))
+      const h = Math.min(50 - b.y, w / r)
+      n[k] = clampBox({ ...b, w: h * r, h })
+    } else if (g.kind === "fl" || g.kind === "sl") {
+      const l = n[g.kind]!
+      n[g.kind] = { x: r2(Math.min(98, Math.max(2, l.x + dx))), y: r2(Math.min(49, Math.max(1, l.y + dy))) }
+    }
+    onLay(n)
+  }
+  const end = () => { drag.current = null }
+  const u = (v: number) => `${v}cqi`
+  const photo = (k: "front" | "side", src?: string) => {
+    const b = lay[k]
+    if (!src || !b) return null
+    const on = sel === k
+    return (
+      <div key={k} onPointerDown={begin(k)} className={`absolute cursor-move touch-none ${on ? "outline outline-2 outline-[#396fb7]" : "hover:outline hover:outline-1 hover:outline-[#396fb7]/60"}`}
+        style={{ left: u(b.x), top: u(b.y), width: u(b.w), height: u(b.h) }}>
+        <img src={src} alt="" draggable={false} className="pointer-events-none h-full w-full select-none object-contain" style={{ mixBlendMode: "multiply" }} />
+        <span onPointerDown={begin(`${k}-size`)} title="끌어서 크기 바꾸기" className="absolute -bottom-1.5 -right-1.5 h-3.5 w-3.5 cursor-nwse-resize rounded-sm border-2 border-white bg-[#396fb7] shadow" />
+      </div>
+    )
+  }
+  const label = (k: "fl" | "sl", t: string) => {
+    const l = lay[k]
+    if (!l) return null
+    return (
+      <em key={k} onPointerDown={begin(k)} className={`cursor-move touch-none select-none rounded px-1 ${sel === k ? "outline outline-2 outline-[#396fb7]" : "hover:outline hover:outline-1 hover:outline-[#396fb7]/60"}`}
+        style={{ left: u(l.x), top: u(l.y) }}>&lt;{t}&gt;</em>
+    )
+  }
+  const hx = (b?: DimBox, v?: string) => b ? <div className="dfig-hl pointer-events-none" style={{ left: u(b.x), top: `calc(${u(b.y + b.h)} + .6cqi)`, width: u(b.w) }}><i /><span>{v}</span></div> : null
+  const vx = (b?: DimBox, v?: string) => b ? <div className="dfig-vl pointer-events-none" style={{ left: `calc(${u(b.x + b.w)} + .6cqi)`, top: u(b.y), height: u(b.h) }}><i /><span>{v}</span></div> : null
+
+  return (
+    <div className="mt-2 max-w-2xl">
+      <style>{DIM_CSS}</style>
+      <figure className="dfig">
+        <div ref={box} className="dfig-ab select-none" onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerDown={() => setSel("")}>
+          {f.front && <>{photo("front", f.front)}{hx(lay.front, f.w)}{label("fl", "정면")}</>}
+          {f.side && <>{photo("side", f.side)}{hx(lay.side, f.d)}{vx(lay.side, f.h)}{label("sl", "측면")}</>}
+        </div>
+        <figcaption>{f.note || DIM_NOTE}</figcaption>
+      </figure>
+    </div>
+  )
+}
 
 /** 외형 치수 그림 미리보기 (홈페이지와 같은 모양) */
 function DimPreview({ f }: { f: DimFig }) {

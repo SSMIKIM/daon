@@ -209,7 +209,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
       gallery: (data.gallery || []).map((x) => ({ img: x.img, title: x.title.trim(), text: x.text.trim() })).filter((x) => x.img),
       yt_title: (data.yt_title || "").trim(),
       yt_text: (data.yt_text || "").trim(),
-      dimfig: Object.fromEntries(Object.entries(data.dimfig || {}).map(([k, v]) => [k, String(v ?? "").trim()]).filter(([, v]) => v)) }
+      dimfig: Object.fromEntries(Object.entries(data.dimfig || {}).map(([k, v]) => [k, typeof v === "object" ? v : String(v ?? "").trim()]).filter(([, v]) => v)) }
     if (id === null) {
       // 같은 분류의 마지막 제품 바로 뒤에 넣고, 뒤 순서는 한 칸씩 밀기
       const after = clean.sort_order
