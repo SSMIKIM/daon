@@ -1055,11 +1055,11 @@ function renderProduct(k){
      공개 제품: 간단 스펙·제품 정보·외형 치수·사양 표까지 전부 (넣은 것만)
      미리보기 주소·관리자 기기에서는 비공개 제품도 전부 보여 주고 노란 안내를 띄움 */
   let ADMIN0=false;try{ADMIN0=localStorage.getItem('daon_admin')==='1'}catch(_){}
-  const MORE=!p.preparing||DEMO0||ADMIN0;
+  const MORE=!p.preparing;
   const DEMO=DEMO0;
   /* 준비중인 제품: 손님에게는 '준비중' 안내만. 미리보기 주소나 관리자 기기에서는 전체 화면 + 노란 안내 */
   const soon=false;
-  const pre=p.preparing&&MORE?`<div class="pd-pre">🔒 비공개 제품이에요 · 손님에게는 사진·제품명·설명·유튜브만 보여요. 관리자 페이지에서 '비공개' 체크를 풀면 아래 내용까지 전부 공개돼요.</div>`:'';
+  const pre=p.preparing&&(DEMO0||ADMIN0)?`<div class="pd-pre">🔒 비공개 제품이에요 · 손님에게도 지금 이 화면(사진·제품명·설명·영상)만 보여요. 관리자 페이지에서 '비공개' 체크를 풀면 나머지 내용까지 전부 공개돼요.</div>`:'';
   const ex=t=>DEMO?`<span class="pd-ex">${t}</span>`:'';
   const ex0=t=>`<span class="pd-ex">${t}</span>`;
   const sz=u=>{const m=String(u||'').match(/^(.*?)(?:#w=(\d+))?$/);return safeImg(m?m[1]:'')};
@@ -1098,7 +1098,7 @@ function renderProduct(k){
         :dims?`<figure class="pd-dimg"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"></figure>`:''}
       ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
     </div></section>`:'';
-  $('pdBody').innerHTML=(MORE?pre+head+gals+spec:top+galHtml([],vcard,false,p))+PD_NOTICE;
+  $('pdBody').innerHTML=MORE?pre+head+gals+spec+PD_NOTICE:pre+top+galHtml([],vcard,false,p);
   descFold();galNav();dimFit();dev.scrollTo({top:0,behavior:'instant'});
 }
 /* 간단 스펙 아이콘: 항목 이름에 맞는 그림 (없으면 기본 그림) */
