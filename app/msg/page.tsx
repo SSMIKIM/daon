@@ -388,6 +388,24 @@ function Editor({ initial, isNew, onCancel, onSave, tplLabels, usesTpl }: { init
             {upMsg && <p className="mt-1 text-xs text-amber-300">{upMsg}</p>}
           </div>
         </div>
+        {d.img && (() => {
+          const pic = Math.min(150, Math.max(40, Number(d.dimfig?.pic) || 100))
+          const setPic = (v: number) => setD((x) => ({ ...x, dimfig: { ...(x.dimfig || {}), pic: String(v) } }))
+          return (
+            <div className="mt-3 rounded-lg bg-[#232323] p-3">
+              <div className="flex items-center gap-3 text-xs text-neutral-400">
+                <span className="shrink-0">상세 페이지 첫 사진 크기</span>
+                <input type="range" min={40} max={150} step={5} value={pic} onChange={(e) => setPic(Number(e.target.value))} className="flex-1 accent-[#396fb7]" />
+                <b className="w-11 text-right text-neutral-200">{pic}%</b>
+                {pic !== 100 && <button type="button" onClick={() => setPic(100)} className="rounded bg-[#2a2a2a] px-2 py-1 hover:bg-[#333]">기본</button>}
+              </div>
+              {/* 홈페이지 상세 페이지의 사진 칸과 같은 모양 */}
+              <div className="mt-2 flex aspect-[4/3] w-64 items-center justify-center overflow-hidden rounded-xl bg-[#f3f5f8]">
+                <img src={d.img} alt="" className="h-full w-full object-contain mix-blend-multiply" style={{ padding: "9% 7% 6%", transform: `scale(${pic / 100})` }} />
+              </div>
+            </div>
+          )
+        })()}
 
         <label className="mt-3 block text-xs text-neutral-400">스마트스토어 링크 <span className="text-neutral-500">(일반 재봉기는 누르면 이 링크로 이동 · 상세 페이지에는 안 나와요)</span>
           <input type="url" placeholder="https://" value={d.link} onChange={(e) => set("link", e.target.value)} className={field} />
