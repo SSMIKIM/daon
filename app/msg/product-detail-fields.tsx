@@ -242,14 +242,14 @@ const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 
 .dfig-c.side{margin:0 max(34px,7cqi)}
 .dfig-im img{display:block;height:28cqi;width:auto;max-width:36cqi;object-fit:contain;mix-blend-mode:multiply}
 .dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi}
-.dfig-hl i{position:absolute;left:0;right:0;bottom:max(5px,1.3cqi);height:0;border-top:.8px solid #3a3a3c}
-.dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.5px solid transparent;border-bottom:2.5px solid transparent}
-.dfig-hl i::before{left:0;border-right:7px solid #3a3a3c}.dfig-hl i::after{right:0;border-left:7px solid #3a3a3c}
-.dfig .dfig-hl span{position:absolute;left:50%;bottom:calc(max(5px,1.3cqi) + 2px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
+.dfig-hl i{position:absolute;left:0;right:0;top:max(4px,1cqi);height:0;border-top:.8px solid #3a3a3c}
+.dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.6px solid transparent;border-bottom:2.6px solid transparent}
+.dfig-hl i::before{left:0;border-right:5px solid #3a3a3c}.dfig-hl i::after{right:0;border-left:5px solid #3a3a3c}
+.dfig .dfig-hl span{position:absolute;left:50%;top:calc(max(4px,1cqi) + 4px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
 .dfig-vl{position:absolute;top:0;bottom:0;left:100%;width:max(16px,3.6cqi);margin-left:.6cqi;font-size:max(9px,1.15cqi)}
 .dfig-vl i{position:absolute;top:0;bottom:0;right:0;width:0;border-left:.8px solid #3a3a3c}
-.dfig-vl i::before,.dfig-vl i::after{content:"";position:absolute;left:-3px;border-left:2.5px solid transparent;border-right:2.5px solid transparent}
-.dfig-vl i::before{top:0;border-bottom:7px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:7px solid #3a3a3c}
+.dfig-vl i::before,.dfig-vl i::after{content:"";position:absolute;left:-3px;border-left:2.6px solid transparent;border-right:2.6px solid transparent}
+.dfig-vl i::before{top:0;border-bottom:5px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:5px solid #3a3a3c}
 .dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
 .dfig figcaption{margin-top:2.6cqi;padding:0 2.8cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
 .dfig-ab{position:relative;height:50cqi}
@@ -266,8 +266,9 @@ function defaultLay(rF?: number, rS?: number): DimLay {
   const h = Math.min(H - 4 - 3.5 - line - gap, rF ? 44 / rF : Infinity, rS ? 30 / rS : Infinity)
   const y = H - line - gap - h
   const lay: DimLay = {}
-  if (rF) { const w = h * rF; lay.front = { x: 25 - w / 2, y, w, h }; lay.fl = { x: 25, y: y - 2.4 } }
-  if (rS) { const w = h * rS; lay.side = { x: 75 - w / 2, y, w, h }; lay.sl = { x: 75, y: y - 2.4 } }
+  const rb = (b: DimBox) => ({ x: r2(b.x), y: r2(b.y), w: r2(b.w), h: r2(b.h) })
+  if (rF) { const w = h * rF; lay.front = rb({ x: 25 - w / 2, y, w, h }); lay.fl = { x: 25, y: r2(y - 2.4) } }
+  if (rS) { const w = h * rS; lay.side = rb({ x: 75 - w / 2, y, w, h }); lay.sl = { x: 75, y: r2(y - 2.4) } }
   return lay
 }
 const r2 = (v: number) => Math.round(v * 100) / 100
@@ -277,6 +278,8 @@ function DimEditor({ f, onLay }: { f: DimFig; onLay: (l: DimLay) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [ratio, setRatio] = useState<{ front?: number; side?: number }>({})
   const [sel, setSel] = useState<string>("")
+  // 자석 안내선 (일러스트레이터처럼): 다른 사진·글자의 가장자리/가운데에 가까우면 딱 붙고 분홍 선이 보임
+  const [guides, setGuides] = useState<{ v: number[]; h: number[]; eq: boolean }>({ v: [], h: [], eq: false })
   const ready = (!f.front || ratio.front) && (!f.side || ratio.side)
   const lay: DimLay = f.lay && (f.lay.front || f.lay.side) ? f.lay : ready ? defaultLay(f.front ? ratio.front : undefined, f.side ? ratio.side : undefined) : {}
   const drag = useRef<{ kind: string; sx: number; sy: number; start: DimLay } | null>(null)
@@ -305,23 +308,54 @@ function DimEditor({ f, onLay }: { f: DimFig; onLay: (l: DimLay) => void }) {
     if (!g) return
     const dx = (e.clientX - g.sx) / unit(), dy = (e.clientY - g.sy) / unit()
     const n: DimLay = JSON.parse(JSON.stringify(g.start))
+    const T = 0.9 // 이 거리(그림 폭의 0.9%) 안이면 붙음
     const clampBox = (b: DimBox) => ({ x: r2(Math.min(100 - b.w, Math.max(0, b.x))), y: r2(Math.min(50 - b.h, Math.max(0, b.y))), w: r2(b.w), h: r2(b.h) })
+    const self = g.kind.replace(/-size$/, "")
+    // 붙을 기준선 모으기 (자기 자신 빼고)
+    const tx: number[] = [25, 50, 75], ty: number[] = [25]
+    for (const k of ["front", "side"] as const) { const b = n[k]; if (b && k !== self) { tx.push(b.x, b.x + b.w / 2, b.x + b.w); ty.push(b.y, b.y + b.h / 2, b.y + b.h) } }
+    for (const k of ["fl", "sl"] as const) { const l = n[k]; if (l && k !== self) { tx.push(l.x); ty.push(l.y) } }
+    const near = (vals: number[], targets: number[]) => {
+      let best: { d: number; t: number } | null = null
+      for (const v of vals) for (const t of targets) { const d = t - v; if (Math.abs(d) < T && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, t } }
+      return best
+    }
+    const gv: number[] = [], gh: number[] = []
+    let eq = false
     if (g.kind === "front" || g.kind === "side") {
-      const b = n[g.kind]!
-      n[g.kind] = clampBox({ ...b, x: b.x + dx, y: b.y + dy })
+      const b0 = n[g.kind]!
+      let b = { ...b0, x: b0.x + dx, y: b0.y + dy }
+      const sx = near([b.x, b.x + b.w / 2, b.x + b.w], tx), sy = near([b.y, b.y + b.h / 2, b.y + b.h], ty)
+      if (sx) { b.x += sx.d; gv.push(sx.t) }
+      if (sy) { b.y += sy.d; gh.push(sy.t) }
+      b = clampBox(b)
+      n[g.kind] = b
     } else if (g.kind === "front-size" || g.kind === "side-size") {
-      const k = g.kind === "front-size" ? "front" : "side"
+      const k = g.kind === "front-size" ? "front" : "side", other = k === "front" ? n.side : n.front
       const b = n[k]!, r = b.w / b.h
-      const w = Math.max(6, Math.min(100 - b.x, b.w + dx))
-      const h = Math.min(50 - b.y, w / r)
+      let w = Math.max(6, Math.min(100 - b.x, b.w + dx)), h = w / r
+      // 크기 맞추기: 옆 사진과 같은 높이 / 아래·오른쪽 끝을 기준선에
+      const opts: { h: number; d: number; v?: number; hz?: number; eq?: boolean }[] = []
+      if (other) opts.push({ h: other.h, d: Math.abs(other.h - h), eq: true })
+      for (const t of ty) if (t > b.y + 3) opts.push({ h: t - b.y, d: Math.abs(t - b.y - h), hz: t })
+      for (const t of tx) if (t > b.x + 3) opts.push({ h: (t - b.x) / r, d: Math.abs((t - b.x) / r * r - w), v: t })
+      const best = opts.filter((o) => o.d < T).sort((p, q) => p.d - q.d)[0]
+      if (best) { h = best.h; w = h * r; if (best.v !== undefined) gv.push(best.v); if (best.hz !== undefined) gh.push(best.hz); if (best.eq) eq = true }
+      h = Math.min(50 - b.y, h)
       n[k] = clampBox({ ...b, w: h * r, h })
+      if (eq && other) { gh.push(n[k]!.y, n[k]!.y + n[k]!.h) }
     } else if (g.kind === "fl" || g.kind === "sl") {
       const l = n[g.kind]!
-      n[g.kind] = { x: r2(Math.min(98, Math.max(2, l.x + dx))), y: r2(Math.min(49, Math.max(1, l.y + dy))) }
+      let x = l.x + dx, y = l.y + dy
+      const sx = near([x], tx), sy = near([y], ty)
+      if (sx) { x += sx.d; gv.push(sx.t) }
+      if (sy) { y += sy.d; gh.push(sy.t) }
+      n[g.kind] = { x: r2(Math.min(98, Math.max(2, x))), y: r2(Math.min(49, Math.max(1, y))) }
     }
+    setGuides({ v: gv, h: gh, eq })
     onLay(n)
   }
-  const end = () => { drag.current = null }
+  const end = () => { drag.current = null; setGuides({ v: [], h: [], eq: false }) }
   const u = (v: number) => `${v}cqi`
   const photo = (k: "front" | "side", src?: string) => {
     const b = lay[k]
@@ -353,6 +387,10 @@ function DimEditor({ f, onLay }: { f: DimFig; onLay: (l: DimLay) => void }) {
         <div ref={box} className="dfig-ab select-none" onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerDown={() => setSel("")}>
           {f.front && <>{photo("front", f.front)}{hx(lay.front, f.w)}{label("fl", "정면")}</>}
           {f.side && <>{photo("side", f.side)}{hx(lay.side, f.d)}{vx(lay.side, f.h)}{label("sl", "측면")}</>}
+          {/* 자석 안내선 */}
+          {guides.v.map((x, i) => <span key={`v${i}`} className="pointer-events-none absolute top-0 bottom-0 z-10 border-l border-[#ff2d8a]" style={{ left: u(x) }} />)}
+          {guides.h.map((y, i) => <span key={`h${i}`} className="pointer-events-none absolute left-0 right-0 z-10 border-t border-[#ff2d8a]" style={{ top: u(y) }} />)}
+          {guides.eq && <span className="pointer-events-none absolute left-1/2 top-1 z-10 -translate-x-1/2 rounded bg-[#ff2d8a] px-2 py-0.5 text-[11px] font-semibold text-white">옆 사진과 같은 높이</span>}
         </div>
         <figcaption>{f.note || DIM_NOTE}</figcaption>
       </figure>
