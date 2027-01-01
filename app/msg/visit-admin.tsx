@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { rpc } from "@/lib/supabase"
+import { No, Pager, usePaged } from "./pager"
 
 /* ───────── 방문자 통계 (관리자) ───────── */
 interface Stats {
@@ -66,6 +67,7 @@ export function VisitAdmin({ onLogout }: { onLogout: () => void }) {
     } catch {}
   }
 
+  const pgV = usePaged(s?.pages || [], 10, period.label)
   if (err) return <p className="mt-8 rounded-2xl bg-[#1c1c1c] p-8 text-center text-sm text-red-400">{err}</p>
   if (!s) return <p className="mt-8 text-sm text-neutral-400">불러오는 중…</p>
 
@@ -128,24 +130,27 @@ export function VisitAdmin({ onLogout }: { onLogout: () => void }) {
         <table className="mt-3 w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-neutral-500">
+              <th className="w-9 py-2 font-normal" />
               <th className="py-2 font-normal">페이지</th>
               <th className="w-20 py-2 text-right font-normal">본 횟수</th>
               <th className="w-20 py-2 text-right font-normal">방문자</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#262626]">
-            {s.pages.map((p) => (
+            {pgV.items.map((p, j) => (
               <tr key={p.path}>
+                <td className="py-2 pr-2"><No n={pgV.start + j + 1} /></td>
                 <td className="py-2 pr-2">{pageName(p.path)}</td>
                 <td className="py-2 text-right tabular-nums">{n(p.views)}</td>
                 <td className="py-2 text-right tabular-nums text-neutral-400">{n(p.visitors)}명</td>
               </tr>
             ))}
             {s.pages.length === 0 && (
-              <tr><td colSpan={3} className="py-8 text-center text-neutral-500">이 기간에 기록이 없어요</td></tr>
+              <tr><td colSpan={4} className="py-8 text-center text-neutral-500">이 기간에 기록이 없어요</td></tr>
             )}
           </tbody>
         </table>
+        <Pager page={pgV.page} pages={pgV.pages} onPage={pgV.setPage} />
       </div>
 
       {/* 관리자 기기 빼기 */}

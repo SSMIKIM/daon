@@ -1,5 +1,6 @@
 "use client"
 
+import { No, Pager, usePaged } from "./pager"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   type Factory,
@@ -99,14 +100,17 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
     try { await markApplicationDone(a.id); say("처리 완료했어요"); load() } catch (e) { fail(e) }
   }
 
+  const pgApps = usePaged(newApps, 10)
+  const pgF = usePaged(items, 10)
   return (
     <>
       {newApps.length > 0 && (
         <>
           <h2 className="mt-6 text-sm font-semibold text-neutral-300">공장 등록 신청 <span className="text-red-400">{newApps.length}</span> <span className="ml-1 text-xs font-normal text-neutral-500">확인 후 '공장으로 만들기'를 누르면 내용이 채워진 수정 창이 열려요</span></h2>
           <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
-            {newApps.map((a) => (
+            {pgApps.items.map((a, j) => (
               <li key={a.id} className="flex flex-wrap items-start gap-3 p-4">
+                <No n={pgApps.start + j + 1} />
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-semibold">{a.name} <span className="font-normal text-neutral-400">{a.sido} {a.sigungu}</span></p>
                   <p className="mt-0.5 text-xs text-neutral-400">{a.manager} · <a href={`tel:${a.phone}`} className="text-[#6fa0e8]">{a.phone}</a>{a.email ? ` · ${a.email}` : ""} · {a.address} · {new Date(a.created_at).toLocaleString("ko-KR")}</p>
@@ -121,6 +125,7 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
               </li>
             ))}
           </ul>
+          <Pager page={pgApps.page} pages={pgApps.pages} onPage={pgApps.setPage} />
         </>
       )}
       <div className="mt-6 flex items-center justify-between">
@@ -128,8 +133,9 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
         <button onClick={() => setEditing({ id: null, data: EMPTY, c: EMPTY_C })} className="rounded-lg bg-[#396fb7] px-4 py-2 text-sm font-semibold hover:bg-[#2f5f9f]">+ 공장 추가</button>
       </div>
       <ul className="mt-3 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
-        {items.map((f, i) => (
+        {pgF.items.map((f, j) => { const i = pgF.start + j; return (
           <li key={f.id} className="flex items-center gap-3 p-3">
+            <No n={i + 1} />
             <div className="flex flex-col">
               <button aria-label="위로" disabled={i === 0} onClick={() => move(i, -1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▲</button>
               <button aria-label="아래로" disabled={i === items.length - 1} onClick={() => move(i, 1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▼</button>
@@ -142,9 +148,10 @@ export function FactoryAdmin({ onLogout }: { onLogout: () => void }) {
             <button onClick={() => setEditing({ id: f.id, data: { ...f }, c: { ...EMPTY_C, ...(contacts[f.id] || {}) } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(f)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
           </li>
-        ))}
+        ) })}
         {!loading && items.length === 0 && <li className="p-8 text-center text-sm text-neutral-500">등록된 공장이 없어요. 오른쪽 위 ‘+ 공장 추가’를 눌러 주세요.</li>}
       </ul>
+      <Pager page={pgF.page} pages={pgF.pages} onPage={pgF.setPage} />
       {editing && <FactoryEditor initial={editing} onCancel={() => setEditing(null)} onSave={(d, c) => save(editing.id, d, c).catch(fail)} />}
       {view}
     </>
@@ -311,6 +318,8 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
   const inquiries = reqs.filter((r) => r.message && !r.checked)
   const check = async (r: TokenRequest) => { try { await checkRequest(r.id); say("확인했어요"); load() } catch (e) { fail(e) } }
   const shown = members.filter((m) => !q.trim() || [m.name, m.company, m.email, m.phone].join(" ").toLowerCase().includes(q.trim().toLowerCase()))
+  const done = reqs.filter((r) => r.status !== "pending")
+  const pgI = usePaged(inquiries, 10), pgP = usePaged(pending, 10), pgM = usePaged(shown, 10, q), pgH = usePaged(done, 10)
 
   const decide = async (r: TokenRequest, approve: boolean) => {
     const n = grant[r.id] ?? r.amount
@@ -334,8 +343,9 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
     <>
       <h2 className="mt-6 text-sm font-semibold text-neutral-300">새 문의 <span className="text-red-400">{inquiries.length}</span> <span className="ml-1 text-xs font-normal text-neutral-500">토큰 신청 때 남긴 '기타 문의'</span></h2>
       <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
-        {inquiries.map((r) => (
+        {pgI.items.map((r, j) => (
           <li key={r.id} className="flex flex-wrap items-start gap-3 p-4">
+            <No n={pgI.start + j + 1} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{r.manager || byId[r.user_id]?.name || "(이름 없음)"} <span className="font-normal text-neutral-400">{r.company} · <a href={`tel:${r.phone}`} className="text-[#6fa0e8]">{r.phone}</a> · {byId[r.user_id]?.email}</span></p>
               <p className="mt-1.5 whitespace-pre-wrap rounded-lg bg-[#262626] px-3 py-2 text-sm text-neutral-200">{r.message}</p>
@@ -346,13 +356,15 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
         ))}
         {!loading && inquiries.length === 0 && <li className="p-6 text-center text-sm text-neutral-500">새 문의가 없어요</li>}
       </ul>
+      <Pager page={pgI.page} pages={pgI.pages} onPage={pgI.setPage} />
 
       <h2 className="mt-8 text-sm font-semibold text-neutral-300">지급 대기 <span className="text-[#6fa0e8]">{pending.length}</span> <span className="ml-1 text-xs font-normal text-neutral-500">보통 30초 뒤 자동 지급돼요</span></h2>
       <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
-        {pending.map((r) => {
+        {pgP.items.map((r, j) => {
           const m = byId[r.user_id]
           return (
             <li key={r.id} className="flex flex-wrap items-center gap-3 p-3">
+              <No n={pgP.start + j + 1} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{r.manager || m?.name || "(이름 없음)"} <span className="font-normal text-neutral-400">{r.company || m?.company} · {r.phone || m?.phone} · {m?.email}</span></p>
                 <p className="mt-0.5 text-xs text-neutral-400">{new Date(r.created_at).toLocaleString("ko-KR")} · {r.amount}개 요청 · 지금 {m?.tokens ?? 0}개{r.message ? ` · “${r.message}”` : ""}</p>
@@ -365,14 +377,16 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
         })}
         {!loading && pending.length === 0 && <li className="p-6 text-center text-sm text-neutral-500">지급을 기다리는 신청이 없어요</li>}
       </ul>
+      <Pager page={pgP.page} pages={pgP.pages} onPage={pgP.setPage} />
 
       <div className="mt-8 flex items-center gap-3">
         <h2 className="text-sm font-semibold text-neutral-300">회원 <span className="text-neutral-500">{members.length}명</span></h2>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름, 회사, 이메일 검색" className="ml-auto w-56 rounded-lg bg-[#1c1c1c] px-3 py-1.5 text-sm outline-none" />
       </div>
       <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
-        {shown.map((m) => (
+        {pgM.items.map((m, j) => (
           <li key={m.id} className="flex items-center gap-3 p-3">
+            <No n={pgM.start + j + 1} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{m.name || "(이름 없음)"} <span className="font-normal text-neutral-400">{m.company}</span></p>
               <p className="mt-0.5 truncate text-xs text-neutral-500">{m.email} · {m.phone} · {new Date(m.created_at).toLocaleDateString("ko-KR")} 가입</p>
@@ -383,18 +397,21 @@ export function MemberAdmin({ onLogout }: { onLogout: () => void }) {
           </li>
         ))}
       </ul>
+      <Pager page={pgM.page} pages={pgM.pages} onPage={pgM.setPage} />
 
-      {reqs.some((r) => r.status !== "pending") && (
+      {done.length > 0 && (
         <>
           <h2 className="mt-8 text-sm font-semibold text-neutral-300">지급 기록</h2>
           <ul className="mt-2 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c] text-xs">
-            {reqs.filter((r) => r.status !== "pending").slice(0, 30).map((r) => (
-              <li key={r.id} className="flex justify-between p-3 text-neutral-400">
-                <span>{r.manager || byId[r.user_id]?.name || byId[r.user_id]?.email || "회원"}{r.company ? ` (${r.company})` : ""} · {r.amount}개 신청{r.message ? " · 문의 있음" : ""}</span>
+            {pgH.items.map((r, j) => (
+              <li key={r.id} className="flex items-center gap-3 p-3 text-neutral-400">
+                <No n={pgH.start + j + 1} />
+                <span className="min-w-0 flex-1">{r.manager || byId[r.user_id]?.name || byId[r.user_id]?.email || "회원"}{r.company ? ` (${r.company})` : ""} · {r.amount}개 신청{r.message ? " · 문의 있음" : ""}</span>
                 <span className={r.status === "approved" ? "text-emerald-400" : "text-red-400"}>{r.status === "approved" ? `${r.granted}개 지급` : "거절"} · {r.decided_at ? new Date(r.decided_at).toLocaleDateString("ko-KR") : ""}</span>
               </li>
             ))}
           </ul>
+          <Pager page={pgH.page} pages={pgH.pages} onPage={pgH.setPage} />
         </>
       )}
       {view}

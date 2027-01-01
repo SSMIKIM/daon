@@ -1,5 +1,6 @@
 "use client"
 
+import { No, Pager, usePaged } from "./pager"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   type DbProduct,
@@ -174,6 +175,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
 
   const subs = SUB_CATEGORIES[cat] || []
   const list = useMemo(() => items.filter((p) => p.cat1 === cat && (!sub || p.cat2 === sub)), [items, cat, sub])
+  const pg = usePaged(list, 10, cat + "|" + sub)
   const fail = (e: unknown) => {
     const m = (e as Error).message
     say(m)
@@ -253,8 +255,9 @@ function Manager({ onLogout }: { onLogout: () => void }) {
       </div>
 
       <ul className="mt-3 divide-y divide-[#262626] overflow-hidden rounded-2xl bg-[#1c1c1c]">
-        {list.map((p, i) => (
+        {pg.items.map((p, j) => { const i = pg.start + j; return (
           <li key={p.id} className="flex items-center gap-3 p-3">
+            <No n={i + 1} />
             <div className="flex flex-col">
               <button aria-label="위로" disabled={i === 0} onClick={() => move(i, -1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▲</button>
               <button aria-label="아래로" disabled={i === list.length - 1} onClick={() => move(i, 1)} className="h-6 w-7 rounded text-neutral-400 hover:bg-[#2a2a2a] disabled:opacity-20">▼</button>
@@ -280,9 +283,10 @@ function Manager({ onLogout }: { onLogout: () => void }) {
             <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false, name_en: p.name_en || "", highlights: p.highlights || [], gallery: p.gallery || [], dimfig: p.dimfig || {}, yt_title: p.yt_title || "", yt_text: p.yt_text || "" } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(p)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
           </li>
-        ))}
+        ) })}
         {!loading && list.length === 0 && <li className="p-8 text-center text-sm text-neutral-500">이 분류에 제품이 없어요</li>}
       </ul>
+      <Pager page={pg.page} pages={pg.pages} onPage={pg.setPage} />
 
       {editing && <Editor initial={editing.data} isNew={editing.id === null} onCancel={() => setEditing(null)} onSave={(d) => save(editing.id, d).catch(fail)} />}
       {toast && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black shadow-xl">{toast}</div>}
