@@ -1586,6 +1586,13 @@ renderFaq();
 document.addEventListener('click',e=>{const b=e.target.closest('#pdFaq .qa>button');if(!b)return;const q=b.parentElement,o=!q.classList.contains('open');
   $('pdFaq').querySelectorAll('.qa.open').forEach(x=>{if(x!==q){x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')}});
   q.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
+/* 스크롤 중에 화면을 눌러 멈췄을 때, 그 자리의 버튼·링크가 눌리지 않게 (모바일·태블릿) */
+(()=>{let last=0,block=false,t0=0;
+  document.addEventListener('scroll',()=>{last=Date.now()},{capture:true,passive:true});
+  document.addEventListener('touchstart',()=>{t0=Date.now();block=t0-last<150},{capture:true,passive:true});
+  document.addEventListener('touchend',()=>{if(block)setTimeout(()=>{block=false},450)},{capture:true,passive:true});
+  document.addEventListener('click',e=>{if(block&&Date.now()-t0<1000){e.preventDefault();e.stopPropagation();block=false}},true);
+})();
 /* 11) 우클릭·사진 끌어가기 막기 (글 입력 칸은 그대로) */
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,[contenteditable="true"]'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
