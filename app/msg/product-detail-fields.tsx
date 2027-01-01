@@ -411,6 +411,16 @@ function DimEditor({ f, onLay }: { f: DimFig; onLay: (l: DimLay) => void }) {
       <style>{DIM_CSS}</style>
       <figure className="dfig">
         <div ref={box} className="dfig-ab select-none" onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerDown={() => setSel("")}>
+          {/* 흐린 십자선: 정면(왼쪽 반)·측면(오른쪽 반) 각각의 정중앙 — 관리자 화면에만 */}
+          {[25, 75].map((cx) => (
+            <span key={`c${cx}`} className="pointer-events-none">
+              <span className="absolute top-0 bottom-0 border-l border-dashed border-[#396fb7]/30" style={{ left: u(cx) }} />
+              <span className="absolute border-t border-dashed border-[#396fb7]/30" style={{ top: u(25), left: u(cx - 25), width: u(50) }} />
+              <span className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#396fb7]/50" style={{ left: u(cx), top: u(25) }} />
+            </span>
+          ))}
+          <span className="pointer-events-none absolute left-[1%] top-[1%] text-[10px] text-[#396fb7]/60">정면 중앙</span>
+          <span className="pointer-events-none absolute left-[51%] top-[1%] text-[10px] text-[#396fb7]/60">측면 중앙</span>
           {f.front && <>{photo("front", f.front)}{hx(lay.front, f.w)}{label("fl", "정면")}</>}
           {f.side && <>{photo("side", f.side)}{hx(lay.side, f.d)}{vx(lay.side, f.h)}{label("sl", "측면")}</>}
           {/* 자석 안내선 */}
