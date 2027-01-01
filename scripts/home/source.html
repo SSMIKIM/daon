@@ -1018,6 +1018,20 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 /* 스펙 아래 점 표시 간격: 제품 정보 점 표시와 같은 거리 (사진 카드 아래 26px + 6px) */
 .pd-hldots{margin-top:32px!important}
 @container site (max-width:760px){.pd-hldots{margin-top:32px!important}}
+
+/* 링크 복사: 배경보다 조금 진한 회색 */
+.pd-tagw .pd-cp{background:#e2e4e9;color:#1d1d1f}
+.pd-tagw .pd-cp:hover{background:#d5d8de}
+/* 6칸 좌우 화살표 (웹·태블릿, 넘칠 때만) */
+.pd-hlw{position:relative}
+.pd-harr{position:absolute;top:50%;z-index:3;width:32px;height:32px;margin-top:-16px;border:0;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(57,111,183,.35);transition:opacity .2s}
+.pd-harr svg{width:15px;height:15px}
+.pd-harr.l{left:-14px}.pd-harr.r{right:-14px}
+.pd-harr:hover{background:var(--blue2)}
+.pd-harr.off{opacity:0;pointer-events:none}
+/* 비공개 제품: 영상 바로 보기 */
+.pd-vbig{aspect-ratio:16/9;width:100%}
+@container site (max-width:760px){.pd-harr{display:none}}
 </style>
 <main id="product" aria-live="polite">
   <div class="pd">
@@ -1402,7 +1416,7 @@ function renderProduct(k){
     ${desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}</div></div>`;
   /* 2) 간단 스펙 (최대 6개) */
   const hl=(Array.isArray(p.highlights)&&p.highlights.length?p.highlights:(DEMO?SAMPLE_HL:[])).filter(x=>x&&(x.k||x.v));
-  const hls=hl.length?`${Array.isArray(p.highlights)&&p.highlights.length?'':ex('예시 · 관리자 페이지 \'간단 스펙\'에 6개까지 넣을 수 있어요')}<div class="pd-hl" id="pdHl" style="--n:${hl.length}">${hl.map(x=>`<div><p class="hl-t"><em class="hl-ic" aria-hidden="true">${hlIcon(x.k)}</em><span>${esc(x.k||'')}</span></p><i></i><p class="hl-v"><b>${esc(x.v||'')}</b></p></div>`).join('')}</div><div class="pd-dots pd-hldots" id="pdHlDots" role="tablist" aria-label="스펙 넘기기" hidden></div>`:'';
+  const hls=hl.length?`${Array.isArray(p.highlights)&&p.highlights.length?'':ex('예시 · 관리자 페이지 \'간단 스펙\'에 6개까지 넣을 수 있어요')}<div class="pd-hlw"><button type="button" class="pd-harr l off" id="pdHlPrev" aria-label="이전 스펙"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="pd-harr r off" id="pdHlNext" aria-label="다음 스펙"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><div class="pd-hl" id="pdHl" style="--n:${hl.length}">${hl.map(x=>`<div><p class="hl-t"><em class="hl-ic" aria-hidden="true">${hlIcon(x.k)}</em><span>${esc(x.k||'')}</span></p><i></i><p class="hl-v"><b>${esc(x.v||'')}</b></p></div>`).join('')}</div></div><div class="pd-dots pd-hldots" id="pdHlDots" role="tablist" aria-label="스펙 넘기기" hidden></div>`:'';
   /* 3) 유튜브 */
   const vlink=yid?`<a class="pd-vlink" href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">동영상 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M10 8.3v7.4l5.8-3.7z" fill="currentColor" stroke="none"/></svg></a>`:'';
   const head=top+hls;
@@ -1430,7 +1444,8 @@ function renderProduct(k){
     </div></section>`:'';
   const qa=(Array.isArray(p.qna)&&p.qna.length?p.qna:(DEMO?SAMPLE_QNA:[])).filter(x=>x&&(x.q||x.a));
   const qnas=qa.length?`<section class="pd-sec pd-qna"><div class="pd-sh"><h2>Q&amp;A<small>자주 묻는 질문</small></h2></div>${Array.isArray(p.qna)&&p.qna.length?'':ex0('예시 · 관리자 페이지 ⑤ Q&A에서 질문과 답변을 넣을 수 있어요')}<div class="faq" id="pdFaq">${qa.map((x,i)=>`<div class="qa"><button aria-expanded="false" aria-controls="pa${i}">${CHEV}<span class="tt">${esc(x.q||'')}</span></button><div class="ans" id="pa${i}" role="region"><div><p>${esc(x.a||'')}</p></div></div></div>`).join('')}</div></section>`:'';
-  $('pdBody').innerHTML=MORE?pre+head+gals+spec+qnas+PD_NOTICE:pre+top+galHtml([],vlink,false,p);
+  const vplay=yid?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><div class="pd-ght"><h2>제품 정보<small>Product details</small></h2></div></div><div class="pd-cimg vid pd-vbig">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`:`<div class="pd-ytfb"><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div></div></section>`:'';
+  $('pdBody').innerHTML=MORE?pre+head+gals+spec+qnas+PD_NOTICE:pre+top+vplay;
   descFold();galNav();hlNav();dimFit();dev.scrollTo({top:0,behavior:'instant'});
 }
 /* 간단 스펙 아이콘: 항목 이름에 맞는 그림 (없으면 기본 그림) */
@@ -1529,7 +1544,9 @@ function hlNav(){const t=$('pdHl'),dw=$('pdHlDots');if(!t||!dw)return;
   const build=()=>{const pages=Math.max(1,Math.round(t.scrollWidth/t.clientWidth+.45)-0);const n=t.scrollWidth>t.clientWidth+4?Math.ceil((t.scrollWidth-4)/t.clientWidth):1;
     dw.hidden=n<2;dw.innerHTML=n<2?'':Array.from({length:n},(_,i)=>`<button type="button" role="tab" aria-label="${i+1}번째"></button>`).join('');
     [...dw.children].forEach((b,i)=>b.onclick=()=>t.scrollTo({left:Math.min(i*t.clientWidth,t.scrollWidth-t.clientWidth),behavior:'smooth'}));upd()};
-  const upd=()=>{const bs=[...dw.children];if(!bs.length)return;let k=Math.round(t.scrollLeft/t.clientWidth);if(t.scrollLeft+t.clientWidth>=t.scrollWidth-4)k=bs.length-1;bs.forEach((b,i)=>b.setAttribute('aria-selected',i===k?'true':'false'))};
+  const pv=$('pdHlPrev'),nx=$('pdHlNext');if(pv){pv.onclick=()=>t.scrollBy({left:-t.clientWidth,behavior:'smooth'});nx.onclick=()=>t.scrollBy({left:t.clientWidth,behavior:'smooth'})}
+  const arr=()=>{if(!pv)return;pv.classList.toggle('off',t.scrollLeft<4);nx.classList.toggle('off',t.scrollLeft+t.clientWidth>=t.scrollWidth-4)};
+  const upd=()=>{arr();const bs=[...dw.children];if(!bs.length)return;let k=Math.round(t.scrollLeft/t.clientWidth);if(t.scrollLeft+t.clientWidth>=t.scrollWidth-4)k=bs.length-1;bs.forEach((b,i)=>b.setAttribute('aria-selected',i===k?'true':'false'))};
   t.addEventListener('scroll',upd,{passive:true});addEventListener('resize',build);build();setTimeout(build,400)}
 /* 갤러리 화살표 */
 function galNav(){const t=$('pdTrack'),dots=$('pdDots');if(!t||!dots)return;
