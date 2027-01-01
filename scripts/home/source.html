@@ -1032,6 +1032,10 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 /* 비공개 제품: 영상 바로 보기 */
 .pd-vbig{aspect-ratio:16/9;width:100%}
 @container site (max-width:760px){.pd-harr{display:none}}
+
+/* 큰 모니터(1600px 이상)에서 상세 페이지가 좁아지던 문제: 제품 목록용 여백 값(--gut)을 물려받지 않게 고정 */
+#product .pd{padding-left:24px;padding-right:24px}
+@container site (max-width:760px){#product .pd{padding-left:18px;padding-right:18px}}
 </style>
 <main id="product" aria-live="polite">
   <div class="pd">
