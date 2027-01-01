@@ -279,25 +279,25 @@ const DIM_NOTE = "※ 단위(mm), 가로 길이는 테이블 기준임"
 const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 0 2.4%;container-type:inline-size;color:#3a3a3c}
 .dfig-st{display:grid;grid-template-columns:1fr 1fr;height:50cqi}
 .dfig-h{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:4cqi 3cqi 0}
-.dfig-h+.dfig-h::before{content:"";position:absolute;left:0;top:16%;bottom:14%;border-left:1px solid #dcdfe5}
+.dfig-h+.dfig-h::before{content:none}
 .dfig-c em{display:block;text-align:center;margin-bottom:max(8px,1.6cqi);font-style:normal;font-size:max(10px,1.45cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em;line-height:1.2}
 .dfig-c{display:flex;flex-direction:column;align-items:stretch;width:fit-content;min-width:0}
 .dfig-im{line-height:0;position:relative}
 .dfig-c.side{margin:0 max(34px,7cqi)}
 .dfig-im img{display:block;height:28cqi;width:auto;max-width:36cqi;object-fit:contain;mix-blend-mode:multiply}
 .dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi}
-.dfig-hl i{position:absolute;left:0;right:0;top:max(4px,1cqi);height:0;border-top:.8px solid #3a3a3c}
+.dfig-hl i{position:absolute;left:0;right:0;top:max(4px,1cqi);height:0;border-top:.8px solid #396fb7}
 .dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.6px solid transparent;border-bottom:2.6px solid transparent}
-.dfig-hl i::before{left:0;border-right:5px solid #3a3a3c}.dfig-hl i::after{right:0;border-left:5px solid #3a3a3c}
-.dfig .dfig-hl span{position:absolute;left:50%;top:calc(max(4px,1cqi) + 4px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
+.dfig-hl i::before{left:0;border-right:5px solid #396fb7}.dfig-hl i::after{right:0;border-left:5px solid #396fb7}
+.dfig .dfig-hl span{position:absolute;left:50%;top:calc(max(4px,1cqi) + 4px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#396fb7}
 .dfig-vl{position:absolute;top:0;bottom:0;left:100%;width:max(16px,3.6cqi);margin-left:.6cqi;font-size:max(9px,1.15cqi)}
-.dfig-vl i{position:absolute;top:0;bottom:0;right:0;width:0;border-left:.8px solid #3a3a3c}
+.dfig-vl i{position:absolute;top:0;bottom:0;right:0;width:0;border-left:.8px solid #396fb7}
 .dfig-vl i::before,.dfig-vl i::after{content:"";position:absolute;left:-3px;border-left:2.6px solid transparent;border-right:2.6px solid transparent}
-.dfig-vl i::before{top:0;border-bottom:5px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:5px solid #3a3a3c}
-.dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
+.dfig-vl i::before{top:0;border-bottom:5px solid #396fb7}.dfig-vl i::after{bottom:0;border-top:5px solid #396fb7}
+.dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#396fb7}
 .dfig figcaption{margin-top:2.6cqi;padding:0 2.8cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
 .dfig-ab{position:relative;height:50cqi}
-.dfig-ab::before{content:"";position:absolute;left:50%;top:16%;bottom:14%;border-left:1px solid #dcdfe5}
+.dfig-ab::before{content:none}
 .dfig-ab img{position:absolute;display:block;object-fit:contain;mix-blend-mode:multiply}
 .dfig-ab .dfig-hl{position:absolute;margin:0}
 .dfig-ab .dfig-vl{position:absolute;margin:0;bottom:auto;width:max(16px,3.6cqi)}

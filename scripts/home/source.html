@@ -617,7 +617,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 0 2.4%;container-type:inline-size;color:#3a3a3c}
 .dfig-st{display:grid;grid-template-columns:1fr 1fr;height:50cqi}
 .dfig-h{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:4cqi 3cqi 0}
-.dfig-h+.dfig-h::before{content:"";position:absolute;left:0;top:16%;bottom:14%;border-left:1px solid #dcdfe5}
+.dfig-h+.dfig-h::before{content:none}
 .dfig-c em{display:block;text-align:center;margin-bottom:max(8px,1.6cqi);font-style:normal;font-size:max(10px,1.45cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em;line-height:1.2}
 .dfig-c{display:flex;flex-direction:column;align-items:stretch;width:fit-content;min-width:0}
 .dfig-im{line-height:0;position:relative}
@@ -625,20 +625,20 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .dfig-im img{display:block;height:37cqi;width:auto;object-fit:contain;mix-blend-mode:multiply}
 /* 가로 치수: 양 끝 보조선(세로) + 양쪽 화살표 선 + 선 위 숫자 */
 .dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi}
-.dfig-hl i{position:absolute;left:0;right:0;top:max(4px,1cqi);height:0;border-top:.8px solid #3a3a3c}
+.dfig-hl i{position:absolute;left:0;right:0;top:max(4px,1cqi);height:0;border-top:.8px solid #396fb7}
 .dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.6px solid transparent;border-bottom:2.6px solid transparent}
-.dfig-hl i::before{left:0;border-right:5px solid #3a3a3c}.dfig-hl i::after{right:0;border-left:5px solid #3a3a3c}
-.dfig .dfig-hl span{position:absolute;left:50%;top:calc(max(4px,1cqi) + 4px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
+.dfig-hl i::before{left:0;border-right:5px solid #396fb7}.dfig-hl i::after{right:0;border-left:5px solid #396fb7}
+.dfig .dfig-hl span{position:absolute;left:50%;top:calc(max(4px,1cqi) + 4px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#396fb7}
 /* 세로 치수: 위아래 보조선(가로) + 양쪽 화살표 선 + 선 옆 숫자 */
 .dfig-vl{position:absolute;top:0;bottom:0;left:100%;width:max(16px,3.6cqi);margin-left:.6cqi;font-size:max(9px,1.15cqi)}
-.dfig-vl i{position:absolute;top:0;bottom:0;right:0;width:0;border-left:.8px solid #3a3a3c}
+.dfig-vl i{position:absolute;top:0;bottom:0;right:0;width:0;border-left:.8px solid #396fb7}
 .dfig-vl i::before,.dfig-vl i::after{content:"";position:absolute;left:-3px;border-left:2.6px solid transparent;border-right:2.6px solid transparent}
-.dfig-vl i::before{top:0;border-bottom:5px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:5px solid #3a3a3c}
-.dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
+.dfig-vl i::before{top:0;border-bottom:5px solid #396fb7}.dfig-vl i::after{bottom:0;border-top:5px solid #396fb7}
+.dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#396fb7}
 .dfig figcaption{margin-top:.6cqi;padding:0 2.8cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
 /* 직접 배치 모드 */
 .dfig-ab{position:relative;height:50cqi}
-.dfig-ab::before{content:"";position:absolute;left:50%;top:16%;bottom:14%;border-left:1px solid #dcdfe5}
+.dfig-ab::before{content:none}
 .dfig-ab img{position:absolute;display:block;object-fit:contain;mix-blend-mode:multiply}
 .dfig-ab .dfig-hl{position:absolute;margin:0}
 .dfig-ab .dfig-vl{position:absolute;margin:0;bottom:auto;width:max(16px,3.6cqi)}
@@ -790,6 +790,32 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   .pd-qna .qa>button{font-size:15px;padding:15px 16px;min-height:54px;gap:12px}
   .pd-qna .qa .ans p{padding:0 16px 16px 16px;font-size:14px}
   .pd-notice{padding:14px 16px;border-radius:var(--rd)}.pd-notice p{font-size:11px;line-height:1.75}
+}
+
+/* ===== 수정 (2027-01-01 밤) ===== */
+/* 1) 링크 복사: 제품명 칸 오른쪽 위 */
+.pd-top{position:relative}
+.pd-info .pd-cp{position:absolute;top:16px;right:16px;z-index:3}
+/* 6) 책갈피: 왼쪽 위 모서리에 딱 붙임 */
+.pd-tag{top:0;left:0}
+/* 4) 동영상 보기: 제목 줄 옆 */
+.pd-gh h2 .pd-vlink{margin:0 0 0 6px;align-self:baseline;font-size:15px;letter-spacing:0}
+.pd-gh h2 .pd-vlink svg{width:19px;height:19px;align-self:center}
+/* 2·3) 간단 스펙: 항상 한 줄 (웹·큰 태블릿은 한눈에, 작은 태블릿·휴대폰은 옆으로 밀어 넘기기), 글씨 절반 */
+.pd-hl{display:grid!important;grid-template-columns:repeat(var(--n,6),minmax(0,1fr))!important;overflow:visible}
+.pd-hl div:nth-child(n){border-left:1px solid var(--line2);border-top:0}
+.pd-hl div:first-child{border-left:0}
+.pd-hl div{padding:14px 14px;gap:10px}
+.pd-hl span{font-size:5px}.pd-hl b{font-size:8.25px;line-height:1.35}
+@container site (max-width:800px){
+  .pd-hl{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pd-hl::-webkit-scrollbar{display:none}
+  .pd-hl div{flex:0 0 22%;scroll-snap-align:start}
+}
+@container site (max-width:760px){
+  .pd-info{position:relative}.pd-info .pd-cp{top:12px;right:12px}.pd-info h1{padding-right:96px}
+  .pd-hl div{flex:0 0 31%;padding:12px 10px;gap:8px}
+  .pd-hl span{font-size:4.5px}.pd-hl b{font-size:7.5px}
+  .pd-gh h2 .pd-vlink{font-size:13.5px}.pd-gh h2 .pd-vlink svg{width:17px;height:17px}
 }
 </style>
 <main id="product" aria-live="polite">
@@ -1170,8 +1196,8 @@ function renderProduct(k){
   const nameEn=p.name_en||(DEMO?'Automatic Sewing Machine':'');
   const desc=p.desc||(DEMO?'제품 설명이 여기에 들어가요. 관리자 페이지의 \'간략한 설명\'에 적은 내용이 나오고, 칸보다 길어질 때만 아래 화살표가 생겨요.':'');
   const tag=p.model?`<span class="pd-tag"><small>MODEL</small><b>${esc(p.model)}</b></span>`:'';
-  const top=`<div class="pd-top" id="pdTop"><div class="pd-pic" id="pdPic">${tag}<button class="pd-cp" id="pdCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>링크 복사</button>${im?`<img src="${im}" alt="${esc(p.name)}" fetchpriority="high" decoding="async"${(()=>{const k=Math.min(150,Math.max(40,+(p.dimfig&&p.dimfig.pic)||100));return k!==100?` style="transform:scale(${k/100})"`:''})()}>`:`<span class="pd-noimg">제품 사진 준비중</span>`}</div>
-    <div class="pd-info" id="pdInfo"><h1>${esc(p.name)}</h1>${nameEn?`<p class="pd-en">${esc(nameEn)}</p>`:''}
+  const top=`<div class="pd-top" id="pdTop"><div class="pd-pic" id="pdPic">${tag}${im?`<img src="${im}" alt="${esc(p.name)}" fetchpriority="high" decoding="async"${(()=>{const k=Math.min(150,Math.max(40,+(p.dimfig&&p.dimfig.pic)||100));return k!==100?` style="transform:scale(${k/100})"`:''})()}>`:`<span class="pd-noimg">제품 사진 준비중</span>`}</div>
+    <div class="pd-info" id="pdInfo"><button class="pd-cp" id="pdCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>링크 복사</button><h1>${esc(p.name)}</h1>${nameEn?`<p class="pd-en">${esc(nameEn)}</p>`:''}
     ${desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}</div></div>`;
   /* 2) 간단 스펙 (최대 6개) */
   const hl=(Array.isArray(p.highlights)&&p.highlights.length?p.highlights:(DEMO?SAMPLE_HL:[])).filter(x=>x&&(x.k||x.v)).slice(0,6);
@@ -1271,7 +1297,7 @@ function dimFit(){const st=document.querySelector('#pdBody .dfig-st');if(!st)ret
 /* 제품 정보: 맨 앞 유튜브 영상 카드 + 사진 카드들 (옆으로 넘기기) */
 function galHtml(gal,vlink,galDemo,p){
   const n=gal.length;
-  return n||vlink?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><div class="pd-ght"><h2>제품 정보<small>Product details</small></h2>${vlink||''}</div>${n>1?`<div class="pd-nav"><button type="button" id="pdPrev" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="pdNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}${galDemo?'<em class="pd-ex dk">예시 · 관리자 페이지 \'제품 정보\'에 사진·제목·설명을 넣으면 이렇게 보여요</em>':''}</div>
+  return n||vlink?`<section class="pd-gal"><div class="pd-gal-in"><div class="pd-gh"><div class="pd-ght"><h2>제품 정보<small>Product details</small>${vlink||''}</h2></div>${n>1?`<div class="pd-nav"><button type="button" id="pdPrev" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="pdNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}${galDemo?'<em class="pd-ex dk">예시 · 관리자 페이지 \'제품 정보\'에 사진·제목·설명을 넣으면 이렇게 보여요</em>':''}</div>
       ${n?`<div class="pd-track" id="pdTrack">${gal.map((x,i)=>`<figure class="pd-card">${x.img==='demo'?`<div class="pd-cimg pdg-ph">사진 ${i+1}</div>`:`<div class="pd-cimg"><img src="${x.img}" alt="${esc(x.title||p.name+' 사진 '+(i+1))}" ${i<2?'decoding="async"':'loading="lazy" decoding="async"'}></div>`}${x.title||x.text?`<figcaption><b>${esc(x.title)}</b>${x.title&&x.text?' ':''}${esc(x.text)}</figcaption>`:''}</figure>`).join('')}</div>`:''}
       </div></section>`:'';
 }
