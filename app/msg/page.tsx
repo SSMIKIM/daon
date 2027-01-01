@@ -189,7 +189,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
   }
   const togglePrep = async (p: DbProduct, on: boolean) => {
     setItems((xs) => xs.map((x) => (x.id === p.id ? { ...x, preparing: on } : x)))
-    try { await updateProduct(p.id, { preparing: on }); say(on ? "준비중으로 바꿨어요" : "공개했어요") } catch (e) { fail(e); load() }
+    try { await updateProduct(p.id, { preparing: on }); say(on ? "비공개로 바꿨어요 (손님에게 사진·이름·설명·유튜브만)" : "공개했어요 (상세 내용 전부 보여요)") } catch (e) { fail(e); load() }
   }
   const remove = async (p: DbProduct) => {
     if (!confirm(`'${p.name}${p.model ? " " + p.model : ""}' 제품을 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return
@@ -246,7 +246,7 @@ function Manager({ onLogout }: { onLogout: () => void }) {
       )}
 
       <div className="mt-4 flex items-center justify-between">
-        <p className="text-sm text-neutral-400">{loading ? "불러오는 중…" : `${list.length}개 (공개 ${list.filter((x) => x.preparing === false).length} · 준비중 ${list.filter((x) => x.preparing !== false).length}) · 위아래 화살표로 순서 바꾸기 · 체크를 풀면 공개돼요`}</p>
+        <p className="text-sm text-neutral-400">{loading ? "불러오는 중…" : `${list.length}개 (공개 ${list.filter((x) => x.preparing === false).length} · 비공개 ${list.filter((x) => x.preparing !== false).length}) · 위아래 화살표로 순서 바꾸기 · 체크를 풀면 상세 내용까지 전부 공개돼요`}</p>
         <button onClick={openNew} className="rounded-lg bg-[#396fb7] px-4 py-2 text-sm font-semibold hover:bg-[#2f5f9f]">+ 제품 추가</button>
       </div>
 
@@ -271,9 +271,9 @@ function Manager({ onLogout }: { onLogout: () => void }) {
                 <span className={p.sheet?.length ? "text-emerald-400" : ""}>사양 표{p.sheet?.length ? "✓" : "–"}</span>
               </p>
             </div>
-            <label title="체크하면 손님에게 '준비중'으로 보여요" className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs ${p.preparing !== false ? "bg-amber-500/15 text-amber-300" : "bg-emerald-500/15 text-emerald-300"}`}>
+            <label title="체크하면 손님에게 사진·제품명·설명·유튜브만 보여요" className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs ${p.preparing !== false ? "bg-amber-500/15 text-amber-300" : "bg-emerald-500/15 text-emerald-300"}`}>
               <input type="checkbox" className="accent-amber-400" checked={p.preparing !== false} onChange={(e) => togglePrep(p, e.target.checked)} />
-              {p.preparing !== false ? "준비중" : "공개"}
+              {p.preparing !== false ? "비공개" : "공개"}
             </label>
             <button onClick={() => setEditing({ id: p.id, data: { cat1: p.cat1, cat2: p.cat2, name: p.name, model: p.model, description: p.description, img: p.img, link: p.link, youtube: p.youtube, sort_order: p.sort_order, specs: p.specs || [], details: p.details || [], dims: p.dims || "", sheet: p.sheet || [], preparing: p.preparing !== false, name_en: p.name_en || "", highlights: p.highlights || [], gallery: p.gallery || [], dimfig: p.dimfig || {} } })} className="rounded-lg bg-[#2a2a2a] px-3 py-1.5 text-xs hover:bg-[#333]">수정</button>
             <button onClick={() => remove(p)} className="rounded-lg px-2 py-1.5 text-xs text-red-400 hover:bg-red-500/10">삭제</button>
@@ -317,7 +317,7 @@ function Editor({ initial, isNew, onCancel, onSave }: { initial: ProductInput; i
           <h2 className="text-lg font-bold">{isNew ? "제품 추가" : "제품 수정"}</h2>
           <label className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${d.preparing !== false ? "bg-amber-500/15 text-amber-300" : "bg-emerald-500/15 text-emerald-300"}`}>
             <input type="checkbox" className="accent-amber-400" checked={d.preparing !== false} onChange={(e) => setD((x) => ({ ...x, preparing: e.target.checked }))} />
-            {d.preparing !== false ? "준비중 (손님에게 '준비중'으로 보여요)" : "공개 중"}
+            {d.preparing !== false ? "비공개 (손님에게 사진·제품명·설명·유튜브만 보여요)" : "공개 (상세 내용까지 전부 보여요)"}
           </label>
         </div>
 

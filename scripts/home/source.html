@@ -1015,13 +1015,15 @@ function renderProduct(k){
   try{const tp='/제품/'+p.name+(p.model?' '+p.model:'');window.daonTrack?daonTrack(tp):(window.__dq=window.__dq||[]).push(tp)}catch(_){}
   /* 미리보기 주소에서만: 아직 입력 안 한 칸을 예시로 채워서 모양 확인 (실제 주소에서는 숨김) */
   const DEMO0=!/(^|\.)daonsewing\.com$/i.test(location.hostname);
-  /* 지금은 사진·제품명·설명·유튜브만 보여 줌. 간단 스펙·제품 정보·제품 사양을 다시 보이게 하려면 MORE를 true로 */
-  const MORE=false;
-  const DEMO=DEMO0&&MORE;
+  /* 비공개(관리자 '비공개' 체크) 제품: 손님에게는 사진·제품명·설명·유튜브만
+     공개 제품: 간단 스펙·제품 정보·외형 치수·사양 표까지 전부 (넣은 것만)
+     미리보기 주소·관리자 기기에서는 비공개 제품도 전부 보여 주고 노란 안내를 띄움 */
+  let ADMIN0=false;try{ADMIN0=localStorage.getItem('daon_admin')==='1'}catch(_){}
+  const MORE=!p.preparing||DEMO0||ADMIN0;
+  const DEMO=DEMO0;
   /* 준비중인 제품: 손님에게는 '준비중' 안내만. 미리보기 주소나 관리자 기기에서는 전체 화면 + 노란 안내 */
-  let ADMIN=false;try{ADMIN=localStorage.getItem('daon_admin')==='1'}catch(_){}
-  const soon=p.preparing&&!DEMO0&&!ADMIN;
-  const pre=p.preparing?`<div class="pd-pre">🔒 준비중인 제품이에요 · 손님에게는 '준비중'으로만 보여요. 관리자 페이지에서 '준비중' 체크를 풀면 공개돼요.</div>`:'';
+  const soon=false;
+  const pre=p.preparing&&MORE?`<div class="pd-pre">🔒 비공개 제품이에요 · 손님에게는 사진·제품명·설명·유튜브만 보여요. 관리자 페이지에서 '비공개' 체크를 풀면 아래 내용까지 전부 공개돼요.</div>`:'';
   const ex=t=>DEMO?`<span class="pd-ex">${t}</span>`:'';
   const ex0=t=>`<span class="pd-ex">${t}</span>`;
   const sz=u=>{const m=String(u||'').match(/^(.*?)(?:#w=(\d+))?$/);return safeImg(m?m[1]:'')};
@@ -1052,17 +1054,16 @@ function renderProduct(k){
       ${gal.length>1?`<div class="pd-nav"><button type="button" id="pdPrev" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="pdNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}</div></section>`:'';
   /* 5) 제품 사양: 외형 치수 사진 → 운영 정보 표 */
   const sheet=Array.isArray(p.sheet)&&p.sheet.length?p.sheet:(DEMO?[{k:'모델명',v:p.model||'LE-3020G-CL'},...SAMPLE_SHEET]:[]);
-  const dims=sz(p.dims);const rows=Math.ceil(sheet.length/2);
-  const spec=dims||sheet.length||DEMO?`<section class="pd-sec"><div class="pd-sh"><span>SPECIFICATION</span><h2>제품 사양</h2></div>
-      ${dims?`<figure class="pd-dimg"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"></figure>`
-        :DEMO?`<figure class="pd-dimg empty" aria-hidden="true"></figure>`:''}
-      ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
-    </section>`:'';
-  /* 외형 치수 그림 (정면·측면 사진을 넣은 제품만, 미리보기에서는 예시) */
+  const rows=Math.ceil(sheet.length/2);
   let df=p.dimfig&&(p.dimfig.front||p.dimfig.side)?p.dimfig:null;
   const dfDemo=!df&&DEMO0;if(dfDemo)df={front:'img/demo/dim-front.jpg',side:'img/demo/dim-side.jpg',w:'1000',d:'900',h:'1250',bg:'#f5f5f7'};
-  const dfs=df?`<section class="pd-sec"><div class="pd-sh"><span>SPECIFICATION</span><h2>제품 사양</h2></div>${dfDemo?ex0('예시 · 관리자 페이지에서 정면·측면 사진과 치수(mm)를 넣으면 이렇게 나와요'):''}${dimFig(df,p.name)}</section>`:'';
-  $('pdBody').innerHTML=MORE?pre+head+gals+spec:pre+top+video+dfs;
+  const dims=df?'':sz(p.dims);
+  const spec=df||dims||sheet.length||DEMO?`<section class="pd-sec"><div class="pd-sh"><span>SPECIFICATION</span><h2>제품 사양</h2></div>
+      ${df?(dfDemo?ex0('예시 · 관리자 페이지 ③에서 정면·측면 사진과 치수(mm)를 넣으면 이렇게 나와요'):'')+dimFig(df,p.name)
+        :dims?`<figure class="pd-dimg"><img src="${dims}" alt="${esc(p.name)} 외형 치수" loading="lazy"></figure>`:''}
+      ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
+    </section>`:'';
+  $('pdBody').innerHTML=MORE?pre+head+gals+spec:top+video;
   descFold();galNav();dev.scrollTo({top:0,behavior:'instant'});
 }
 /* 외형 치수 그림: 정면·측면 사진 + 치수선(mm) — 모든 제품이 같은 크기 틀 안에 나옴 */
