@@ -22,7 +22,7 @@ import {
 } from "@/lib/supabase"
 import { FactoryAdmin, MemberAdmin } from "./factory-admin"
 import { VisitAdmin } from "./visit-admin"
-import { shrink, slimRemote } from "@/lib/image"
+import { shrink } from "@/lib/image"
 import { DetailFields } from "./product-detail-fields"
 
 /* 홈페이지 제품 정보와 같은 분류 */
@@ -187,27 +187,6 @@ function Manager({ onLogout }: { onLogout: () => void }) {
   const [toast, setToast] = useState("")
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2500) }
 
-  // 이미 올린 무거운 사진을 한 번에 WebP로 바꾸기 (원본 파일은 저장소에 그대로 남음)
-  const [slim, setSlim] = useState("")
-  const slimAll = async () => {
-    if (!confirm("모든 제품의 큰 사진(PNG·JPG)을 가벼운 WebP로 바꿔서 다시 올려요. 화질은 거의 그대로예요. 진행할까요?")) return
-    const mine = (u?: string) => typeof u === "string" && u.includes("/storage/v1/object/public/") && /\.(png|jpe?g)(#|$)/i.test(u)
-    const one = async (u: string, max: number, q = 0.84) => { const f = await slimRemote(u, max, q).catch(() => null); if (!f) return u; const frag = u.includes("#") ? "#" + u.split("#")[1] : ""; return (await uploadImage(f)) + frag }
-    let n = 0, done = 0
-    try {
-      for (const p of items) {
-        done++; setSlim(`줄이는 중… ${done}/${items.length}`)
-        const patch: Partial<ProductInput> = {}
-        if (mine(p.img)) { const u = await one(p.img, 2000, 0.93); if (u !== p.img) patch.img = u }
-        if ((p.gallery || []).some((g) => mine(g.img))) { const g2 = []; for (const g of p.gallery) g2.push(mine(g.img) ? { ...g, img: await one(g.img, 1800) } : g); if (g2.some((g, i) => g.img !== p.gallery[i].img)) patch.gallery = g2 }
-        if (p.dimfig && (mine(p.dimfig.front) || mine(p.dimfig.side))) { const d = { ...p.dimfig }; for (const k of ["front", "side"] as const) if (mine(d[k])) d[k] = await one(d[k]!, 1600); if (d.front !== p.dimfig.front || d.side !== p.dimfig.side) patch.dimfig = d }
-        if ((p.details || []).some(mine)) { const d2 = []; for (const u of p.details) d2.push(mine(u) ? await one(u, 1800) : u); if (d2.some((u, i) => u !== p.details[i])) patch.details = d2 }
-        if (mine(p.dims)) { const u = await one(p.dims, 1800); if (u !== p.dims) patch.dims = u }
-        if (Object.keys(patch).length) { await updateProduct(p.id, patch); n++ }
-      }
-      say(n ? `${n}개 제품의 사진을 가볍게 바꿨어요` : "줄일 사진이 없어요 (이미 가벼워요)"); load()
-    } catch (e) { fail(e) } finally { setSlim("") }
-  }
   const load = useCallback(async () => {
     setLoading(true)
     try { setItems(await fetchProducts()) } catch (e) { say((e as Error).message) } finally { setLoading(false) }
@@ -296,7 +275,6 @@ function Manager({ onLogout }: { onLogout: () => void }) {
       <div className="mt-4 flex items-center justify-between">
         <p className="text-sm text-neutral-400">{loading ? "불러오는 중…" : `${list.length}개 (공개 ${list.filter((x) => x.preparing === false).length} · 비공개 ${list.filter((x) => x.preparing !== false).length}) · 위아래 화살표로 순서 바꾸기 · 체크를 풀면 상세 내용까지 전부 공개돼요`}</p>
         <div className="flex gap-2">
-          <button onClick={slimAll} disabled={!!slim} className="rounded-lg bg-[#2a2a2a] px-3 py-2 text-xs font-semibold text-neutral-200 hover:bg-[#333] disabled:opacity-60" title="이미 올린 큰 사진을 가벼운 WebP로 바꿔요">{slim || "사진 용량 줄이기"}</button>
           <button onClick={openNew} className="rounded-lg bg-[#396fb7] px-4 py-2 text-sm font-semibold hover:bg-[#2f5f9f]">+ 제품 추가</button>
         </div>
       </div>
