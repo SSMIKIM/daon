@@ -224,12 +224,15 @@ export function DetailFields({ d, setD }: { d: ProductInput; setD: React.Dispatc
 }
 
 const DIM_NOTE = "※ 단위(mm), 가로 길이는 테이블 기준임"
-const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:5.5% 5% 2.4%;container-type:inline-size;color:#3a3a3c}
-.dfig-st{display:flex;justify-content:center;align-items:flex-end;gap:10cqi;height:45cqi}
+const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:0 0 2.4%;container-type:inline-size;color:#3a3a3c}
+.dfig-st{display:grid;grid-template-columns:1fr 1fr;height:50cqi}
+.dfig-h{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:7cqi 3cqi 0}
+.dfig-h+.dfig-h{border-left:1px solid #e1e4ea}
+.dfig-h em{position:absolute;top:2.4cqi;left:2.8cqi;font-style:normal;font-size:max(10px,1.5cqi);font-weight:700;color:#6e6e73;letter-spacing:.04em}
 .dfig-c{display:flex;flex-direction:column;align-items:stretch;width:fit-content;min-width:0}
 .dfig-im{line-height:0;position:relative}
 .dfig-c.side{margin-right:max(34px,7cqi)}
-.dfig-im img{display:block;height:37cqi;width:auto;max-width:36cqi;object-fit:contain;mix-blend-mode:multiply}
+.dfig-im img{display:block;height:30cqi;width:auto;max-width:38cqi;object-fit:contain;mix-blend-mode:multiply}
 .dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi}
 .dfig-hl i{position:absolute;left:0;right:0;bottom:max(5px,1.3cqi);height:0;border-top:.8px solid #3a3a3c}
 .dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.5px solid transparent;border-bottom:2.5px solid transparent}
@@ -251,11 +254,13 @@ function DimPreview({ f }: { f: DimFig }) {
       <style>{DIM_CSS}</style>
       <figure className="dfig">
         <div className="dfig-st">
-          {f.front && <div className="dfig-c"><div className="dfig-im"><img src={f.front} alt="" /></div>{hl(f.w)}</div>}
+          {f.front && <div className="dfig-h"><em>정면</em><div className="dfig-c"><div className="dfig-im"><img src={f.front} alt="" /></div>{hl(f.w)}</div></div>}
           {f.side && (
-            <div className="dfig-c side">
-              <div className="dfig-im"><img src={f.side} alt="" /><div className="dfig-vl"><i /><span>{f.h}</span></div></div>
-              {hl(f.d)}
+            <div className="dfig-h"><em>측면</em>
+              <div className="dfig-c side">
+                <div className="dfig-im"><img src={f.side} alt="" /><div className="dfig-vl"><i /><span>{f.h}</span></div></div>
+                {hl(f.d)}
+              </div>
             </div>
           )}
         </div>
