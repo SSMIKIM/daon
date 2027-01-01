@@ -230,12 +230,12 @@ const DIM_CSS = `.dfig{margin:0;background:#f5f5f7;border-radius:18px;padding:5.
 .dfig-im{line-height:0;position:relative}
 .dfig-c.side{margin-right:max(34px,7cqi)}
 .dfig-im img{display:block;height:37cqi;width:auto;max-width:36cqi;object-fit:contain;mix-blend-mode:multiply}
-.dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi;border-left:.8px solid #6e6e73;border-right:.8px solid #6e6e73}
+.dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi}
 .dfig-hl i{position:absolute;left:0;right:0;bottom:max(5px,1.3cqi);height:0;border-top:.8px solid #3a3a3c}
 .dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.5px solid transparent;border-bottom:2.5px solid transparent}
 .dfig-hl i::before{left:0;border-right:7px solid #3a3a3c}.dfig-hl i::after{right:0;border-left:7px solid #3a3a3c}
 .dfig .dfig-hl span{position:absolute;left:50%;bottom:calc(max(5px,1.3cqi) + 2px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
-.dfig-vl{position:absolute;top:0;bottom:0;left:100%;width:max(16px,3.6cqi);margin-left:.6cqi;border-top:.8px solid #6e6e73;border-bottom:.8px solid #6e6e73;font-size:max(9px,1.15cqi)}
+.dfig-vl{position:absolute;top:0;bottom:0;left:100%;width:max(16px,3.6cqi);margin-left:.6cqi;font-size:max(9px,1.15cqi)}
 .dfig-vl i{position:absolute;top:0;bottom:0;right:0;width:0;border-left:.8px solid #3a3a3c}
 .dfig-vl i::before,.dfig-vl i::after{content:"";position:absolute;left:-3px;border-left:2.5px solid transparent;border-right:2.5px solid transparent}
 .dfig-vl i::before{top:0;border-bottom:7px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:7px solid #3a3a3c}

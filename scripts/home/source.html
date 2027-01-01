@@ -560,7 +560,7 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 /* 제품 상세: 회색 바탕 + 흰 카드 */
 #product{background:#eef1f5!important;color:#1d1d1f!important}
 /* 1) 위 카드: 왼쪽 사진(모델명 탭) + 오른쪽 이름·영문명·설명 */
-.pd-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center;background:#fff;border:1px solid #e1e5eb;border-radius:28px;padding:20px 44px 20px 20px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
+.pd-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start;background:#fff;border:1px solid #e1e5eb;border-radius:28px;padding:20px 44px 20px 20px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
 .pd-pic{position:relative;aspect-ratio:4/3;border-radius:20px;background:#f3f5f8;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pd-pic img{width:100%;height:100%;object-fit:contain;padding:9% 7% 6%;mix-blend-mode:multiply}
 .pd-noimg{font-size:14px;font-weight:600;color:#9aa0aa}
@@ -576,12 +576,14 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .pd-desc.fold{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 /* 2) 간단 스펙 */
 .pd-hl{margin-top:16px;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));background:#fff;border:1px solid #e1e5eb;border-radius:22px;overflow:hidden}
-.pd-hl div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:18px 12px;text-align:center;border-left:1px solid #eef0f4}
+.pd-hl div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:16px 10px 18px;text-align:center;border-left:1px solid #eef0f4}
 .pd-hl div:first-child{border-left:0}
 .pd-hl span,.pd-hl b{font-size:14px;line-height:1.4;word-break:keep-all}
 .pd-hl span{color:#8a8f99;font-weight:500}
 .pd-hl b{color:var(--blue);font-weight:700}
-.pd-hl i{display:block;width:22px;height:1px;background:#d6dbe3}
+.pd-hl i{display:block;width:82%;height:1px;background:#dde1e8;margin:2px 0}
+.pd-hl .hl-ic{display:flex;color:var(--blue);font-style:normal}.pd-hl .hl-ic svg{width:24px;height:24px}
+.pd-hl span{font-size:12.5px!important;margin-top:-3px}
 .pd .pd-yt.top{margin:16px 0 0;border:1px solid #e1e5eb;border-radius:24px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
 /* 4) 제품 정보 갤러리: 검은 띠 + 옆으로 넘기는 큰 사진 카드 */
 .pd-gal{margin:72px 0 0;color:#1d1d1f}
@@ -600,28 +602,30 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
 .dfig-c{display:flex;flex-direction:column;align-items:stretch;width:fit-content;min-width:0}
 .dfig-im{line-height:0;position:relative}
 .dfig-c.side{margin-right:max(34px,7cqi)}
-.dfig-im img{display:block;height:37cqi;width:auto;max-width:36cqi;object-fit:contain;mix-blend-mode:multiply}
+.dfig-im img{display:block;height:37cqi;width:auto;object-fit:contain;mix-blend-mode:multiply}
 /* 가로 치수: 양 끝 보조선(세로) + 양쪽 화살표 선 + 선 위 숫자 */
-.dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi;border-left:.8px solid #6e6e73;border-right:.8px solid #6e6e73}
+.dfig-hl{position:relative;height:max(20px,4.6cqi);margin-top:.6cqi}
 .dfig-hl i{position:absolute;left:0;right:0;bottom:max(5px,1.3cqi);height:0;border-top:.8px solid #3a3a3c}
 .dfig-hl i::before,.dfig-hl i::after{content:"";position:absolute;top:-3px;border-top:2.5px solid transparent;border-bottom:2.5px solid transparent}
 .dfig-hl i::before{left:0;border-right:7px solid #3a3a3c}.dfig-hl i::after{right:0;border-left:7px solid #3a3a3c}
 .dfig .dfig-hl span{position:absolute;left:50%;bottom:calc(max(5px,1.3cqi) + 2px);transform:translateX(-50%);font-size:max(9px,1.15cqi)!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
 /* 세로 치수: 위아래 보조선(가로) + 양쪽 화살표 선 + 선 옆 숫자 */
-.dfig-vl{position:absolute;top:0;bottom:0;left:100%;width:max(16px,3.6cqi);margin-left:.6cqi;border-top:.8px solid #6e6e73;border-bottom:.8px solid #6e6e73;font-size:max(9px,1.15cqi)}
+.dfig-vl{position:absolute;top:0;bottom:0;left:100%;width:max(16px,3.6cqi);margin-left:.6cqi;font-size:max(9px,1.15cqi)}
 .dfig-vl i{position:absolute;top:0;bottom:0;right:0;width:0;border-left:.8px solid #3a3a3c}
 .dfig-vl i::before,.dfig-vl i::after{content:"";position:absolute;left:-3px;border-left:2.5px solid transparent;border-right:2.5px solid transparent}
 .dfig-vl i::before{top:0;border-bottom:7px solid #3a3a3c}.dfig-vl i::after{bottom:0;border-top:7px solid #3a3a3c}
 .dfig .dfig-vl span{position:absolute;top:50%;left:calc(100% + 3px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:inherit!important;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;color:#3a3a3c}
 .dfig figcaption{margin-top:2.6cqi;text-align:right;font-size:max(9px,1.25cqi);color:#6e6e73;font-weight:500}
 /* 운영 정보 표: 작은 글씨로 촘촘하게 */
-.pd-spec .pd-sheet{margin:0;background:#f5f5f7;border:0;border-radius:18px;padding:10px 28px;column-gap:44px}
-.pd-spec .pd-sheet div{grid-template-columns:112px 1fr;gap:12px;padding:10px 0;border-top:1px solid #e6e8ec;align-items:center}
+.pd-spec .pd-sheet{margin:0;background:#f5f5f7;border:0;border-radius:18px;padding:8px 24px;column-gap:40px}
+.pd-spec .pd-sheet div{grid-template-columns:112px 1fr;gap:12px;padding:4px 0;min-height:26px;border-top:1px solid #e6e8ec;align-items:center}
 .pd-spec .pd-sheet div.f{border-top:0}
 .pd-spec .pd-sheet dt{font-size:12px;gap:6px}.pd-spec .pd-sheet dt::before{width:4px;height:4px}
-.pd-spec .pd-sheet dd{font-size:13.2px}
+.pd-spec .pd-sheet dd{font-size:12.8px;line-height:1.35}
+.pd-spec .pd-sheet dt{line-height:1.35}
 /* 맨 아래 안내 문구 */
-.pd-notice{margin-top:56px;border:1px solid #cfd4dc;border-radius:16px;padding:20px 26px;background:transparent}
+.pd-notice{margin-top:56px;background:#fff;border:1px solid #e1e5eb;border-radius:22px;padding:14px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
+.pd-notice-in{background:#f5f5f7;border-radius:14px;padding:16px 22px}
 .pd-notice p{margin:0;font-size:13px;line-height:1.85;color:#3a3a3c;word-break:keep-all}
 /* 외형 치수: 올린 이미지 파일 그대로 (틀 없이) / 미리보기에서는 빈 자리만 */
 .pd-dimg{margin:0}.pd-dimg img{display:block;width:100%;height:auto;border-radius:22px}
@@ -665,10 +669,10 @@ body.prod{padding:0!important} /* 제품 정보 구역(.prod) 여백이 몸통�
   .pd-dim{padding:18px 14px 14px;border-radius:16px}.pd-dim figcaption{margin-top:10px;font-size:11px}
   .pd-sheet{padding:4px 18px;border-radius:16px}
   .pd-spec{padding:10px;border-radius:20px;gap:10px}.dfig{border-radius:12px}
-  .pd-spec .pd-sheet{padding:4px 14px;border-radius:12px}.pd-spec .pd-sheet div{grid-template-columns:92px 1fr;padding:8px 0}
+  .pd-spec .pd-sheet{padding:4px 14px;border-radius:12px}.pd-spec .pd-sheet div{grid-template-columns:92px 1fr;padding:4px 0;min-height:24px}
   .pd-spec .pd-sheet dt{font-size:11.5px}.pd-spec .pd-sheet dd{font-size:12.5px}
   .pd-gh h2,.pd-sh h2{font-size:23px}.pd-gh h2 small,.pd-sh h2 small{font-size:12.5px}.pd-sh.sm{margin:40px 0 14px}
-  .pd-notice{margin-top:40px;padding:14px 16px;border-radius:12px}.pd-notice p{font-size:11.5px;line-height:1.75}
+  .pd-notice{margin-top:40px;padding:8px;border-radius:16px}.pd-notice-in{padding:12px 14px;border-radius:10px}.pd-notice p{font-size:11.5px;line-height:1.75}
   .pd-sheet div{grid-template-columns:104px 1fr;gap:10px;padding:13px 0}
   .pd-sheet dt{font-size:13.5px;gap:6px}.pd-sheet dd{font-size:15px}
   .pd-cta{padding:26px 22px;border-radius:18px}.pd-cta h3{font-size:20px}
@@ -1059,12 +1063,12 @@ function renderProduct(k){
     ${desc?`<div class="pd-dw"><p class="pd-desc" id="pdDesc">${esc(desc)}</p><button class="pd-more2" id="pdMore" hidden aria-expanded="false" aria-label="설명 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:''}</div></div>`;
   /* 2) 간단 스펙 (최대 6개) */
   const hl=(Array.isArray(p.highlights)&&p.highlights.length?p.highlights:(DEMO?SAMPLE_HL:[])).filter(x=>x&&(x.k||x.v)).slice(0,6);
-  const hls=hl.length?`${Array.isArray(p.highlights)&&p.highlights.length?'':ex('예시 · 관리자 페이지 \'간단 스펙\'에 6개까지 넣을 수 있어요')}<div class="pd-hl" style="--n:${hl.length}">${hl.map(x=>`<div><span>${esc(x.k||'')}</span><i></i><b>${esc(x.v||'')}</b></div>`).join('')}</div>`:'';
+  const hls=hl.length?`${Array.isArray(p.highlights)&&p.highlights.length?'':ex('예시 · 관리자 페이지 \'간단 스펙\'에 6개까지 넣을 수 있어요')}<div class="pd-hl" style="--n:${hl.length}">${hl.map(x=>`<div><em class="hl-ic" aria-hidden="true">${hlIcon(x.k)}</em><span>${esc(x.k||'')}</span><i></i><b>${esc(x.v||'')}</b></div>`).join('')}</div>`:'';
   /* 3) 유튜브 */
   const video=yid?`<div class="pd-sh sm"><h2>제품 영상<small>Product video</small></h2></div><div class="pd-yt top">${EMBED?`<iframe src="https://www.youtube-nocookie.com/embed/${yid}" title="${esc(p.name)} 영상" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
       :`<div class="pd-ytfb"><span class="pd-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>미리보기에서는 영상을 띄울 수 없어요.</span><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`}</div>`:'';
   const head=top+hls+video;
-  const PD_NOTICE=`<div class="pd-notice"><p>※ 당사 홈페이지의 모든 콘텐츠(이미지, 영상)를 무단으로 사용할 경우 저작권법 위반으로 형사처분 받을 수 있습니다.</p><p>※ 모니터 해상도, 컬러 설정에 따라 제품의 색상이 다르게 보일 수 있습니다.</p><p>※ 사이즈, 무게, 속도 등의 제원은 측정 방식에 따라 약간의 오차가 있을 수 있습니다.</p><p>※ 공급 불가, 신제품 출시와 같은 이유로 위 이미지와 실제 제품이 다를 수 있습니다.</p></div>`;
+  const PD_NOTICE=`<div class="pd-notice"><div class="pd-notice-in"><p>※ 당사 홈페이지의 모든 콘텐츠(이미지, 영상)를 무단으로 사용할 경우 저작권법 위반으로 형사처분 받을 수 있습니다.</p><p>※ 모니터 해상도, 컬러 설정에 따라 제품의 색상이 다르게 보일 수 있습니다.</p><p>※ 사이즈, 무게, 속도 등의 제원은 측정 방식에 따라 약간의 오차가 있을 수 있습니다.</p><p>※ 공급 불가, 신제품 출시와 같은 이유로 위 이미지와 실제 제품이 다를 수 있습니다.</p></div></div>`;
   if(soon){
     $('pdBody').innerHTML=top+`<div class="pd-soon"><b>상세 정보 준비중입니다</b><span>자세한 내용은 오른쪽 아래 상담 버튼으로 문의해 주세요.</span></div>`;
     descFold();dev.scrollTo({top:0,behavior:'instant'});return}
@@ -1088,8 +1092,22 @@ function renderProduct(k){
       ${sheet.length?`<dl class="pd-sheet" style="--rows:${rows}">${sheet.map((x,i)=>`<div class="${i===0?'f':i===rows?'f f2':''}"><dt>${esc(x.k||'')}</dt><dd>${esc(x.v||'')}</dd></div>`).join('')}</dl>`:''}
     </div></section>`:'';
   $('pdBody').innerHTML=(MORE?pre+head+gals+spec:top+video)+PD_NOTICE;
-  descFold();galNav();dev.scrollTo({top:0,behavior:'instant'});
+  descFold();galNav();dimFit();dev.scrollTo({top:0,behavior:'instant'});
 }
+/* 간단 스펙 아이콘: 항목 이름에 맞는 그림 (없으면 기본 그림) */
+function hlIcon(k){k=String(k||'');
+  const P={speed:'<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-4"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/>',
+    area:'<rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h3M8 10v3M16 14h-3M16 14v-3"/>',
+    needle:'<path d="M12 3v14"/><path d="M12 17l-1.2 4h2.4z" fill="currentColor"/><ellipse cx="12" cy="6" rx="1.2" ry="2"/>',
+    air:'<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/>',
+    panel:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/><path d="M8 9h4M8 12h8"/>',
+    memory:'<rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    volt:'<path d="M13 3L6 13h5l-1 8 7-10h-5z"/>',
+    weight:'<path d="M7 9h10l2 11H5z"/><circle cx="12" cy="6" r="2"/>',
+    size:'<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>',
+    info:'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>'};
+  const key=/속도|rpm|spm/i.test(k)?'speed':/반경|영역|작업/.test(k)?'area':/바늘|니들/.test(k)?'needle':/에어|공기|압/.test(k)?'air':/패널|화면|모니터|터치/.test(k)?'panel':/패턴|저장|메모리/.test(k)?'memory':/전압|전원|전력|볼트/.test(k)?'volt':/무게|중량/.test(k)?'weight':/크기|사이즈|치수/.test(k)?'size':'info';
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[key]}</svg>`}
 /* 외형 치수 그림: 정면·측면 사진 + 치수선(mm) — 모든 제품이 같은 크기 틀 안에 나옴 */
 const DIM_NOTE='※ 단위(mm), 가로 길이는 테이블 기준임';
 function dimFig(f,name){
@@ -1101,6 +1119,14 @@ function dimFig(f,name){
     ${f.front?`<div class="dfig-c">${img(f.front,'정면')}${hl(f.w)}</div>`:''}
     ${f.side?`<div class="dfig-c side"><div class="dfig-im">${img(f.side,'측면').replace(/^<div class="dfig-im">|<\/div>$/g,'')}<div class="dfig-vl"><i></i><span>${n(f.h)}</span></div></div>${hl(f.d)}</div>`:''}
   </div><figcaption>${esc(f.note||DIM_NOTE)}</figcaption></figure>`}
+/* 외형 치수: 정면·측면 사진을 같은 높이로 (둘 다 틀 안에 들어가는 가장 큰 높이) */
+function dimFit(){const st=document.querySelector('#pdBody .dfig-st');if(!st)return;const ims=[...st.querySelectorAll('.dfig-im img')];
+  const go=()=>{if(!ims.every(i=>i.naturalWidth))return;const W=st.clientWidth,cs=getComputedStyle(st);
+    const gap=parseFloat(cs.columnGap)||0,side=st.querySelector('.dfig-c.side'),mr=side?parseFloat(getComputedStyle(side).marginRight)||0:0;
+    const avail=W-gap*(ims.length-1)-mr-8,ratio=ims.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight,0);
+    const h=Math.min(st.clientHeight*.82,avail/ratio);ims.forEach(i=>{i.style.height=h+'px';i.style.width=(h*i.naturalWidth/i.naturalHeight)+'px'})};
+  ims.forEach(i=>{if(!i.complete)i.addEventListener('load',go,{once:true})});go();
+  if(!window.__dimFitR){window.__dimFitR=1;addEventListener('resize',()=>dimFit())}}
 /* 갤러리 화살표 */
 function galNav(){const t=$('pdTrack'),pv=$('pdPrev'),nx=$('pdNext');if(!t||!pv)return;
   const step=()=>{const c=t.querySelector('.pd-card');return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||'20'):t.clientWidth*.8};
@@ -1111,19 +1137,20 @@ function galNav(){const t=$('pdTrack'),pv=$('pdPrev'),nx=$('pdNext');if(!t||!pv)
 function descFold(){const d=$('pdDesc'),b=$('pdMore');if(!d||!b)return;
   const fit=()=>{if(b.getAttribute('aria-expanded')==='true')return;
     const top=$('pdTop'),pic=$('pdPic'),info=$('pdInfo');
-    d.style.webkitLineClamp='';d.classList.remove('fold');b.hidden=true;
+    d.style.webkitLineClamp='';d.classList.remove('fold');b.hidden=true;if(info)info.style.marginTop='0px';
     const lh=parseFloat(getComputedStyle(d).lineHeight)||26;
     const two=top&&pic&&getComputedStyle(top).gridTemplateColumns.split(' ').length>1;
     /* 넓은 화면: 사진 높이 안에 들어가는 줄 수까지, 좁은 화면: 5줄까지 보여 주고 넘칠 때만 화살표 */
     let lines=5;
     if(two){const other=info.scrollHeight-d.offsetHeight;lines=Math.max(2,Math.floor((pic.offsetHeight-other-44)/lh))}
-    if(d.scrollHeight>lines*lh+2){d.classList.add('fold');d.style.webkitLineClamp=String(lines);b.hidden=false}};
+    if(d.scrollHeight>lines*lh+2){d.classList.add('fold');d.style.webkitLineClamp=String(lines);b.hidden=false}
+    /* 넓은 화면: 접힌 상태의 글을 사진 높이 가운데에 (펼치면 이 위치에서 아래로만 늘어남) */
+    info.style.marginTop=two?Math.max(0,(pic.offsetHeight-info.offsetHeight)/2)+'px':''};
+  addEventListener('resize',()=>{if(b.getAttribute('aria-expanded')!=='true')fit()});
   requestAnimationFrame(fit);const img=$('pdPic')?.querySelector('img');if(img&&!img.complete)img.addEventListener('load',fit,{once:true});
-  b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';const info=$('pdInfo'),top=$('pdTop');
-    /* 펼칠 때 글 윗줄은 그 자리에 고정하고 아래로만 늘어나게 */
-    if(o&&info&&top){const off=info.getBoundingClientRect().top-top.getBoundingClientRect().top-parseFloat(getComputedStyle(top).paddingTop);info.style.alignSelf='start';info.style.marginTop=Math.max(0,off)+'px'}
-    if(!o&&info){info.style.alignSelf='';info.style.marginTop=''}
-    d.classList.toggle('fold',!o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'설명 접기':'설명 펼치기')}}
+  /* 펼치기: 카드 윗부분·사진·글 윗줄은 그대로, 아래로만 늘어남 / 접기: 원래대로 */
+  b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';
+    d.classList.toggle('fold',!o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'설명 접기':'설명 펼치기');if(!o)fit()}}
 /* 화면 크기가 바뀌면(휴대폰 회전 등) 접을지 다시 확인 */
 let dfT;addEventListener('resize',()=>{clearTimeout(dfT);dfT=setTimeout(()=>{const b=$('pdMore');if(b&&b.getAttribute('aria-expanded')!=='true'&&document.body.classList.contains('prod'))descFold()},150)});
 const SAMPLE_HL=[{k:'최대 속도',v:'2,200 SPM'},{k:'작업 반경',v:'300 × 200 mm'},{k:'전압',v:'220V'},{k:'에어',v:'2.5마력'},{k:'패널',v:'7인치 터치'},{k:'무게',v:'400 kg'}];
