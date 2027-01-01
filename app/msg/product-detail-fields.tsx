@@ -338,6 +338,8 @@ function defaultLay(rF?: number, rS?: number): DimLay {
   return lay
 }
 const r2 = (v: number) => Math.round(v * 100) / 100
+/** 치수 편집 회색 기준 네모 (정면·측면 칸 각각의 가운데) */
+const GUIDE = [{ x: 8, y: 9, w: 34, h: 32 }, { x: 58, y: 9, w: 34, h: 32 }]
 
 /** 외형 치수 그림 편집기: 포토샵처럼 끌어서 옮기기·모서리로 크기 바꾸기 (비율 고정). 화살표·숫자는 자동 */
 function DimEditor({ f, onLay, tplLabels }: { f: DimFig; onLay: (l: DimLay) => void; tplLabels?: DimLay }) {
@@ -406,7 +408,7 @@ function DimEditor({ f, onLay, tplLabels }: { f: DimFig; onLay: (l: DimLay) => v
     const clampBox = (b: DimBox) => ({ x: r2(Math.min(100 - b.w, Math.max(0, b.x))), y: r2(Math.min(50 - b.h, Math.max(0, b.y))), w: r2(b.w), h: r2(b.h) })
     const self = g.kind.replace(/-size$/, "")
     // 붙을 기준선 모으기 (자기 자신 빼고)
-    const tx: number[] = [25, 50, 75], ty: number[] = [25]
+    const tx: number[] = [25, 50, 75, ...GUIDE.flatMap((g) => [g.x, g.x + g.w])], ty: number[] = [25, GUIDE[0].y, GUIDE[0].y + GUIDE[0].h]
     for (const k of ["front", "side"] as const) { const b = n[k]; if (b && k !== self) { tx.push(b.x, b.x + b.w / 2, b.x + b.w); ty.push(b.y, b.y + b.h / 2, b.y + b.h) } }
     for (const k of ["fl", "sl"] as const) { const l = n[k]; if (l && k !== self) { tx.push(l.x); ty.push(l.y) } }
     const near = (vals: number[], targets: number[]) => {
@@ -487,6 +489,8 @@ function DimEditor({ f, onLay, tplLabels }: { f: DimFig; onLay: (l: DimLay) => v
               <span className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#396fb7]/50" style={{ left: u(cx), top: u(25) }} />
             </span>
           ))}
+          {/* 회색 기준 네모: 제품마다 비슷한 크기로 맞추는 가이드 (관리자 화면에만) */}
+          {GUIDE.map((g, i) => <span key={`g${i}`} className="pointer-events-none absolute rounded-sm border border-dashed border-neutral-400/70 bg-neutral-400/10" style={{ left: u(g.x), top: u(g.y), width: u(g.w), height: u(g.h) }} />)}
           <span className="pointer-events-none absolute left-[1%] top-[1%] text-[10px] text-[#396fb7]/60">정면 중앙</span>
           <span className="pointer-events-none absolute left-[51%] top-[1%] text-[10px] text-[#396fb7]/60">측면 중앙</span>
           {f.front && <>{photo("front", f.front)}{hx(lay.front, f.w)}{label("fl", "정면")}</>}

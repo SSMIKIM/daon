@@ -1,9 +1,10 @@
 "use client"
 
 import { No, Pager, usePaged } from "./pager"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   type DbProduct,
+  type DimFig,
   type DimLay,
   type ProductInput,
   createProduct,
@@ -413,24 +414,7 @@ function Editor({ initial, isNew, onCancel, onSave, tplLabels, usesTpl }: { init
             {upMsg && <p className="mt-1 text-xs text-amber-300">{upMsg}</p>}
           </div>
         </div>
-        {d.img && (() => {
-          const pic = Math.min(150, Math.max(40, Number(d.dimfig?.pic) || 100))
-          const setPic = (v: number) => setD((x) => ({ ...x, dimfig: { ...(x.dimfig || {}), pic: String(v) } }))
-          return (
-            <div className="mt-3 rounded-lg bg-[#232323] p-3">
-              <div className="flex items-center gap-3 text-xs text-neutral-400">
-                <span className="shrink-0">상세 페이지 첫 사진 크기</span>
-                <input type="range" min={40} max={150} step={5} value={pic} onChange={(e) => setPic(Number(e.target.value))} className="flex-1 accent-[#396fb7]" />
-                <b className="w-11 text-right text-neutral-200">{pic}%</b>
-                {pic !== 100 && <button type="button" onClick={() => setPic(100)} className="rounded bg-[#2a2a2a] px-2 py-1 hover:bg-[#333]">기본</button>}
-              </div>
-              {/* 홈페이지 상세 페이지의 사진 칸과 같은 모양 */}
-              <div className="mt-2 flex aspect-[4/3] w-64 items-center justify-center overflow-hidden rounded-xl bg-[#f3f5f8]">
-                <img src={d.img} alt="" className="h-full w-full object-contain mix-blend-multiply" style={{ padding: "9% 7% 6%", transform: `scale(${pic / 100})` }} />
-              </div>
-            </div>
-          )
-        })()}
+        {d.img && <PicEditor img={d.img} df={d.dimfig || {}} onChange={(patch) => setD((x) => ({ ...x, dimfig: { ...(x.dimfig || {}), ...patch } }))} />}
 
         <label className="mt-3 block text-xs text-neutral-400">스마트스토어 링크 <span className="text-neutral-500">(일반 재봉기는 누르면 이 링크로 이동 · 상세 페이지에는 안 나와요)</span>
           <input type="url" placeholder="https://" value={d.link} onChange={(e) => set("link", e.target.value)} className={field} />
@@ -449,6 +433,41 @@ function Editor({ initial, isNew, onCancel, onSave, tplLabels, usesTpl }: { init
           <button disabled={busy || upMsg === "사진 올리는 중…"} className="rounded-lg bg-[#396fb7] px-5 py-2 text-sm font-semibold hover:bg-[#2f5f9f] disabled:opacity-50">{busy ? "저장 중…" : "저장"}</button>
         </div>
       </form>
+    </div>
+  )
+}
+
+
+/** 상세 페이지 첫 사진: 크기(%) + 위치(끌어서 옮기기). 회색 네모는 다른 제품과 크기를 맞추는 기준 (관리자 화면에만) */
+function PicEditor({ img, df, onChange }: { img: string; df: DimFig; onChange: (p: Partial<DimFig>) => void }) {
+  const pic = Math.min(150, Math.max(40, Number(df.pic) || 100))
+  const px = Number(df.picx) || 0, py = Number(df.picy) || 0
+  const box = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null)
+  const move = (e: React.PointerEvent) => {
+    const g = drag.current, r = box.current?.getBoundingClientRect(); if (!g || !r) return
+    let x = g.x + ((e.clientX - g.sx) / r.width) * 100, y = g.y + ((e.clientY - g.sy) / r.height) * 100
+    if (Math.abs(x) < 1.2) x = 0; if (Math.abs(y) < 1.2) y = 0 // 가운데에 자석
+    onChange({ picx: String(Math.round(Math.max(-40, Math.min(40, x)) * 10) / 10), picy: String(Math.round(Math.max(-40, Math.min(40, y)) * 10) / 10) })
+  }
+  return (
+    <div className="mt-3 rounded-lg bg-[#232323] p-3">
+      <div className="flex items-center gap-3 text-xs text-neutral-400">
+        <span className="shrink-0">상세 페이지 첫 사진 크기</span>
+        <input type="range" min={40} max={150} step={5} value={pic} onChange={(e) => onChange({ pic: String(e.target.value) })} className="flex-1 accent-[#396fb7]" />
+        <b className="w-11 text-right text-neutral-200">{pic}%</b>
+        {(pic !== 100 || px || py) ? <button type="button" onClick={() => onChange({ pic: "100", picx: "0", picy: "0" })} className="rounded bg-[#2a2a2a] px-2 py-1 hover:bg-[#333]">기본</button> : null}
+      </div>
+      <p className="mt-1 text-xs text-neutral-500">사진을 끌어서 위치를 옮길 수 있어요. 회색 네모는 다른 제품과 비슷한 크기로 맞추는 기준선이에요 (홈페이지에는 안 보여요).</p>
+      {/* 홈페이지 상세 페이지의 사진 칸과 같은 모양 */}
+      <div ref={box} className="relative mt-2 flex aspect-[4/3] w-full max-w-md cursor-move touch-none select-none items-center justify-center overflow-hidden rounded-xl bg-[#f5f5f7]"
+        onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { sx: e.clientX, sy: e.clientY, x: px, y: py } }}
+        onPointerMove={move} onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}>
+        <span className="pointer-events-none absolute border border-dashed border-neutral-400 bg-neutral-400/10" style={{ left: "17%", right: "17%", top: "16%", bottom: "12%" }} />
+        <span className="pointer-events-none absolute left-1/2 top-0 bottom-0 border-l border-dashed border-[#396fb7]/25" />
+        <span className="pointer-events-none absolute top-1/2 left-0 right-0 border-t border-dashed border-[#396fb7]/25" />
+        <img src={img} alt="" draggable={false} className="pointer-events-none relative h-full w-full object-contain mix-blend-multiply" style={{ padding: "9% 7% 6%", transform: `translate(${px}%, ${py}%) scale(${pic / 100})` }} />
+      </div>
     </div>
   )
 }

@@ -46,7 +46,7 @@ export interface DbProduct {
   qna: QnaItem[]
 }
 export interface QnaItem { q: string; a: string }
-export interface DimFig { front?: string; side?: string; w?: string; d?: string; h?: string; note?: string; bg?: string; lay?: DimLay; /** 상세 페이지 첫 사진 크기(%) */ pic?: string }
+export interface DimFig { front?: string; side?: string; w?: string; d?: string; h?: string; note?: string; bg?: string; lay?: DimLay; /** 상세 페이지 첫 사진 크기(%)·위치(% 이동) */ pic?: string; picx?: string; picy?: string }
 /** 외형 치수 그림 직접 배치 (단위: 그림 폭의 1/100. 가로 0~100, 세로 0~50) */
 export interface DimBox { x: number; y: number; w: number; h: number }
 export interface DimLay { front?: DimBox; side?: DimBox; fl?: { x: number; y: number }; sl?: { x: number; y: number } }
