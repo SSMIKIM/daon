@@ -8,7 +8,10 @@ import { shrink, trimToObject } from "@/lib/image"
 /* 제품 상세 페이지에 나오는 칸들 (관리자 제품 수정 창 아래쪽) */
 
 /** 간단 스펙에 쓸 수 있는 항목 (이 중 6개를 골라요) */
-export const HL_OPTIONS = ["최대 속도", "작업 반경", "바늘 크기", "가마", "이송 방식", "사절 여부", "급유 방식"]
+export const HL_OPTIONS = ["최대 속도", "작업 반경", "바늘 크기", "가마", "이송 방식", "사절 여부", "급유 방식", "모델명", "전압", "주파수", "에어", "커튼 모양", "무게", "패널"]
+/** 홈페이지와 같은 아이콘 (source.html 의 hlIcon 그대로) */
+// prettier-ignore
+const hlIconHtml: (k: string) => string = new Function("return " + 'function(k){k=String(k||\'\');\n  /* 직접 만든 일러스트 아이콘 (바늘 크기·가마·이송 방식·사절 여부·급유 방식) */\n  const IMG=/바늘|니들/.test(k)?\'needle\':/가마|후크|훅/.test(k)?\'hook\':/이송|피드/.test(k)?\'feed\':/사절|커터|컷/.test(k)?\'cut\':/급유|오일|주유/.test(k)?\'oil\':\'\';\n  if(IMG)return `<img src="/home/img/hl/${IMG}.png" alt="">`;\n  const P={speed:\'<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-4"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/>\',\n    area:\'<rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h3M8 10v3M16 14h-3M16 14v-3"/>\',\n    needle:\'<path d="M12 3v14"/><path d="M12 17l-1.2 4h2.4z" fill="currentColor"/><ellipse cx="12" cy="6" rx="1.2" ry="2"/>\',\n    air:\'<path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/>\',\n    panel:\'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/><path d="M8 9h4M8 12h8"/>\',\n    memory:\'<rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3"/>\',\n    volt:\'<path d="M13 3L6 13h5l-1 8 7-10h-5z"/>\',\n    weight:\'<path d="M7 9h10l2 11H5z"/><circle cx="12" cy="6" r="2"/>\',\n    size:\'<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>\',\n    info:\'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>\',\n    model:\'<path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.3"/>\',\n    freq:\'<path d="M3 12c1.5-5 3.5-5 5 0s3.5 5 5 0 3.5-5 5 0 2 3 3 3"/>\',\n    curtain:\'<path d="M3 4h18"/><path d="M5 4c0 6 1 11 4 16M19 4c0 6-1 11-4 16"/><path d="M12 4v16"/>\'};\n  const key=/모델/.test(k)?\'model\':/주파수|hz/i.test(k)?\'freq\':/커튼/.test(k)?\'curtain\':/속도|rpm|spm/i.test(k)?\'speed\':/반경|영역|작업/.test(k)?\'area\':/에어|공기|압/.test(k)?\'air\':/패널|화면|모니터|터치/.test(k)?\'panel\':/패턴|저장|메모리/.test(k)?\'memory\':/전압|전원|전력|볼트/.test(k)?\'volt\':/무게|중량/.test(k)?\'weight\':/크기|치수|사이즈/.test(k)?\'size\':\'info\';\n  /* 같은 느낌으로: 둥근 네모 테두리 안에 검은 선 그림 */\n  return `<svg viewBox="0 0 44 44" fill="none" stroke="#2c2c2e" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="39" height="39" rx="7" stroke-width="1.1"/><g transform="translate(8.4 8.4) scale(1.15)" stroke-width="1.1">${P[key]}</g></svg>`}')()
 const HL_ICON: Record<string, string> = { "바늘 크기": "needle", "가마": "hook", "이송 방식": "feed", "사절 여부": "cut", "급유 방식": "oil" }
 const DEFAULT_SHEET = ["모델명", "전압", "최대속도", "주파수", "에어", "커튼 모양", "봉제 작업 반경", "무게", "패널"]
 
@@ -62,7 +65,7 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
   const [hlDraft, setHlDraft] = useState<Record<string, string>>({})
   const qna: QnaItem[] = d.qna || []
   const setQna = (f: (a: QnaItem[]) => QnaItem[]) => setD((x) => ({ ...x, qna: f(x.qna || []) }))
-  const setHl = (f: (a: SheetRow[]) => SheetRow[]) => setD((x) => ({ ...x, highlights: f(x.highlights || []).slice(0, 6) }))
+  const setHl = (f: (a: SheetRow[]) => SheetRow[]) => setD((x) => ({ ...x, highlights: f(x.highlights || []).slice(0, 24) }))
   const setGal = (f: (a: GalleryItem[]) => GalleryItem[]) => setD((x) => ({ ...x, gallery: f(x.gallery || []) }))
 
   const upGallery = async (files: FileList | null) => {
@@ -106,32 +109,33 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
   return (
     <>
       <p className="mt-8 border-t border-[#2a2a2a] pt-5 text-sm font-bold text-[#6f9ee0]">상세 페이지</p>
-      <p className="mt-1 text-xs text-neutral-500">화면 순서: 사진(모델명)·제품명·영문명·설명 → ① 간단 스펙 → ② 제품 정보(동영상 보기 + 사진) → ③ 외형 치수 그림 → ④ 사양 표 → ⑤ Q&A. 비공개 제품은 사진·제품명·설명·동영상 보기만 보여요.</p>
+      <p className="mt-1 text-xs text-neutral-500">화면 순서: 사진(모델명)·제품명·영문명·설명 → ① 간단 스펙 → ② 제품 정보(동영상 보기 + 사진) → ③ 제품 크기(외형 치수 그림) → ⑤ Q&A. 비공개 제품은 사진·제품명·설명·동영상 보기만 보여요.</p>
       {msg && <p className="mt-2 text-xs text-amber-300">{msg}</p>}
 
       {/* ① 간단 스펙 */}
-      <Section title="① 간단 스펙 (7개 중 6개 고르기)" hint="제품명 아래 6칸에 아이콘과 함께 나와요. 쓸 항목에 체크하고 내용을 적어 주세요.">
+      <Section title="① 간단 스펙 (원하는 만큼 고르기)" hint="제품명 아래 칸에 아이콘과 함께 나와요. 6개가 넘으면 옆으로 넘겨 보고 아래에 점 표시가 생겨요. ④ 사양 표에 적은 항목도 여기서 고를 수 있고, 내용이 자동으로 채워져요.">
         {(() => {
           // 고른 항목(순서대로) + 안 고른 항목
           const chosen = hl.map((x) => x.k)
-          const rows = [...chosen.filter((k) => HL_OPTIONS.includes(k)), ...HL_OPTIONS.filter((k) => !chosen.includes(k))]
-          const old = hl.filter((x) => !HL_OPTIONS.includes(x.k))
-          const toggle = (k: string) => setHl((a) => (a.some((x) => x.k === k) ? a.filter((x) => x.k !== k) : a.length >= 6 ? a : [...a, { k, v: hlDraft[k] || "" }]))
+          // 고를 수 있는 항목: 기본 항목 + 이 제품 ④ 사양 표의 항목 (같은 뜻은 하나로)
+          const norm = (k: string) => k.replace(/\s/g, "")
+          const opts = [...HL_OPTIONS]
+          for (const r of sheet) if (r.k.trim() && !opts.some((o) => norm(o) === norm(r.k))) opts.push(r.k.trim())
+          const sheetVal = (k: string) => sheet.find((r) => norm(r.k) === norm(k))?.v || ""
+          const rows = [...chosen.filter((k) => opts.includes(k)), ...opts.filter((k) => !chosen.includes(k))]
+          const old = hl.filter((x) => !opts.includes(x.k))
+          const toggle = (k: string) => setHl((a) => (a.some((x) => x.k === k) ? a.filter((x) => x.k !== k) : [...a, { k, v: hlDraft[k] ?? sheetVal(k) }]))
           return (
             <>
-              <p className={`mb-2 text-xs font-semibold ${hl.length === 6 ? "text-emerald-400" : "text-amber-300"}`}>
-                {hl.length}/6 선택 {hl.length === 6 ? "· 완료" : `· ${6 - hl.length}개 더 골라 주세요`}
-              </p>
+              <p className="mb-2 text-xs font-semibold text-emerald-400">{hl.length}개 선택{hl.length > 6 ? " · 홈페이지에서 옆으로 넘겨 봐요" : ""}</p>
               <div className="space-y-2">
                 {rows.map((k) => {
                   const idx = hl.findIndex((x) => x.k === k), on = idx >= 0
-                  const val = on ? hl[idx].v : hlDraft[k] || ""
+                  const val = on ? hl[idx].v : hlDraft[k] ?? sheetVal(k)
                   return (
                     <div key={k} className={`flex items-center gap-2 rounded-lg px-2 py-1 ${on ? "bg-[#232a35]" : "opacity-60"}`}>
-                      <input type="checkbox" checked={on} disabled={!on && hl.length >= 6} onChange={() => toggle(k)} className="h-4 w-4 shrink-0 accent-[#396fb7]" />
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white">
-                        {HL_ICON[k] ? <img src={`/home/img/hl/${HL_ICON[k]}.png`} alt="" className="h-6 w-6" /> : <span className="text-[10px] font-bold text-neutral-700">{k === "최대 속도" ? "속도" : "반경"}</span>}
-                      </span>
+                      <input type="checkbox" checked={on} onChange={() => toggle(k)} className="h-4 w-4 shrink-0 accent-[#396fb7]" />
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white p-0.5 [&>img]:h-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: hlIconHtml(k) }} />
                       <span className="w-20 shrink-0 text-sm">{k}</span>
                       <input placeholder={k === "사절 여부" ? "O 또는 X" : "내용"} value={val}
                         onChange={(e) => { const v = e.target.value; setHlDraft((m) => ({ ...m, [k]: v })); if (on) setHl((a) => a.map((y) => (y.k === k ? { ...y, v } : y))) }}
@@ -145,10 +149,10 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
               {old.length > 0 && (
                 <div className="mt-3 rounded-lg bg-[#2a2320] p-2 text-xs text-amber-200">
                   예전에 넣은 항목: {old.map((x) => `${x.k}(${x.v})`).join(", ")}
-                  <button type="button" onClick={() => setHl((a) => a.filter((x) => HL_OPTIONS.includes(x.k)))} className="ml-2 rounded bg-[#3a2f28] px-2 py-0.5 hover:bg-[#4a3a30]">지우기</button>
+                  <button type="button" onClick={() => setHl((a) => a.filter((x) => opts.includes(x.k)))} className="ml-2 rounded bg-[#3a2f28] px-2 py-0.5 hover:bg-[#4a3a30]">지우기</button>
                 </div>
               )}
-              <p className="mt-2 text-xs text-neutral-500">체크한 6개가 ▲▼ 순서대로 홈페이지에 나와요.</p>
+              <p className="mt-2 text-xs text-neutral-500">체크한 항목이 ▲▼ 순서대로 홈페이지에 나와요.</p>
             </>
           )
         })()}
@@ -230,7 +234,7 @@ export function DetailFields({ d, setD, tplLabels }: { d: ProductInput; setD: Re
       </Section>
 
       {/* 4. 사양 표 */}
-      <Section title="④ 제품 사양 표 (운영 정보)" hint="항목 : 내용. 홈페이지에는 두 줄(왼쪽·오른쪽)로 나눠서 보여요.">
+      <Section title="④ 사양 항목 메모" hint="여기 적은 항목은 홈페이지에 표로 나오지 않아요. ① 간단 스펙에서 골라 체크하면 아이콘과 함께 나와요 (내용 자동 채움).">
         <div className="space-y-2">
           {sheet.map((x, i) => (
             <div key={i} className="flex items-center gap-2">
